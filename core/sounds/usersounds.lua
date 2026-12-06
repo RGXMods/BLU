@@ -71,6 +71,7 @@ for _, folder in ipairs({
 }) do
     SEARCH_FOLDERS[#SEARCH_FOLDERS + 1] = folder
 end
+local playableProbeCache = {}
 local CanLoadSoundFile
 local ResolveCustomSoundPath
 
@@ -186,6 +187,15 @@ CanLoadSoundFile = function(soundPath)
         return false
     end
 
+    -- One file is often probed several times during a single registration pass
+    -- (stored entry, resolver, surviving-copy check, registry add). Remember a
+    -- successful probe for the session so a transient duplicate-probe failure
+    -- cannot reject a file that already played successfully.
+    if playableProbeCache[soundPath] then
+        BLU:PrintDebug("[UserSounds] Probe cache hit for '" .. tostring(soundPath) .. "'")
+        return true
+    end
+
     local muted = false
     local unmuteRequired = false
 
@@ -206,6 +216,9 @@ CanLoadSoundFile = function(soundPath)
     end
 
     local canLoad = ok and willPlay == true
+    if canLoad then
+        playableProbeCache[soundPath] = true
+    end
     BLU:PrintDebug("[UserSounds] Probe for '" .. tostring(soundPath) .. "' => " .. tostring(canLoad))
     return canLoad
 end
@@ -215,12 +228,19 @@ local function TryPlayableCandidate(candidatePath)
         return false
     end
 
+    if playableProbeCache[candidatePath] then
+        return true
+    end
+
     local ok, willPlay, handle = pcall(PlaySoundFile, candidatePath, "Master")
     if handle and StopSound then
         pcall(StopSound, handle)
     end
 
     local playable = ok and willPlay == true
+    if playable then
+        playableProbeCache[candidatePath] = true
+    end
     BLU:PrintDebug("[UserSounds] Active verify for '" .. tostring(candidatePath) .. "' => " .. tostring(playable))
     return playable
 end

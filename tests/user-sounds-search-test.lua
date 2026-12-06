@@ -3,10 +3,13 @@
 local function check(cond, msg) if not cond then error("CHECK FAILED: " .. msg, 2) end end
 
 local files, probes = {}, 0
+local probeCounts, refusedProbes = {}, {}
 local addons = { "Blizzard_Foo", "BLU", "OtherAuraAddon", "MyVoicePack", "OtherMeterAddon", "SoundsOfWar" }
 _G.PlaySoundFile = function(path)
   probes = probes + 1
-  if files[path:lower()] then return true, 1 end
+  local key = path:lower()
+  probeCounts[key] = (probeCounts[key] or 0) + 1
+  if files[key] and not refusedProbes[key] then return true, 1 end
   return false
 end
 _G.StopSound = function() end
@@ -117,5 +120,27 @@ check(rerouted and rerouted.file == FOLDER .. "reroute.ogg",
   "registration routes the stored entry to the surviving file")
 check(BLU.db.userCustomSounds[1].file == FOLDER .. "reroute.ogg",
   "the rewritten path is persisted on the profile entry")
+
+-- 11. A known-good file is not rejected when a duplicate probe is refused.
+local cachedPath = FOLDER .. "probe-cache.ogg"
+local cachedKey = cachedPath:lower()
+has(cachedPath)
+probes = 0
+check(resolve(cachedPath) == cachedPath, "the first playable probe resolves the file")
+check(probeCounts[cachedKey] == 1, "the first explicit resolution probes once")
+refusedProbes[cachedKey] = true
+check(resolve(cachedPath) == cachedPath, "a session-cached playable file survives a refused duplicate probe")
+check(probeCounts[cachedKey] == 1, "a cached explicit resolution does not play the file again")
+
+-- 12. Surviving-copy verification uses the same successful-probe cache.
+local legacyProbePath = "Interface\\AddOns\\BLU_Forever\\probe-cache-legacy.ogg"
+local survivingProbePath = FOLDER .. "probe-cache-legacy.ogg"
+local survivingKey = survivingProbePath:lower()
+has(survivingProbePath)
+check(resolve(legacyProbePath) == survivingProbePath, "the first legacy resolution finds the surviving copy")
+check(probeCounts[survivingKey] == 1, "the surviving copy is actively verified once")
+refusedProbes[survivingKey] = true
+check(resolve(legacyProbePath) == survivingProbePath, "a cached surviving copy still resolves after a refused duplicate probe")
+check(probeCounts[survivingKey] == 1, "active verification reuses the known-good surviving copy")
 
 print("user-sounds-search-test OK")

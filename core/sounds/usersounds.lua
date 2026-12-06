@@ -61,6 +61,16 @@ local SEARCH_FOLDERS = {}
 for _, pattern in ipairs(CUSTOM_SOUND_SEARCH_PATHS) do
     SEARCH_FOLDERS[#SEARCH_FOLDERS + 1] = (pattern:gsub("%%s$", ""))
 end
+-- Retired per-flavor folders are still searched by the framework resolver while
+-- they exist. The file is never moved or copied.
+for _, folder in ipairs({
+    "Interface\\AddOns\\BLU_Forever\\",
+    "Interface\\AddOns\\BLU_Forever\\sounds\\user\\",
+    "Interface\\AddOns\\BLU_Classic\\",
+    "Interface\\AddOns\\BLU_Classic\\sounds\\user\\",
+}) do
+    SEARCH_FOLDERS[#SEARCH_FOLDERS + 1] = folder
+end
 local CanLoadSoundFile
 local ResolveCustomSoundPath
 
@@ -148,7 +158,8 @@ local function AddEntry(entries, seenPaths, soundPath, displayName, autoDetected
         return false
     end
 
-    if not CanLoadSoundFile(normalizedPath) then
+    local playable = CanLoadSoundFile(normalizedPath)
+    if not playable then
         if allowUnverified then
             BLU:PrintDebug("[UserSounds] Accepting unverified custom sound path '" .. tostring(normalizedPath) .. "'")
         else
@@ -161,6 +172,7 @@ local function AddEntry(entries, seenPaths, soundPath, displayName, autoDetected
         name = displayName or BuildDisplayNameFromPath(normalizedPath),
         file = normalizedPath,
         autoDetected = autoDetected == true,
+        missing = not playable,
         candidateFiles = NormalizeCandidateFiles(candidateFiles),
     })
     seenPaths[normalizedPath] = true
@@ -211,6 +223,69 @@ local function TryPlayableCandidate(candidatePath)
     local playable = ok and willPlay == true
     BLU:PrintDebug("[UserSounds] Active verify for '" .. tostring(candidatePath) .. "' => " .. tostring(playable))
     return playable
+end
+
+-- The retired per-flavor addons kept their personal files in their own folder.
+-- A stored path can therefore outlive the folder that used to contain it.
+local LEGACY_ADDON_PREFIXES = {
+    "interface\\addons\\blu_forever\\",
+    "interface\\addons\\blu_classic\\",
+}
+
+local function LegacyRelativePath(filePath)
+    local lower = filePath:lower()
+    for _, prefix in ipairs(LEGACY_ADDON_PREFIXES) do
+        if lower:sub(1, #prefix) == prefix then
+            return filePath:sub(#prefix + 1)
+        end
+    end
+    return nil
+end
+
+-- Places the same file lives now: the consolidated addon uses the same
+-- relative layout, and the designated folder keeps only the file name.
+local function SurvivingCandidates(filePath)
+    local candidates = {}
+    local seen = {}
+    local function add(path)
+        local normalized = NormalizeEntryPath(path)
+        if normalized and not seen[normalized] then
+            seen[normalized] = true
+            candidates[#candidates + 1] = normalized
+        end
+    end
+
+    local relative = LegacyRelativePath(filePath)
+    if not relative then
+        -- Only a retired per-flavor path is rerouted. A deliberate explicit
+        -- path to another addon is never redirected by file name.
+        return candidates
+    end
+
+    add("Interface\\AddOns\\" .. addonName .. "\\" .. relative)
+    add(SOUND_FOLDER .. relative)
+
+    local baseName = filePath:match("([^\\]+)$")
+    if baseName then
+        add(SOUND_FOLDER .. baseName)
+        add(ADDON_USER_FOLDER .. baseName)
+        add("Interface\\AddOns\\" .. addonName .. "\\user\\sounds\\" .. baseName)
+    end
+
+    return candidates
+end
+
+local function FindSurvivingCopy(filePath)
+    if type(filePath) ~= "string" or filePath == "" then
+        return nil
+    end
+    local candidates = SurvivingCandidates(filePath)
+    for _, candidatePath in ipairs(candidates) do
+        if candidatePath ~= filePath and TryPlayableCandidate(candidatePath) then
+            return candidatePath, candidates
+        end
+    end
+    return nil
 end
 
 local function CollectAutoDetectedEntries()
@@ -309,20 +384,38 @@ local function NormalizeStoredProfileEntry(entry)
     end
 
     local normalizedPath = NormalizeEntryPath(entry.file or entry.path)
-    local candidateFiles = NormalizeCandidateFiles(entry.candidateFiles)
-    if not normalizedPath or not candidateFiles or #candidateFiles <= 1 then
+    if not normalizedPath then
         return entry
     end
 
-    for _, candidatePath in ipairs(candidateFiles) do
-        if TryPlayableCandidate(candidatePath) then
-            if candidatePath ~= normalizedPath then
-                BLU:PrintDebug("[UserSounds] Normalized stored custom sound path from '" .. tostring(normalizedPath) .. "' to '" .. tostring(candidatePath) .. "'")
-                entry.file = candidatePath
-                entry.path = nil
-                entry.candidateFiles = {candidatePath}
+    local function adopt(candidatePath)
+        if candidatePath == normalizedPath then
+            return
+        end
+        BLU:PrintDebug("[UserSounds] Normalized stored custom sound path from '" .. tostring(normalizedPath) .. "' to '" .. tostring(candidatePath) .. "'")
+        entry.file = candidatePath
+        entry.path = nil
+        entry.candidateFiles = {candidatePath}
+    end
+
+    local candidateFiles = NormalizeCandidateFiles(entry.candidateFiles)
+    local verified = false
+    if candidateFiles then
+        for _, candidatePath in ipairs(candidateFiles) do
+            if TryPlayableCandidate(candidatePath) then
+                verified = true
+                adopt(candidatePath)
+                break
             end
-            break
+        end
+    end
+
+    -- A stored path can name a folder the consolidated addon no longer ships.
+    -- Route it to the surviving copy instead of listing a sound that cannot play.
+    if not verified and not TryPlayableCandidate(normalizedPath) then
+        local surviving = FindSurvivingCopy(normalizedPath)
+        if surviving then
+            adopt(surviving)
         end
     end
 
@@ -419,12 +512,20 @@ ResolveCustomSoundPath = function(soundInput)
     local explicitExtension = HasSupportedExtension(normalizedInput)
 
     if normalizedInput:lower():find("^interface\\addons\\") or normalizedInput:find("\\") then
-        if HasSupportedExtension(normalizedInput) and CanLoadSoundFile(normalizedInput) then
-            BLU:PrintDebug("[UserSounds] Resolved explicit custom sound path '" .. tostring(normalizedInput) .. "'")
-            return normalizedInput
-        end
+        if HasSupportedExtension(normalizedInput) then
+            if CanLoadSoundFile(normalizedInput) then
+                BLU:PrintDebug("[UserSounds] Resolved explicit custom sound path '" .. tostring(normalizedInput) .. "'")
+                return normalizedInput
+            end
 
-        if explicitExtension then
+            local surviving, candidates = FindSurvivingCopy(normalizedInput)
+            if surviving then
+                BLU:PrintDebug("[UserSounds] Routed retired custom sound path '" .. tostring(normalizedInput) .. "' to '" .. tostring(surviving) .. "'")
+                return surviving, candidates
+            end
+
+            -- Keep an unverified explicit entry: the file may exist but the
+            -- client may not have seen it yet, and migration must not drop it.
             BLU:PrintDebug("[UserSounds] Falling back to explicit custom sound path '" .. tostring(normalizedInput) .. "'")
             return normalizedInput
         end
@@ -598,6 +699,7 @@ function UserSounds:Register()
     end
 
     local count = 0
+    local missing = {}
     for i, entry in ipairs(entries) do
         if type(entry) == "table" and type(entry.file) == "string" and entry.file ~= "" then
             local identity = BLU.Catalog and BLU.Catalog.customSoundID
@@ -615,9 +717,23 @@ function UserSounds:Register()
                 packId   = PACK_ID,
                 packName = PACK_NAME,
             })
+            if entry.missing then
+                missing[#missing + 1] = entry.file
+            end
             count = count + 1
             BLU:PrintDebug("[UserSounds] Registered custom sound '" .. tostring(soundId) .. "' from '" .. tostring(entry.file) .. "'")
         end
+    end
+
+    if #missing > 0 and not self._warnedMissing and type(BLU.Print) == "function" then
+        self._warnedMissing = true
+        local shown = {}
+        for index = 1, math.min(#missing, 3) do
+            shown[index] = missing[index]
+        end
+        BLU:Print("|cff00ccffBLU:|r " .. tostring(#missing) .. " custom sound file(s) could not be found: "
+            .. table.concat(shown, ", ") .. (#missing > 3 and ", ..." or "")
+            .. ". Put them in Interface\\AddOns\\BLU_Sounds\\ and restart WoW.")
     end
 
     BLU:PrintDebug(string.format("[UserSounds] Registered %d user custom sound(s).", count))
@@ -652,7 +768,7 @@ function UserSounds:AddCustomSound(soundPath, displayName)
 
     local resolvedPath, candidateFiles = ResolveCustomSoundPath(soundPath)
     if not resolvedPath then
-        return false, "Could not find '" .. tostring(soundPath) .. "'. Put the .ogg, .mp3 or .wav in Interface\\AddOns\\BLU_Sounds\\ (create that folder next to BLU: it survives BLU updates) or in " .. ADDON_USER_FOLDER .. " (the shipped folder). The legacy Interface\\AddOns\\" .. addonName .. "\\user\\sounds\\ folder also works. Then fully restart the game, a /reload is not enough for new files, or give the full path starting with Interface\\AddOns\\."
+        return false, "Could not find '" .. tostring(soundPath) .. "'. Put the .ogg, .mp3 or .wav in Interface\\AddOns\\BLU_Sounds\\ (create that folder next to BLU: it survives BLU updates) or in " .. ADDON_USER_FOLDER .. " (the shipped folder). The legacy Interface\\AddOns\\" .. addonName .. "\\user\\sounds\\, BLU_Forever and BLU_Classic sound folders also work while they exist. Then fully restart the game, a /reload is not enough for new files, or give the full path starting with Interface\\AddOns\\."
     end
 
     BLU.db.userCustomSounds = BLU.db.userCustomSounds or {}

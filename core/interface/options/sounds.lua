@@ -13,14 +13,18 @@ BLU.Modules["sounds"] = Sounds
 
 local function ShowAddSoundDialog(parent)
     local design = BLU.Modules.design
-    local dialog = parent.addSoundDialog
+    -- Parent the dialog to the options panel, never to the scrollable Sounds
+    -- page: a page rebuild closes its children and a scroll child clips them.
+    local host = BLU.OptionsPanel or UIParent
+    local dialog = BLU._addSoundDialog
     if not dialog then
         local ui = _G.RGXFramework:GetUI()
         design:Build(function()
-            dialog = ui:CreateConfigDialog(parent, {
+            dialog = ui:CreateConfigDialog(host, {
                 title = "Add Custom Sound", width = 418, height = 198, square = not design:IsOverride(),
             })
-            dialog:SetPoint("CENTER", BLU.OptionsPanel or UIParent, "CENTER")
+            dialog:ClearAllPoints()
+            dialog:SetPoint("CENTER", host, "CENTER")
             dialog.closeButton:Hide()
             if not design:IsOverride() then
                 dialog:SetPanelColor(design.ListSkin.surface, design.ListSkin.border, 0.98)
@@ -55,9 +59,9 @@ local function ShowAddSoundDialog(parent)
                 local ok, result = userSounds:AddCustomSound(value)
                 if ok then
                     dialog:Hide()
-                    BLU:Print("Added custom sound: " .. tostring(result))
+                    BLU:Print("|cff00ccffBLU:|r Added custom sound: " .. tostring(result))
                 else
-                    feedback:SetText("WoW could not play that file. Check the path or restart WoW if you just copied it.")
+                    feedback:SetText("Could not find that file. Put it in BLU_Sounds, fully restart WoW, or enter its full Interface\\AddOns path.")
                     BLU:PrintDebug("[Options/Sounds] " .. tostring(result))
                 end
             end
@@ -73,7 +77,7 @@ local function ShowAddSoundDialog(parent)
             input:SetScript("OnEscapePressed", function() dialog:Hide() end)
             dialog:HookScript("OnHide", function() input:ClearFocus() end)
         end)
-        parent.addSoundDialog = dialog
+        BLU._addSoundDialog = dialog
     end
     dialog.input:SetText("")
     dialog.feedback:SetText("If you just copied the file, you may need to restart WoW.")

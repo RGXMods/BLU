@@ -83,4 +83,39 @@ local missOk, missErr = US:AddCustomSound("nothere-either")
 check(missOk == false and missErr:find("BLU_Sounds", 1, true) and missErr:find("survives", 1, true) and missErr:lower():find("restart", 1, true),
   "the failure message names the designated folder, that it survives updates, and the restart")
 
+-- 8. Retired per-flavor paths are routed to the file where it lives now.
+has("Interface\\AddOns\\" .. ADDON .. "\\sounds\\user\\legacy.ogg")
+check(resolve("Interface\\AddOns\\BLU_Forever\\sounds\\user\\legacy.ogg")
+  == "Interface\\AddOns\\" .. ADDON .. "\\sounds\\user\\legacy.ogg",
+  "a dead BLU_Forever path routes to the consolidated addon layout")
+has(FOLDER .. "moved.ogg")
+check(resolve("Interface\\AddOns\\BLU_Classic\\sounds\\user\\moved.ogg") == FOLDER .. "moved.ogg",
+  "a moved file is found by name in BLU_Sounds")
+has("Interface\\AddOns\\BLU_Forever\\sounds\\user\\still.ogg")
+check(resolve("Interface\\AddOns\\BLU_Forever\\sounds\\user\\still.ogg")
+  == "Interface\\AddOns\\BLU_Forever\\sounds\\user\\still.ogg",
+  "a live legacy path is kept as-is")
+
+-- 9. An explicit path outside the retired folders is never redirected by name.
+has("Interface\\AddOns\\OtherAddon\\duplicate.ogg")
+check(resolve("Interface\\AddOns\\MissingAddon\\duplicate.ogg")
+  == "Interface\\AddOns\\MissingAddon\\duplicate.ogg",
+  "a deliberate path to another addon is preserved, even when dead")
+
+-- 10. Registration rewrites a stored dead legacy entry before it is listed.
+for k in pairs(registered) do registered[k] = nil end
+BLU.db.userCustomSounds = {
+  { file = "Interface\\AddOns\\BLU_Forever\\sounds\\user\\reroute.ogg" },
+}
+has(FOLDER .. "reroute.ogg")
+US:Register()
+local rerouted
+for _, r in ipairs(registered) do
+  if (r.file or ""):lower():find("reroute.ogg", 1, true) then rerouted = r end
+end
+check(rerouted and rerouted.file == FOLDER .. "reroute.ogg",
+  "registration routes the stored entry to the surviving file")
+check(BLU.db.userCustomSounds[1].file == FOLDER .. "reroute.ogg",
+  "the rewritten path is persisted on the profile entry")
+
 print("user-sounds-search-test OK")

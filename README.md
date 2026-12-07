@@ -68,7 +68,7 @@ supported event modules.
 | **Housing** | Favor/XP, level-up, rewards, and decor collection |
 | **Leveling** | Character level-up |
 | **Music** | Combat and boss music, with a switch that is independent of Combat |
-| **Professions** | Skill-ups and recipe learning |
+| **Professions (Forever)** | Skill-ups and recipe learning |
 | **Quests** | Accepted, turned in, complete-at-quest-giver, and objective progress |
 | **Reputation** | Reputation standing, major-faction renown rank increases, per-faction cues, and new faction discovery where the client has it |
 | **Trading Post** | Activity completion and purchases |

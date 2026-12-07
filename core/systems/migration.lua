@@ -2,8 +2,9 @@
 -- BLU | Per-flavor settings adoption
 -- One canonical database name (BLUDB) now serves Retail, Forever and Classic.
 -- Each flavor catalog names the legacy SavedVariables global it may adopt from.
--- Adoption is one-way, runs once, and never overwrites a profile the canonical
--- database already holds.
+-- Profile adoption is one-way, runs once, and never overwrites a profile the
+-- canonical database already holds. Custom sounds are the exception: they keep
+-- growing, so they are reconciled on every login (see ReconcileLegacySounds).
 --=====================================================================================
 
 local addonName = ...
@@ -13,6 +14,12 @@ BLU.Modules = BLU.Modules or {}
 BLU.Modules["migration"] = Migration
 
 local MIGRATION_VERSION = 1
+
+-- Custom sounds are user data that keeps growing after a profile has been
+-- adopted once. The legacy globals are therefore reconciled on every login:
+-- a new file registered in the old table is copied, an already-seen identity
+-- is never resurrected after the player removes it from the canonical profile.
+local KNOWN_LEGACY_SOUND_GLOBALS = { "BLUForeverDB", "BLUClassicDB" }
 
 -- Appearance keeps its original category key and all selection/volume/channel
 -- values. Its new Collections toggle must not enable a formerly muted Loot
@@ -117,6 +124,21 @@ local function mergeMissing(target, source)
 	end
 end
 
+local function legacySoundPath(entry)
+	local path = type(entry) == "table" and (entry.file or entry.path) or entry
+	if type(path) ~= "string" or path == "" then
+		return nil
+	end
+	return path:gsub("/", "\\"):lower()
+end
+
+local function ensureSoundList(profile)
+	if type(profile.userCustomSounds) ~= "table" then
+		profile.userCustomSounds = {}
+	end
+	return profile.userCustomSounds
+end
+
 -- Copy the legacy profile store into the canonical one. Returns the source
 -- name and imported profile names, or nil when nothing was adopted.
 function Migration:Adopt(sourceName, legacy, raw)
@@ -171,6 +193,109 @@ function Migration:Adopt(sourceName, legacy, raw)
 	return sourceName, imported
 end
 
+-- Copy custom sounds that appeared in a legacy table after the one-time profile
+-- adoption. Runs on every login so a file added in the old addon still arrives,
+-- while a marker stops a removed sound from coming back. Only profiles the
+-- canonical database already owns are touched: creation stays one-shot.
+function Migration:ReconcileLegacySounds(raw)
+	local state = type(raw.migration) == "table" and raw.migration or nil
+	local canonicalProfiles = raw.profiles
+	local imported = 0
+	local touched = false
+
+	local function sourceState(name)
+		if not state then
+			state = { version = MIGRATION_VERSION, at = time and time() or nil }
+			raw.migration = state
+		end
+		if type(state.sources) ~= "table" then
+			state.sources = {}
+		end
+		local entry = state.sources[name]
+		if type(entry) ~= "table" then
+			entry = {}
+			state.sources[name] = entry
+		end
+		if type(entry.sounds) ~= "table" then
+			entry.sounds = {}
+		end
+		entry.at = time and time() or entry.at
+		return entry
+	end
+
+	local function reconcileProfile(globalName, legacyProfile, canonicalName, markerPrefix)
+		local canonical = canonicalProfiles[canonicalName]
+		if type(canonical) ~= "table" or type(legacyProfile.userCustomSounds) ~= "table" then
+			return
+		end
+
+		local entry = sourceState(globalName)
+		local target = ensureSoundList(canonical)
+		local present = {}
+		for _, sound in ipairs(target) do
+			local key = legacySoundPath(sound)
+			if key then present[key] = true end
+		end
+
+		for _, sound in ipairs(legacyProfile.userCustomSounds) do
+			local key = legacySoundPath(sound)
+			if key then
+				local marker = markerPrefix .. "|" .. key
+				if not entry.sounds[marker] then
+					entry.sounds[marker] = true
+					touched = true
+					if not present[key] then
+						target[#target + 1] = deepCopy(sound)
+						present[key] = true
+						imported = imported + 1
+					end
+				end
+			end
+		end
+	end
+
+	local names = {}
+	local seen = {}
+	local function addName(name)
+		if type(name) == "string" and not seen[name] then
+			seen[name] = true
+			names[#names + 1] = name
+		end
+	end
+	for _, name in ipairs((BLU.Catalog and BLU.Catalog.legacySavedVariables) or {}) do
+		addName(name)
+	end
+	for _, name in ipairs(KNOWN_LEGACY_SOUND_GLOBALS) do
+		addName(name)
+	end
+
+	for _, globalName in ipairs(names) do
+		local legacy = _G[globalName]
+		if hasLegacyProfiles(legacy) then
+			local activeCanonical = raw.activeProfile or "Default"
+			for legacyName, legacyProfile in pairs(legacy.profiles) do
+				if type(legacyName) == "string" and type(legacyProfile) == "table" then
+					if type(canonicalProfiles[legacyName]) == "table" then
+						reconcileProfile(globalName, legacyProfile, legacyName, globalName .. "|" .. legacyName)
+					elseif legacyName == legacy.activeProfile
+						and type(canonicalProfiles[activeCanonical]) == "table" then
+						-- The legacy active profile was renamed or never imported
+						-- because the canonical store already had user data. Its
+						-- sounds still belong to the player's active profile.
+						reconcileProfile(globalName, legacyProfile, activeCanonical,
+							globalName .. "|active|" .. activeCanonical)
+					end
+				end
+			end
+		end
+	end
+
+	if imported > 0 then
+		BLU:Print("Imported " .. tostring(imported) .. " custom sound(s) from your previous BLU settings.")
+	end
+	return imported, touched
+end
+
 function Migration:Init()
 	local db = BLU.db
 	local raw = db and db._raw
@@ -183,60 +308,56 @@ function Migration:Init()
 	self:UpgradeCollectionsProfiles(raw)
 	self:UpgradeCombatPagesProfiles(raw)
 	local previous = type(raw.migration) == "table" and raw.migration or nil
-	if previous and (previous.version or 0) >= MIGRATION_VERSION then
-		BLU:PrintDebug("[Migration] Settings adoption already recorded")
-		return
-	end
+	local adoptionComplete = previous and (previous.version or 0) >= MIGRATION_VERSION
 
-	if hasUserData(raw) then
+	if adoptionComplete then
+		BLU:PrintDebug("[Migration] Settings adoption already recorded")
+	elseif hasUserData(raw) then
 		raw.migration = {
 			version = MIGRATION_VERSION,
 			skipped = "canonical database already has user data",
 			at = time and time() or nil,
 		}
 		BLU:PrintDebug("[Migration] Canonical settings already present; legacy adoption skipped")
-		return
-	end
-
-	local legacyNames = (BLU.Catalog and BLU.Catalog.legacySavedVariables) or {}
-	if #legacyNames == 0 then
-		BLU:PrintDebug("[Migration] Target declares no legacy SavedVariables")
-		return
-	end
-
-	local adoptedSource
-	for _, globalName in ipairs(legacyNames) do
-		local legacy = _G[globalName]
-		if hasLegacyProfiles(legacy) then
-			adoptedSource = select(1, self:Adopt(globalName, legacy, raw))
-			if adoptedSource then
-				break
+	else
+		local legacyNames = (BLU.Catalog and BLU.Catalog.legacySavedVariables) or {}
+		local adoptedSource
+		for _, globalName in ipairs(legacyNames) do
+			local legacy = _G[globalName]
+			if hasLegacyProfiles(legacy) then
+				adoptedSource = select(1, self:Adopt(globalName, legacy, raw))
+				if adoptedSource then
+					break
+				end
 			end
+		end
+
+		if adoptedSource then
+			raw.migration = {
+				version = MIGRATION_VERSION,
+				source = adoptedSource,
+				at = time and time() or nil,
+			}
+
+			-- Newly adopted profiles predate the shared schema; fill missing keys and
+			-- let every profile observer refresh against the imported values.
+			local defaults = BLU.Modules.config and BLU.Modules.config.defaults
+			if db.RegisterDefaults and defaults and defaults.profile then
+				pcall(function() db:RegisterDefaults(defaults.profile) end)
+			end
+
+			BLU:Print("Imported settings from " .. tostring(adoptedSource) ..
+				". The old SavedVariables file is untouched; it can be removed after a reload.")
+		else
+			-- Leave the store unmarked: a later login with the legacy SavedVariables
+			-- global declared can adopt before this database has user data.
+			BLU:PrintDebug("[Migration] No legacy settings to adopt")
 		end
 	end
 
-	if not adoptedSource then
-		-- Leave the store unmarked: a later login with the legacy SavedVariables
-		-- global declared can adopt before this database has user data.
-		BLU:PrintDebug("[Migration] No legacy settings to adopt")
-		return
-	end
-
-	raw.migration = {
-		version = MIGRATION_VERSION,
-		source = adoptedSource,
-		at = time and time() or nil,
-	}
-
-	-- Newly adopted profiles predate the shared schema; fill missing keys and
-	-- let every profile observer refresh against the imported values.
-	local defaults = BLU.Modules.config and BLU.Modules.config.defaults
-	if db.RegisterDefaults and defaults and defaults.profile then
-		pcall(function() db:RegisterDefaults(defaults.profile) end)
-	end
-
-	BLU:Print("Imported settings from " .. tostring(adoptedSource) ..
-		". The old SavedVariables file is untouched; it can be removed after a reload.")
+	-- Custom sounds are reconciled even when profile adoption is already marked,
+	-- so sounds registered in the old table after a first import are not lost.
+	self:ReconcileLegacySounds(raw)
 end
 
 return Migration

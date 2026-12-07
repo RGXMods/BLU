@@ -226,4 +226,72 @@ do
         "missing custom files remain explicitly unresolved, not silently replaced")
 end
 
+-- 10. Custom sounds added to a legacy table after adoption are still imported,
+-- while a sound the player removed is not resurrected.
+do
+    local raw = freshRaw()
+    raw.profiles.Default.lastSaved = 500
+    _G.BLUClassicDB = nil
+    _G.BLUForeverDB = {
+        profiles = { Default = { userCustomSounds = {
+            { file = "Interface\\AddOns\\BLU_Forever\\sounds\\user\\one.ogg" },
+        } } },
+        activeProfile = "Default",
+    }
+    local BLU = newBlu({ target = "forever", legacySavedVariables = { "BLUForeverDB" } }, raw)
+    run(BLU)
+    assert(raw.migration.skipped ~= nil, "profile adoption still respects canonical data")
+    assert(raw.profiles.Default.userCustomSounds and #raw.profiles.Default.userCustomSounds == 1)
+    assert(raw.profiles.Default.userCustomSounds[1].file:find("one.ogg", 1, true))
+    assert(#BLU.printed == 1 and BLU.printed[1]:lower():find("custom sound", 1, true),
+        "the sound import is announced")
+
+    raw.profiles.Default.userCustomSounds = {}
+    run(BLU)
+    assert(#raw.profiles.Default.userCustomSounds == 0, "a removed sound is not re-imported")
+
+    _G.BLUForeverDB.profiles.Default.userCustomSounds[2] = {
+        file = "Interface\\AddOns\\BLU_Forever\\sounds\\user\\two.ogg",
+    }
+    run(BLU)
+    assert(#raw.profiles.Default.userCustomSounds == 1)
+    assert(raw.profiles.Default.userCustomSounds[1].file:find("two.ogg", 1, true),
+        "a sound added later is imported")
+end
+
+-- 11. A renamed legacy active profile does not create a profile over canonical
+-- user data, but its sounds still belong to the active canonical profile.
+do
+    local raw = freshRaw()
+    raw.profiles.Default.lastSaved = 500
+    _G.BLUClassicDB = nil
+    _G.BLUForeverDB = {
+        profiles = { ["Old main"] = { userCustomSounds = {
+            { file = "Interface\\AddOns\\BLU_Forever\\sounds\\user\\old.ogg" },
+        } } },
+        activeProfile = "Old main",
+    }
+    run(newBlu({ target = "forever", legacySavedVariables = { "BLUForeverDB" } }, raw))
+    assert(raw.profiles["Old main"] == nil, "profile creation still respects canonical data")
+    assert(raw.profiles.Default.userCustomSounds and #raw.profiles.Default.userCustomSounds == 1)
+    assert(raw.profiles.Default.userCustomSounds[1].file:find("old.ogg", 1, true))
+end
+
+-- 12. A fresh adoption copies the legacy sounds once and never aliases the table.
+do
+    local raw = freshRaw()
+    _G.BLUClassicDB = nil
+    _G.BLUForeverDB = {
+        profiles = { Default = { userCustomSounds = {
+            { file = "Interface\\AddOns\\BLU_Forever\\sounds\\user\\fresh.ogg" },
+        } } },
+        activeProfile = "Default",
+    }
+    run(newBlu({ target = "forever", legacySavedVariables = { "BLUForeverDB" } }, raw))
+    assert(#raw.profiles.Default.userCustomSounds == 1, "the adopted profile keeps its sound")
+    raw.profiles.Default.userCustomSounds[1].file = "changed.ogg"
+    assert(_G.BLUForeverDB.profiles.Default.userCustomSounds[1].file:find("fresh.ogg", 1, true),
+        "reconciled sound tables are deep copies")
+end
+
 print("SETTINGS MIGRATION OK (one-way, idempotent, non-destructive, Classic schema)")

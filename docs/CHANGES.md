@@ -1,3 +1,12 @@
+# v9.0.3 - 2026-12-06 — custom sound recovery patch
+
+- Restored custom sounds from the consolidated release: `BLUForeverDB` and `BLUClassicDB` are reconciled into `BLUDB` on every login, so sounds added after the one-time profile adoption are imported. Per-source markers stop a deliberately removed sound from being resurrected.
+- Added a renamed-active-profile path: when the legacy active profile no longer exists in `BLUDB`, its custom sounds are merged into the canonical active profile without creating a profile or overwriting canonical settings.
+- Routed dead `Interface\AddOns\BLU_Forever\` and `BLU_Classic\` sound paths to the same relative location under `BLU`, then by file name in `BLU_Sounds`, and persisted the corrected path. Explicit paths to other addons are never redirected by name.
+- Reported unresolvable custom sound entries once per session in chat with their paths instead of listing them silently.
+- Fixed the Add Custom Sound dialog by parenting it to the options panel instead of the scrolling Sounds page, clearing stale anchors, and caching it on `BLU` so a page rebuild cannot orphan it. Typed names still search the shared folders and the retired folders while they exist.
+- Extended `tests/settings-migration-test.lua` and `tests/user-sounds-search-test.lua` with re-entry, removal persistence, renamed active profile, path routing, and missing-file coverage.
+
 # v9.0.2 - 2026-12-04 — returning-user login and sound-card patch
 
 - Fixed the returning-user `PLAYER_LOGIN` failure by using `CreateAddonHeader` only when the installed Framework provides it, with BLU's established options header as the compatibility path. Existing `BLUDB` settings are preserved and RGX-Framework remains required.

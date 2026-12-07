@@ -17,11 +17,11 @@ BLU.Modules = BLU.Modules or {}
 BLU.Modules["options"] = Options
 
 -- Keep this synchronized with BLU.toc and the top of docs/CHANGES.md.
-local CURRENT_CHANGELOG_VERSION = "v9.0.2"
+local CURRENT_CHANGELOG_VERSION = "v9.0.3"
 local CURRENT_CHANGELOG = "• " .. table.concat({
-    "Returning-user login now works with released Framework versions that do not expose CreateAddonHeader; the options header keeps a BLU compatibility path.",
-    "Sound cards, selectors and action buttons share one backdrop path for consistent borders at every supported UI scale.",
-    "Retail uses a full 4x4 feature grid with an independent Trading Post page; Forever and Mists keep 4x3, and Era and Anniversary keep 3x3.",
+    "Custom sounds registered in your previous BLU_Forever or BLU_Classic settings are imported again, including sounds added after the first upgrade.",
+    "A custom sound whose file moved from the retired per-flavor folder is redirected to the copy under BLU or BLU_Sounds; a genuinely missing file is named in chat instead of disappearing.",
+    "The Add Custom Sound dialog now opens on the options panel instead of the scrolling page, so it stays visible and always saves the sound.",
 }, "\n\n• ")
 
 function Options:ShowCurrentChangelog()

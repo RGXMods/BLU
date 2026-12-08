@@ -172,7 +172,12 @@ function BLU.CreateGeneralPanel(panel)
     channelArrow:SetTextColor(BLU.Color("text", 0.70, 0.78, 0.86, 1))
 
     channelButton:SetScript("OnClick", function(self)
-        ToggleDropDownMenu(1, nil, soundChannelDropdown, self, 0, 0)
+        local RGX = _G.RGXFramework
+        if RGX and type(RGX.SafeToggleDropDownMenu) == "function" then
+            RGX:SafeToggleDropDownMenu(1, nil, soundChannelDropdown, self, 0, 0)
+        else
+            ToggleDropDownMenu(1, nil, soundChannelDropdown, self, 0, 0)
+        end
     end)
     channelButton:SetScript("OnEnter", function(self)
         self:SetBackdropBorderColor(unpack(BLU.Modules.design.Colors.Primary))
@@ -246,13 +251,18 @@ function BLU.CreateGeneralPanel(panel)
 
     local function SetSelectedChannel(channel)
         profile.soundChannel = channel or "Master"
+        local RGX = _G.RGXFramework
+        if RGX and type(RGX.SafeUIDropDownMenu_SetText) == "function" then
+            RGX:SafeUIDropDownMenu_SetText(soundChannelDropdown, profile.soundChannel)
+        else
+            UIDropDownMenu_SetText(soundChannelDropdown, profile.soundChannel)
+        end
         UIDropDownMenu_SetSelectedValue(soundChannelDropdown, profile.soundChannel)
-        UIDropDownMenu_SetText(soundChannelDropdown, profile.soundChannel)
         channelText:SetText(profile.soundChannel)
         RefreshVolumeSlider()
     end
 
-    UIDropDownMenu_Initialize(soundChannelDropdown, function(_, level)
+    local initFn = function(_, level)
         level = level or 1
         local RGX = _G.RGXFramework
         local Drops = RGX:GetDropdowns()
@@ -267,7 +277,14 @@ function BLU.CreateGeneralPanel(panel)
             UIDropDownMenu_AddButton(info, level)
         end
         Drops:ForceWidth(level, channelButton:GetWidth(), 24, { skin = BLU.Modules.design.ListSkin })
-    end)
+    end
+
+    local RGX = _G.RGXFramework
+    if RGX and type(RGX.SafeUIDropDownMenu_Initialize) == "function" then
+        RGX:SafeUIDropDownMenu_Initialize(soundChannelDropdown, initFn)
+    else
+        UIDropDownMenu_Initialize(soundChannelDropdown, initFn)
+    end
 
     SetSelectedChannel(profile.soundChannel or "Master")
 

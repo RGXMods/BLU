@@ -887,7 +887,12 @@ end
 		BuildSoundButtonMenu(dropdownFrame, function()
 			return row._combatTriggerId
 		end, dropdownLabel, function() row:Refresh() end)
-		ToggleDropDownMenu(1, nil, dropdownFrame, self, 0, 0)
+		local RGX = _G.RGXFramework
+		if RGX and type(RGX.SafeToggleDropDownMenu) == "function" then
+			RGX:SafeToggleDropDownMenu(1, nil, dropdownFrame, self, 0, 0)
+		else
+			ToggleDropDownMenu(1, nil, dropdownFrame, self, 0, 0)
+		end
 	end)
     dropdownButton:SetScript("OnEnter", function(self)
         self:SetBackdropBorderColor(unpack(BLU.Modules.design.Colors.Primary))

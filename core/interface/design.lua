@@ -345,7 +345,7 @@ function Design:CreateDropdown(parent, label, values)
     dropdown:SetPoint("TOPLEFT", labelText, "BOTTOMLEFT", -16, -5)
     UIDropDownMenu_SetWidth(dropdown, 200)
 
-    UIDropDownMenu_Initialize(dropdown, function(self, level)
+    local initFn = function(self, level)
         level = level or 1
         local RGX = _G.RGXFramework
         local Drops = RGX:GetDropdowns()
@@ -360,7 +360,14 @@ function Design:CreateDropdown(parent, label, values)
             end
             UIDropDownMenu_AddButton(info)
         end
-    end)
+    end
+
+    local RGX = _G.RGXFramework
+    if RGX and type(RGX.SafeUIDropDownMenu_Initialize) == "function" then
+        RGX:SafeUIDropDownMenu_Initialize(dropdown, initFn)
+    else
+        UIDropDownMenu_Initialize(dropdown, initFn)
+    end
 
     UIDropDownMenu_SetSelectedValue(dropdown, values[1])
     

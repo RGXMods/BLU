@@ -1,3 +1,11 @@
+# v9.0.5 - 2026-12-08 — dropdown taint and live debug patch
+
+- Options dropdowns now route their initialization, selected text, and open/toggle calls through the RGX-Framework safe wrappers on General, Profiles, Sounds, Combat and the shared dropdown helper. This removes the addon-action failure seen while opening `/blu` and using dropdowns on the Forever client.
+- The Sounds page custom-sound selector now registers its dropdown once after its callback body closes instead of recursively registering itself, so the selector opens and updates its selected text correctly.
+- `/blu debug` and the Debug panel switch now share one write path, update the saved setting and live state together, and refresh an already-open Debug panel immediately in both directions.
+- Discord release notifications now send the complete release notes instead of a truncated 980-character summary. Long changelogs split into sequential continuation messages that preserve every character, link, heading and bullet, and Discord HTTP/API failures fail the release workflow instead of being ignored.
+- Added regression coverage for safe dropdown wrappers, correct sound-selector initialization, immediate Debug panel refresh, complete Discord notification payloads and version consistency. All five packaged flavors remain versioned from the single canonical TOC.
+
 # v9.0.4 - 2026-12-07 — custom sound dialog click fix
 
 - Fixed the Add Custom Sound dialog: typing a file name or path and clicking **Add** now adds that sound. The click moved focus first, and the storage-backed text input projected its empty stored value back into the box, so Add read an empty field and printed "Enter a filename or full path." Pressing Enter was unaffected because it does not lose focus.

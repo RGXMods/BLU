@@ -8,7 +8,7 @@ end
 
 local toc = read("BLU.toc")
 local version = assert(toc:match("## Version:%s*(%S+)"))
-assert(version == "v9.0.4", "the patch candidate uses the approved v9.0.4 line")
+assert(version == "v9.0.5", "the patch candidate uses the approved v9.0.5 line")
 local core = read("core/core.lua")
 assert(core:find('version = "' .. version .. '"', 1, true),
     "the core fallback agrees with the TOC")
@@ -27,6 +27,9 @@ assert(not options:find("flavorSuffix", 1, true)
 local changes = read("docs/CHANGES.md")
 assert(changes:sub(1, #("# " .. version)) == "# " .. version,
     "the current changelog identifies the same version")
+local optionsMain = read("core/interface/options/main.lua")
+assert(optionsMain:find('CURRENT_CHANGELOG_VERSION = "' .. version .. '"', 1, true),
+    "the in-game changelog identifies the same version as the TOC")
 -- The current release line must not carry a candidate or unreleased marker, and
 -- the user-facing notes must exist for the release step.
 local firstSection = changes:match("^#" .. "([^#]*)")

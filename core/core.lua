@@ -33,7 +33,18 @@ if RGX and type(RGX.Addon) == "function" then
     local ok, addonOrErr = pcall(RGX.Addon, addonName, {
         db      = {},
         dbName  = "BLUDB",
-        slash   = "blu",
+        slash   = {
+            "blu", "bluesound",
+            handler = function(addon, msg)
+                if type(addon.HandleSlashCommand) == "function" then
+                    addon:HandleSlashCommand(msg)
+                elseif addon.panel then
+                    addon.panel:Open()
+                else
+                    addon:Print("BLU is still loading; try again in a moment.")
+                end
+            end,
+        },
         -- core/interface/minimap.lua owns the single profile-bound button.
         minimap = false,
         brand   = "05dffa",
@@ -52,7 +63,7 @@ end
 if not BLU then
     BLU = {
         name = addonName,
-        version = "v9.0.4",
+        version = "v9.0.5",
         Modules = {},
         LoadedModules = {},
         events = {},
@@ -151,6 +162,19 @@ function BLU:PrintDebug(message)
     end
 
     EmitChat(CHAT_DEBUG_PREFIX .. " " .. message)
+end
+
+function BLU:ApplyDebugMode(enabled)
+    if type(enabled) ~= "boolean" or not self.db then
+        return false
+    end
+
+    self.db.debugMode = enabled
+    self.debugMode = enabled
+    if self.RefreshOptions then
+        self:RefreshOptions()
+    end
+    return true
 end
 
 function BLU:Trace(scope, message)

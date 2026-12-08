@@ -5,7 +5,7 @@ v10 is the next BLU release after v9.0.7. It has four pieces of work, each its o
 
 - **Part A, Music gets its own button on every client (GitLab #34).** Retail, Forever and Mists already have it. Turn it on for Era and Anniversary as a 5x2 grid with Music bottom right. Small. Its own MR.
 - **Part A2, sub-page bars.** Buttons scale to the bar width, always one row, every label in full, and the page area never changes size. A More menu holds any labels that do not fit. Small. Its own MR.
-- **Part D, right-click a category button to turn its section ON or OFF (all clients).** The ON/OFF switch leaves the page header and moves into the button itself, with a dynamic tooltip and a grey look when OFF. Medium. Its own MR.
+- **Part D, right-click a category button to turn its section ON or OFF (all clients, identical).** The ON/OFF switch leaves the page header and moves into the button. An OFF button is grey and cannot be opened until it is right-clicked back on. Bosses and Music get their own switch on every client. Medium to large. Its own MR, starting with an audit step.
 - **Part B, WoW Forever sound and visual cards.** Every event card gets a Sound side and a Visual side. Adds a Textures library, a visual editor, My Spells, and moves Debug into the header. Large. Staged in phases B0 to B5, stopping after each.
 - **Part C, release metadata.** Prepare v10.0.0. Do not tag or release.
 
@@ -47,7 +47,7 @@ This brief lives in `tools/v10/` so the release packager ignores it (`.pkgmeta` 
 2. **Part A2, step 0 only.** Measure the page frame heights on every client and report them.
 3. **Part A.** Music button on Era and Anniversary.
 4. **Part A2.** Sub-page bars. Do it before Part B, because My Spells adds a fifth Combat segment.
-5. **Part D.** Right-click section switch. Do it before Part B, because B hides visuals when a section turns OFF and B1 edits the same nav and header areas.
+5. **Part D.** Right-click section switch. Start with step D0 (an audit of what OFF stops for Combat, Bosses and Music on Retail and Classic) and report before coding. Do Part D before Part B, because B hides visuals when a section turns OFF and B1 edits the same nav and header areas.
 6. **Part B, phase B0.** Give me the in-game test snippets and wait for my results. B3 to B5 depend on them. Then B1, B2, B3, B4, B5, one at a time.
 7. **Part C.** Prepare v10.0.0 metadata only after I approve the parts that are merged.
 
@@ -60,7 +60,7 @@ After every part and every Part B phase, report files changed, tests run and res
 ### What is true today
 - Era and Anniversary show a 3x3 grid with no Music, by design. `core/catalogs/classic.lua` adds the Music page and its two triggers only inside the Mists block (`if mists then`, around line 230 to 299).
 - Adding "Music" to `combatPageTabs` alone is not enough. The page needs its sixth trigger page (`combat_music_track` "Combat Music (General)", `combat_boss_music_track` "Combat Music (Boss)") and their defaults.
-- Music plays through `registry:PlaySound` on the Music channel and stops with `StopSound` (`modules/Combat/Combat.lua`). It does not use `PlayMusic` or `StopMusic`. Boss music switches on `Combat:OnEncounterStart` and `OnEncounterEnd`. On Classic, Combat uses its non-independent path (`IndependentSections()` is false because the Classic catalog has no `sections`), so the Combat switch owns Music and Bosses.
+- Music plays through `registry:PlaySound` on the Music channel and stops with `StopSound` (`modules/Combat/Combat.lua`). It does not use `PlayMusic` or `StopMusic`. Boss music switches on `Combat:OnEncounterStart` and `OnEncounterEnd`. On Classic, Combat uses its non-independent path (`IndependentSections()` is false because the Classic catalog has no `sections`), so the Combat switch owns Music and Bosses until Part D gives them their own switches.
 
 ### Do
 1. Make the Music page and both triggers available on Era and Anniversary as well as Mists, without changing what Mists shows. Keep Achievement and Battle Pets Mists-only.
@@ -116,49 +116,64 @@ On every client, on Combat, Reputation and Classic Loot, print the page frame he
 ## Part D: right-click a category button to turn its section ON or OFF
 
 ### Goal
-Right-clicking a main category button (Level Up, Quest, Combat, Loot, Prey and so on) turns that section ON or OFF. The ON/OFF switch leaves the page header and becomes part of the button. Left click still opens the page. This applies to all five clients.
+Right-clicking a main category button (Level Up, Quest, Combat, Bosses, Music, Loot, Prey and so on) turns that section ON or OFF. The ON/OFF switch leaves the page header and becomes part of the button. Every feature button behaves identically on every client, the same way every button already fits the same area. No client gets a special case.
 
-### Decided behavior
-See `tools/v10/images/blu-right-click-states.png`.
-- Right click toggles the section. Left click opens the page in either state, and a right click never changes which page is open.
-- The tooltip is dynamic: the button name, a state line (On or Off), then "Right click to disable" when the section is ON and "Right click to enable" when it is OFF. It updates in place if the state changes while the tooltip is showing.
-- When OFF the button looks like the existing unfinished buttons: dim fill, dim text and border, desaturated icon. **It must stay clickable.** Do not call `button:Disable()`: a disabled Button receives no clicks, including the right click that turns it back on. (`main.lua` ~289 does `tab:Disable()` for `greyed` tabs. Do not reuse that.) Copy the values from the placeholder branch of `button:SetActive` (`tabs.lua` ~479): fill 0.05, 0.06, 0.08 at alpha 0.55; text 0.42, 0.48, 0.52; border 0.10, 0.14, 0.18; icon desaturated at alpha 0.45, or 0.75 while its page is open. An OFF button whose page is open keeps the open-page border.
-- OFF buttons show the tooltip but no brighter hover color.
-- The page header loses the switch frame and its ON/OFF text. The header description gets the full width. While the section is OFF, the description reads "Off. Right click the <name> button to turn it on."
-- Buttons with no switch ignore right click: General, Profiles, Sounds, Debug, Textures, and the unfinished buttons (Retail Loot and Prey). Their tooltips do not mention right click.
-- **Bosses and Music.** On Forever they are their own sections (`encounter` and `music` in `core/catalogs/forever.lua`) and toggle independently of Combat. On Retail, Classic Era, Anniversary and Mists they have no switch of their own (`combat.lua` ~46: "uses the Combat switch"). There, right click does nothing, the buttons grey out whenever Combat is OFF, and the tooltip says "Follows Combat".
+### Decided behavior (the same on all five clients)
+- **Left click** opens the page only while the section is ON. While OFF, left click does nothing. To use an OFF button you right click it to enable it, then left click it to open it.
+- **Right click** toggles the section on every feature button, including Bosses, Music and the unfinished Retail buttons (Prey, Loot). An unfinished feature stores its flag and has no runtime effect until it ships.
+- Management buttons (General, Profiles, Sounds, Debug, Textures) are not sections. They have no switch and look the same in every state. Sounds keeps its existing right-click "Manage Sounds..." menu (`tabs-navigation.lua` ~167). The others ignore right click.
+- **OFF look:** the dim style the unfinished buttons had in earlier versions. Same on every button and client. An OFF button has no hover highlight. An ON button keeps today's hover.
+- **Tooltip,** the same pattern on every feature button: the button name as the title, then an On or Off line, then "Right click to disable" when ON or "Right click to enable" when OFF. It changes as soon as the state changes. There is no special text for any button (no "Follows Combat").
+- If the open page's section turns OFF (right click on its own button, profile change, reset, import or a slash command), the page closes and General opens. `panel:SelectTab` itself refuses an OFF tab and falls back to General, so every caller is covered.
+- The page header loses the switch and its ON/OFF text. The description gets the full width. No OFF notice is needed, because an OFF page cannot be open.
 - Combat sub-pages have no switches of their own.
+- See `tools/v10/images/blu-right-click-states.png`.
+
+### Bosses and Music need their own switch on every client
+Forever already has them as their own sections (`encounter` and `music` in `core/catalogs/forever.lua`). Retail, Era, Anniversary and Mists do not: their pages say "uses the Combat switch" (`combat.lua` ~46). Playback already honors separate flags everywhere: `CanPlayEncounter()` reads `db.modules.encounter` and `CanPlayMusic()` reads `db.modules.music` (`modules/Combat/Combat.lua` ~83 to 91). What is missing is the lifecycle. On the legacy path, turning Combat OFF unloads the whole Combat module (`BLU:UnloadModule`), which would also stop Bosses and Music. Required result:
+- The Combat module stays loaded while any of Combat, Bosses or Music is ON.
+- Each family gates its own triggers by its own flag.
+- A family that is OFF creates no events, timers or music handles.
+- **Step D0, before any code:** audit what turning each of the three OFF stops today on the legacy path, and report. Then say which design you pick and why: (a) a small legacy reconcile for the three flags that loads and unloads the module and its subscriptions, or (b) give the Retail and Classic catalogs the same `sections` inventory Forever has, so one lifecycle serves every client. (b) is cleaner and larger. Wait for my go.
+- Update the page descriptions that say "uses the Combat switch" (`combat.lua` ~46 to 52).
+- Part A can ship first. Until Part D lands, Era's Music uses the Combat switch like Mists.
 
 ### Where the code is today
-- The switch lives in `BLU.CreatePageHeader` (`core/interface/options/tabs.lua` ~59 to 160) and is configured per page through `module`, `loadName` and `legacyToggle`. Callers: `sound_panel.lua` ~917 (event pages), `combat.lua` ~1009 and ~1101, `professions.lua`, `hardcore.lua` and `tabs-classic.lua` ~21.
+- The live nav buttons are `CreateSquareButton` (`core/interface/options/tabs-navigation.lua` ~54) and `BLU.CreateTabButton` (~164). That file loads after `tabs.lua` on every flavor, so it overrides the older `BLU.CreateTabButton` in `tabs.lua` (~362 to 545), which is dead code. Edit the live one. Mention the dead copy in your report and do not delete it unasked.
+- The button comes from the framework (`RGXFramework:GetUI():CreateButton`). It already registers both mouse buttons, and its callback receives `(self, mouseButton)`. `btn:SetTooltip(title, body)` only stores the strings (`libraries/ui/controls.lua` ~1233, `libraries/design/design.lua` ~1241), so calling it again changes the tooltip. Confirm that an open tooltip refreshes. If it does not, that is a Framework work item, not a BLU workaround.
+- All painting is `PaintNavigation` (`tabs-navigation.lua` ~25): active, hover, normal. Add the OFF state there. The dim values come from the earlier unfinished-tab style (`tabs.lua` ~479): fill 0.05, 0.06, 0.08 at alpha 0.55; text 0.42, 0.48, 0.52; border 0.10, 0.14, 0.18; icon desaturated at alpha 0.45.
+- **Do not use `button:Disable()`.** A disabled button receives no clicks, including the right click that turns it back on. (`main.lua` ~289 still calls it for `greyed` tabs, though no current tab list sets `greyed` or `placeholder`.) Ignore the left click inside the click handler instead.
+- The switch lives in `BLU.CreatePageHeader` (`tabs.lua` ~59 to 160), configured per page through `module`, `loadName` and `legacyToggle`. Callers: `sound_panel.lua` ~917 (event pages), `combat.lua` ~1009 and ~1101, `professions.lua`, `hardcore.lua` and `tabs-classic.lua` ~21. No caller uses `opts.onToggle`.
 - There are two paths. Forever uses catalog sections: `BLU:IsSectionEnabled` and `BLU:SetSectionEnabled`, which end in `BLU:ReconcileSections()` (`core/systems/loader.lua` ~116 to 139). Retail and Classic use the legacy path: `db.modules[...]`, `BLU:LoadModule` and `BLU:UnloadModule`, plus `legacyToggle`.
-- No caller uses `opts.onToggle`.
-- Nav buttons are built in `tabs.lua` ~395 to 545. They only handle left clicks, show no tooltip, and exist before any page is built. A tab spec's `feature` equals the Forever section key. For the legacy path the key comes from `EVENT_MODULE_MAP` (`sound_panel.lua` ~14) and `BLU.ModuleLegacyToggles` (`core.lua` ~91).
-- Feature buttons use the cut-corner panel skin (`button.bg` and `button.border` are shims over `SetPanelColor`). Management buttons use another skin. The grey state must render correctly on the feature-button skin.
+- `panel:SelectTab` (`main.lua` ~341) is called from the nav click (`tabs-navigation.lua` ~171 and ~175), from the first open (`main.lua` ~365) and after every rebuild (`RebuildOptionsBody`, `main.lua` ~402, which re-selects the last tab).
+- A tab spec's `feature` equals the Forever section key. For the legacy path the key comes from `EVENT_MODULE_MAP` (`sound_panel.lua` ~14) and `BLU.ModuleLegacyToggles` (`core.lua` ~91). Prey and the unfinished Loot need new keys.
 
 ### Do
-1. Move the switch logic out of the page header into one shared pair of functions, enabled-state and set-state, that both paths use, keyed by the tab. The old header handler is the spec: keep its semantics exactly. Page build functions and nav buttons must read the same mapping from one table so they cannot drift. The mapping must not depend on a page having been opened.
-2. Make the nav buttons handle both clicks (`RegisterForClicks("LeftButtonUp", "RightButtonUp")`), branch on the button, and show the tooltip with the same `GameTooltip:SetOwner(btn, "ANCHOR_RIGHT")` pattern the other options pages use.
-3. Refresh every button's state after a right click and after anything that changes switches from elsewhere: profile change, reset, copy, import and the slash commands.
-4. Remove the header switch, its status text and `opts.onToggle`.
-5. Part B's rule still holds through this path: turning a section OFF hides and stops its visuals and listeners.
+1. Move the switch logic out of the page header into one shared pair of functions, enabled-state and set-state, used by both paths and keyed by the tab. The old header handler is the spec: keep its semantics exactly. Page build functions and nav buttons read the same mapping table so they cannot drift. The mapping must not depend on a page having been opened.
+2. In the live button callback: right click on a feature button toggles, left click opens only while ON, and right click on Sounds keeps its menu.
+3. Guard `panel:SelectTab` as described above.
+4. Repaint every button and refresh its tooltip after a toggle and after anything that changes switches elsewhere: profile change, reset, copy, import and the slash commands.
+5. Remove the header switch, its status text and `opts.onToggle`.
+6. Part B's rule holds through this path: turning a section OFF hides and stops its visuals and listeners.
+7. Give Bosses and Music their own switches on every client as described above.
 
 ### Tests
-- A new test through the real startup path, on the Forever catalog and on a legacy catalog, asserting that:
+- A new test through the real startup path, run over every flavor's tab list (Forever and a legacy catalog at least), asserting that:
   - right click flips the saved flag and starts or stops the running resources (model it on `forever-section-lifecycle-test.lua`)
-  - left click selects the page and right click does not
+  - left click opens the page only while ON, and an OFF button's left click changes nothing
+  - after a right click enables it, left click opens the page
+  - turning OFF the open page's section by right click, profile change or import lands on General, and `SelectTab` refuses an OFF tab
   - an OFF button is still mouse-enabled
-  - the tooltip strings are exact and change after a toggle
-  - management and unfinished buttons ignore right click
-  - Bosses and Music follow Combat on a legacy catalog and are independent on Forever
-  - profile change, reset and import refresh the grey states
+  - the OFF paint and the tooltip strings are identical on every client, and the tooltip changes after a toggle
+  - management buttons ignore right click, and Sounds keeps its menu
+  - Combat OFF with Music ON still plays music, and an OFF family registers no events or timers
   - no page header builds a switch frame
 - Two existing tests drive the old switch and must move to the new path with the same checks: `forever-section-lifecycle-test.lua` ~404 to 407 (calls `header.toggle.scripts.OnClick()`) and `channel-volume-layout-test.lua` ~55 (a source-text check for `toggle:SetAllPoints(switchFrame)`). List both in your report.
 - Add the new test to `.gitlab-ci.yml`.
-- In game, on every client: right click each category button twice and confirm sounds and music stop and start without a reload, the tooltip text, the grey look, that the page still opens, that the state survives `/reload`, and that switching profiles updates the buttons.
+- In game, on every client: right click each feature button twice and confirm sounds and music stop and start without a reload, the tooltip text, the grey look, that an OFF button will not open, that an ON button opens, that the state survives `/reload`, and that switching profiles updates the buttons.
 
 ### Release note
-The switch moving is a visible change. Part C's notes for v10 must say that sections are now turned on and off by right-clicking their button.
+The switch moving is a visible change. Part C's notes for v10 must say that sections are now turned on and off by right-clicking their button, and that an OFF button must be turned on before its page opens.
 
 ---
 

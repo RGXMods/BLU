@@ -17,12 +17,11 @@ BLU.Modules = BLU.Modules or {}
 BLU.Modules["options"] = Options
 
 -- Keep this synchronized with BLU.toc and the top of docs/CHANGES.md.
-local CURRENT_CHANGELOG_VERSION = "v9.0.5"
+local CURRENT_CHANGELOG_VERSION = "v9.0.6"
 local CURRENT_CHANGELOG = "• " .. table.concat({
-    "Options dropdowns now use framework-safe wrappers on General, Profiles, Sounds, Combat and the shared dropdown helper.",
-    "The Sounds page custom-sound selector now initializes correctly and no longer risks recursively registering itself.",
-    "`/blu debug` and the Debug panel switch now share one write path and refresh the open Debug panel immediately.",
-    "Discord release notifications now send the complete changelog and fail on HTTP/API errors instead of truncating or ignoring failures.",
+    "The Add Custom Sound dialog now keeps keyboard focus on Retail as well as Forever, so typing works immediately.",
+    "The Profiles Presets card keeps its full bottom border on every client.",
+    "Popup and card geometry now stays consistent across Retail, Forever, and Classic.",
 }, "\n\n• ")
 
 function Options:ShowCurrentChangelog()

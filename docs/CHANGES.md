@@ -1,3 +1,10 @@
+# v9.0.6 - 2026-12-08 — dialog focus and layout uniformity patch
+
+- The Add Custom Sound dialog now keeps keyboard focus on Retail as well as Forever. The dialog retries focus on framework timers after Retail’s Settings canvas settles, so typing works immediately without clicking the field.
+- The Profiles page now reserves a bottom inset below the Presets card, keeping the card’s full border visible instead of clipping it against the scroll page.
+- Popup and card geometry now follows the same shared layout and styling across Retail, Forever, and Classic.
+- Added regression coverage for the Retail focus retry path and the Profiles page bottom inset.
+
 # v9.0.5 - 2026-12-08 — dropdown taint and live debug patch
 
 - Options dropdowns now route their initialization, selected text, and open/toggle calls through the RGX-Framework safe wrappers on General, Profiles, Sounds, Combat and the shared dropdown helper. This removes the addon-action failure seen while opening `/blu` and using dropdowns on the Forever client.

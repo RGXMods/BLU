@@ -10,8 +10,8 @@ local source = f:read("*a")
 f:close()
 
 local first = assert(source:find("local function ShowAddSoundDialog(parent)", 1, true), "ShowAddSoundDialog not found")
-local last = assert(source:find("dialog.input:SetFocus()", first, true), "dialog.input:SetFocus not found")
-local body = source:sub(first, last + #"dialog.input:SetFocus()" - 1) .. "\nend"
+local last = assert(source:find("local function GetAddonIconTexture", first, true), "end of ShowAddSoundDialog not found")
+local body = source:sub(first, last - 1)
 
 -- A faithful stand-in for the framework's CreateTextInput: the input's text is
 -- projected from storage whenever focus is lost, and nothing is written back on
@@ -27,6 +27,7 @@ local function makeTextInput()
   function input:SetPoint() end
   function input:SetFocus() self.focused = true end
   function input:ClearFocus() self.focused = false end
+  function input:HasFocus() return self.focused == true end
   function input:SetScript(name, fn) self.scripts[name] = fn end
   function input:GetScript(name) return self.scripts[name] end
   input.scripts.OnEditFocusLost = function(box) box.text = stored end
@@ -49,6 +50,7 @@ local function frame()
 end
 
 local added, addError = nil, nil
+local scheduled = {}
 local label = function() return frame() end
 local buttons = {}
 local ui = {
@@ -92,6 +94,7 @@ local BLU = {
   },
   Print = function() end,
   PrintDebug = function() end,
+  After = function(_, _, fn) scheduled[#scheduled + 1] = fn end,
 }
 _G.BLU = BLU
 _G.RGXFramework = { GetUI = function() return ui end }
@@ -103,6 +106,11 @@ local ShowAddSoundDialog = chunk(BLU, "Interface\\AddOns\\BLU\\", _G.RGXFramewor
 ShowAddSoundDialog(frame())
 local dialog = assert(BLU._addSoundDialog, "the dialog is created")
 local input = dialog.input
+check(input:HasFocus(), "the dialog focuses its input when shown")
+check(#scheduled >= 2, "the dialog schedules focus retries")
+input.focused = false
+for _, callback in ipairs(scheduled) do callback() end
+check(input:HasFocus(), "the deferred focus retries reclaim focus")
 input:SetText("Interface\\AddOns\\DyresSounds\\Sounds\\MagicalDisappear.mp3")
 -- A button click gives the EditBox focus loss before OnClick runs.
 input:GetScript("OnEditFocusLost")(input)

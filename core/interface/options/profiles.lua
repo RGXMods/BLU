@@ -583,7 +583,9 @@ function BLU.CreateProfilesPanel(panel)
     local cardsHost = CreateFrame("Frame", nil, content)
     cardsHost:SetPoint("TOPLEFT", header.bar, "BOTTOMLEFT", 0, -12)
     cardsHost:SetPoint("BOTTOMRIGHT", content, "BOTTOMRIGHT", 0, 0)
-    local cardsCanvas = BLU.Modules.design:CreateOptionsScrollPage(cardsHost, 306)
+    -- 176 main + 8 gap + 122 presets + 8 bottom inset. The inset keeps the
+    -- Presets card's bottom border inside the scroll page on every flavor.
+    local cardsCanvas = BLU.Modules.design:CreateOptionsScrollPage(cardsHost, 314)
 
     local mainSection = BLU.Modules.design:CreateSection(cardsCanvas, "Saved Profiles", "Interface\\Icons\\Ability_Marksmanship")
     mainSection:SetPoint("TOPLEFT", 0, 0)

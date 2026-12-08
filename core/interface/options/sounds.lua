@@ -86,7 +86,20 @@ local function ShowAddSoundDialog(parent)
     dialog.input:SetText("")
     dialog.feedback:SetText("If you just copied the file, you may need to restart WoW.")
     dialog:Show()
-    dialog.input:SetFocus()
+
+    local function FocusInput()
+        if dialog:IsShown() and not dialog.input:HasFocus() then
+            dialog.input:SetFocus()
+        end
+    end
+
+    FocusInput()
+    -- Retail's Settings canvas can take focus back after the dialog is shown.
+    -- Retry on framework timers so the input is usable without a manual click.
+    if BLU.After then
+        BLU:After(0.1, FocusInput)
+        BLU:After(0.25, FocusInput)
+    end
 end
 
 local function GetAddonIconTexture(addonName)

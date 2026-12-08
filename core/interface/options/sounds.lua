@@ -43,6 +43,10 @@ local function ShowAddSoundDialog(parent)
             input:SetPoint("LEFT", control, "LEFT")
             input:SetMaxLetters(255)
             control.resetButton:Hide()
+            -- This input is dialog-local, not storage-backed. The framework's
+            -- default focus-loss handler restores its empty stored value before
+            -- Add's OnClick runs, so keep the typed path when the button takes focus.
+            input:SetScript("OnEditFocusLost", function() end)
             dialog.input = input
 
             local feedback = ui:CreateLabel(dialog, { width = 386, color = "muted" })

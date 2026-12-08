@@ -17,11 +17,10 @@ BLU.Modules = BLU.Modules or {}
 BLU.Modules["options"] = Options
 
 -- Keep this synchronized with BLU.toc and the top of docs/CHANGES.md.
-local CURRENT_CHANGELOG_VERSION = "v9.0.3"
+local CURRENT_CHANGELOG_VERSION = "v9.0.4"
 local CURRENT_CHANGELOG = "• " .. table.concat({
-    "Custom sounds registered in your previous BLU_Forever or BLU_Classic settings are imported again, including sounds added after the first upgrade.",
-    "A custom sound whose file moved from the retired per-flavor folder is redirected to the copy under BLU or BLU_Sounds; a genuinely missing file is named in chat instead of disappearing.",
-    "The Add Custom Sound dialog now opens on the options panel instead of the scrolling page, so it stays visible and always saves the sound.",
+    "Adding a custom sound now works when you click Add: the typed file name or path stays in the box instead of being cleared before the button reads it.",
+    "Pressing Enter in the Add Custom Sound box still adds the sound as before.",
 }, "\n\n• ")
 
 function Options:ShowCurrentChangelog()

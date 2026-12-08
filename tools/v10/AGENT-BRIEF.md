@@ -1,10 +1,11 @@
 # BLU v10: agent brief
 
 ## Summary
-v10 is the next BLU release after v9.0.2. It has three pieces of work, each its own MR, and one release step.
+v10 is the next BLU release after v9.0.7. It has four pieces of work, each its own MR, and one release step.
 
 - **Part A, Music gets its own button on every client (GitLab #34).** Retail, Forever and Mists already have it. Turn it on for Era and Anniversary as a 5x2 grid with Music bottom right. Small. Its own MR.
 - **Part A2, sub-page bars.** Buttons scale to the bar width, always one row, every label in full, and the page area never changes size. A More menu holds any labels that do not fit. Small. Its own MR.
+- **Part D, right-click a category button to turn its section ON or OFF (all clients).** The ON/OFF switch leaves the page header and moves into the button itself, with a dynamic tooltip and a grey look when OFF. Medium. Its own MR.
 - **Part B, WoW Forever sound and visual cards.** Every event card gets a Sound side and a Visual side. Adds a Textures library, a visual editor, My Spells, and moves Debug into the header. Large. Staged in phases B0 to B5, stopping after each.
 - **Part C, release metadata.** Prepare v10.0.0. Do not tag or release.
 
@@ -13,25 +14,44 @@ Images are in `tools/v10/images/`. The mockups show structure. Do not copy their
 - `blu-era-music-options.png`: Era and Anniversary with Music, drawn to scale.
 - `blu-subpage-bar-fit.png`: sub-page bar label fit at 4 to 12 segments (approximate).
 - `blu-subpage-bar-rows.png`: the rejected multi-row alternative for sub-page bars, kept for reference only.
+- `blu-right-click-states.png`: Part D button states and tooltip text (colors are the real `SetActive` placeholder values; layout is approximate).
 
 This brief lives in `tools/v10/` so the release packager ignores it (`.pkgmeta` ignores `tools`).
 
 ## Starting state
-- GitHub mirror `main` is c25e0ab (v9.0.2). GitLab (rgxmods/warcraft/BLU) is authoritative. I have only seen the mirror, so rebase onto GitLab `main` and keep any uncommitted work.
-- v9.0.2 already ships the full fixed-column grids: Retail 4x4 with its own Trading Post page, Forever and Mists 4x3, Era and Anniversary 3x3. `tabs-navigation.lua` sizes every tile from the client's column count, and `tabs-classic.lua` already remaps reduced Classic to 5x2 when `combatPageTabs` contains "Music". Do not redo any of that.
+- GitHub mirror `main` is 261ebce (v9.0.7, 2026-12-08). GitLab (`rgxmods/warcraft/BLU`) is authoritative and, per `AGENTS.md`, the only active development repository for all five clients. I have only seen the mirror, so rebase onto GitLab `main` and keep any uncommitted work.
+- v9.0.2 shipped the full fixed-column grids: Retail 4x4 with its own Trading Post page, Forever and Mists 4x3, Era and Anniversary 3x3. `tabs-navigation.lua` sizes every tile from the client's column count, and `tabs-classic.lua` already remaps reduced Classic to 5x2 when `combatPageTabs` contains "Music". Do not redo any of that.
+- v9.0.3 to v9.0.7 changed custom sounds, dialogs, the Debug switch, release notifications and dropdowns. None of them touched the nav grid, Era Music or the sub-page bars.
+- v9.0.5 routes every options dropdown through the RGX safe wrappers (`RGX:GetDropdowns()`, `RGX:SafeUIDropDownMenu_Initialize`, `RGX:SafeUIDropDownMenu_SetText`) because raw `UIDropDownMenu_*` calls caused "Interface action failed because of an AddOn" on Forever. `tests/safe-dropdown-wrapper-test.lua` scans the options files for raw calls.
 - WoW Forever is built from this `BLU` tree. The `BLU_Forever` staging workflow was retired in v9.0.0.
-- Line numbers below are approximate, from the mirror at c25e0ab.
+- Line numbers below are approximate, from the mirror at 261ebce or older. Find the matching code in current source.
 
 ## Rules for the whole release
-- Read `AGENTS.md` and `docs/AGENT-DIRECTIVES.md`. Run the RGX-Framework MCP loop (`rgx_get_contract`, `rgx_generate_addon`, `rgx_validate_addon`, `rgx_audit_lua`) if you have the tools. No raw `C_Timer`, no manual event frames, no raw aura plumbing.
+- Read `AGENTS.md` (including Working Rules and WoW Skills And API Evidence) and `docs/AGENT-DIRECTIVES.md`. Run the RGX-Framework MCP loop (`rgx_get_contract`, `rgx_generate_addon`, `rgx_validate_addon`, `rgx_audit_lua`) if you have the tools. No raw `C_Timer`, no manual event frames, no raw aura plumbing.
 - Run the whole CI test list first (`.gitlab-ci.yml`, job `test:combat-secret-aura`, with `RGXFW_PATH` pointing at RGX-Framework) and record anything already failing.
 - Do not commit, merge, tag, release or change RGX-Framework without my approval. Work on a branch per part.
 - Shared files serve every client. Anything new must be gated so the other clients look and behave exactly as today, and a test must show it.
 - New Lua files go into the manifests that need them (`BLU.xml`, `tools/consolidation/flavors/forever/BLU.xml`, `tools/consolidation/flavors/classic/BLU.xml`) and into `tools/consolidation/flavors.json` where it lists port files. Shared code that calls a Forever-only file must cope with that file being absent.
 - Add every new test to the `.gitlab-ci.yml` list, or it never runs.
+- Never weaken an existing assertion. If a behavior change I asked for makes a test obsolete, move the same check to the new behavior and list it in your report. Ask me before dropping one.
+- Dropdowns use the RGX safe wrappers, never raw `UIDropDownMenu_*` (v9.0.5). Add any new options file that builds a dropdown to `tests/safe-dropdown-wrapper-test.lua`.
+- Cite every WoW API, event or payload claim as `AGENTS.md` requires, and say which checks you did not run.
 - Keep existing saved keys and sound selections.
 - A section that is OFF, or a disabled addon, adds no events, timers or visible frames.
 - Square corners and current colors.
+
+---
+
+## Order of work and stop points
+1. **Setup.** Read the files above. Run the CI test list and record anything already failing.
+2. **Part A2, step 0 only.** Measure the page frame heights on every client and report them.
+3. **Part A.** Music button on Era and Anniversary.
+4. **Part A2.** Sub-page bars. Do it before Part B, because My Spells adds a fifth Combat segment.
+5. **Part D.** Right-click section switch. Do it before Part B, because B hides visuals when a section turns OFF and B1 edits the same nav and header areas.
+6. **Part B, phase B0.** Give me the in-game test snippets and wait for my results. B3 to B5 depend on them. Then B1, B2, B3, B4, B5, one at a time.
+7. **Part C.** Prepare v10.0.0 metadata only after I approve the parts that are merged.
+
+After every part and every Part B phase, report files changed, tests run and results, what you skipped, and an in-game checklist, then wait for my go. Each part must be able to stand alone in its own MR. Whether A, A2 and D ship as a v9.0.x patch or inside v10 is my decision.
 
 ---
 
@@ -76,7 +96,7 @@ On every client, on Combat, Reputation and Classic Loot, print the page frame he
 ### Rule
 - The bar stays one row. The page frame height and position are identical for every label count on a given client.
 - Pick how many labels fit in full: the widest visible label's `GetStringWidth()` plus about 16 px of padding must fit the segment width. If every label fits, show them all as equal segments across the bar.
-- If they do not all fit, show the largest number that do, as equal segments, and make the last segment **More**. More opens the framework dropdown (`RGX:GetDropdowns()`) listing the remaining labels in full. Choosing one switches the page (`pager:SetPage`). More is highlighted while one of its pages is open, and the open page's name is visible in the list.
+- If they do not all fit, show the largest number that do, as equal segments, and make the last segment **More**. More opens a dropdown built with the RGX safe wrappers (`RGX:GetDropdowns()`, `RGX:SafeUIDropDownMenu_Initialize`; see the rules above) listing the remaining labels in full. Choosing one switches the page (`pager:SetPage`). More is highlighted while one of its pages is open, and the open page's name is visible in the list.
 - Never truncate a label. Never wrap. Do not shrink the font.
 - Combat, My Spells and Classic Loot (4 and 5 labels) fit in full on one row today. They must not change.
 - Recompute on show and on size change, and rebuild the divider lines for the new layout (`CreateCombatSegments` creates them once for a fixed column count).
@@ -90,6 +110,55 @@ On every client, on Combat, Reputation and Classic Loot, print the page frame he
 - A new test builds bars of 1 to 12 labels through the real `CreateSoundSubpages` and asserts: one row, the same bar height and page frame height for every count, segments add up to the bar width, no visible label is truncated, More lists exactly the labels that are not visible, and the 4 and 5 label bars are unchanged. Add it to `.gitlab-ci.yml`.
 - Keep the existing four-segment assertions in `forever-navigation-test.lua`.
 - In game: Combat on every client, Reputation on Era, Anniversary, Forever and Retail (including More), Classic Loot.
+
+---
+
+## Part D: right-click a category button to turn its section ON or OFF
+
+### Goal
+Right-clicking a main category button (Level Up, Quest, Combat, Loot, Prey and so on) turns that section ON or OFF. The ON/OFF switch leaves the page header and becomes part of the button. Left click still opens the page. This applies to all five clients.
+
+### Decided behavior
+See `tools/v10/images/blu-right-click-states.png`.
+- Right click toggles the section. Left click opens the page in either state, and a right click never changes which page is open.
+- The tooltip is dynamic: the button name, a state line (On or Off), then "Right click to disable" when the section is ON and "Right click to enable" when it is OFF. It updates in place if the state changes while the tooltip is showing.
+- When OFF the button looks like the existing unfinished buttons: dim fill, dim text and border, desaturated icon. **It must stay clickable.** Do not call `button:Disable()`: a disabled Button receives no clicks, including the right click that turns it back on. (`main.lua` ~289 does `tab:Disable()` for `greyed` tabs. Do not reuse that.) Copy the values from the placeholder branch of `button:SetActive` (`tabs.lua` ~479): fill 0.05, 0.06, 0.08 at alpha 0.55; text 0.42, 0.48, 0.52; border 0.10, 0.14, 0.18; icon desaturated at alpha 0.45, or 0.75 while its page is open. An OFF button whose page is open keeps the open-page border.
+- OFF buttons show the tooltip but no brighter hover color.
+- The page header loses the switch frame and its ON/OFF text. The header description gets the full width. While the section is OFF, the description reads "Off. Right click the <name> button to turn it on."
+- Buttons with no switch ignore right click: General, Profiles, Sounds, Debug, Textures, and the unfinished buttons (Retail Loot and Prey). Their tooltips do not mention right click.
+- **Bosses and Music.** On Forever they are their own sections (`encounter` and `music` in `core/catalogs/forever.lua`) and toggle independently of Combat. On Retail, Classic Era, Anniversary and Mists they have no switch of their own (`combat.lua` ~46: "uses the Combat switch"). There, right click does nothing, the buttons grey out whenever Combat is OFF, and the tooltip says "Follows Combat".
+- Combat sub-pages have no switches of their own.
+
+### Where the code is today
+- The switch lives in `BLU.CreatePageHeader` (`core/interface/options/tabs.lua` ~59 to 160) and is configured per page through `module`, `loadName` and `legacyToggle`. Callers: `sound_panel.lua` ~917 (event pages), `combat.lua` ~1009 and ~1101, `professions.lua`, `hardcore.lua` and `tabs-classic.lua` ~21.
+- There are two paths. Forever uses catalog sections: `BLU:IsSectionEnabled` and `BLU:SetSectionEnabled`, which end in `BLU:ReconcileSections()` (`core/systems/loader.lua` ~116 to 139). Retail and Classic use the legacy path: `db.modules[...]`, `BLU:LoadModule` and `BLU:UnloadModule`, plus `legacyToggle`.
+- No caller uses `opts.onToggle`.
+- Nav buttons are built in `tabs.lua` ~395 to 545. They only handle left clicks, show no tooltip, and exist before any page is built. A tab spec's `feature` equals the Forever section key. For the legacy path the key comes from `EVENT_MODULE_MAP` (`sound_panel.lua` ~14) and `BLU.ModuleLegacyToggles` (`core.lua` ~91).
+- Feature buttons use the cut-corner panel skin (`button.bg` and `button.border` are shims over `SetPanelColor`). Management buttons use another skin. The grey state must render correctly on the feature-button skin.
+
+### Do
+1. Move the switch logic out of the page header into one shared pair of functions, enabled-state and set-state, that both paths use, keyed by the tab. The old header handler is the spec: keep its semantics exactly. Page build functions and nav buttons must read the same mapping from one table so they cannot drift. The mapping must not depend on a page having been opened.
+2. Make the nav buttons handle both clicks (`RegisterForClicks("LeftButtonUp", "RightButtonUp")`), branch on the button, and show the tooltip with the same `GameTooltip:SetOwner(btn, "ANCHOR_RIGHT")` pattern the other options pages use.
+3. Refresh every button's state after a right click and after anything that changes switches from elsewhere: profile change, reset, copy, import and the slash commands.
+4. Remove the header switch, its status text and `opts.onToggle`.
+5. Part B's rule still holds through this path: turning a section OFF hides and stops its visuals and listeners.
+
+### Tests
+- A new test through the real startup path, on the Forever catalog and on a legacy catalog, asserting that:
+  - right click flips the saved flag and starts or stops the running resources (model it on `forever-section-lifecycle-test.lua`)
+  - left click selects the page and right click does not
+  - an OFF button is still mouse-enabled
+  - the tooltip strings are exact and change after a toggle
+  - management and unfinished buttons ignore right click
+  - Bosses and Music follow Combat on a legacy catalog and are independent on Forever
+  - profile change, reset and import refresh the grey states
+  - no page header builds a switch frame
+- Two existing tests drive the old switch and must move to the new path with the same checks: `forever-section-lifecycle-test.lua` ~404 to 407 (calls `header.toggle.scripts.OnClick()`) and `channel-volume-layout-test.lua` ~55 (a source-text check for `toggle:SetAllPoints(switchFrame)`). List both in your report.
+- Add the new test to `.gitlab-ci.yml`.
+- In game, on every client: right click each category button twice and confirm sounds and music stop and start without a reload, the tooltip text, the grey look, that the page still opens, that the state survives `/reload`, and that switching profiles updates the buttons.
+
+### Release note
+The switch moving is a visible change. Part C's notes for v10 must say that sections are now turned on and off by right-clicking their button.
 
 ---
 
@@ -217,7 +286,7 @@ There are two card builders: `CreateSoundDropdown` (`sound_panel.lua` ~41; event
 
 ## Part C: release metadata for v10.0.0
 Prepare it, and wait for my approval before any tag or release.
-- `BLU.toc` `## Version`, the `version =` fallback in `core/core.lua`, the first section of `docs/CHANGES.md`, a new `docs/changelogs/10.0.0.md` with user-facing notes, and the version assertion in `tests/version-consistency-test.lua`. It currently pins v9.0.2.
+- `BLU.toc` `## Version`, the `version =` fallback in `core/core.lua`, the first section of `docs/CHANGES.md`, a new `docs/changelogs/10.0.0.md` with user-facing notes, and the version assertion in `tests/version-consistency-test.lua`. It currently pins v9.0.7.
 - Describe only what actually shipped in v10. If Part A or Part B is not merged, leave it out of the notes.
 - Run all Lua tests, `luac5.1 -p` on every Lua file, `xmllint` on every manifest, and `node tools/consolidation/verify-flavors.mjs --strict`. Report the results.
 

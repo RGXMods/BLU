@@ -75,7 +75,7 @@ print("Testing safe dropdown wrapper usage in BLU option panels...")
 for _, file in ipairs(files) do
     local source = read(file)
     print("\nChecking " .. file .. ":")
-    
+
     -- Check that expected safe wrappers are used
     local expected = expectedWrappers[file] or {}
     for _, safeCall in ipairs(expected) do
@@ -83,7 +83,7 @@ for _, file in ipairs(files) do
         check(hasWrapper, file .. " must use RGX:" .. safeCall)
         print("  ✓ Uses RGX:" .. safeCall)
     end
-    
+
     -- For files that don't expect certain wrappers, verify they don't use raw calls
     for _, safeCall in ipairs(safeWrappers) do
         local isExpected = false
@@ -98,30 +98,30 @@ for _, file in ipairs(files) do
             end
         end
     end
-    
+
     -- Check that raw calls are only used as fallbacks (inside else branches)
     for _, rawCall in ipairs(rawCalls) do
         -- Count raw calls that are NOT in fallback context
         local rawCount = 0
         local fallbackCount = 0
-        
+
         for match in source:gmatch(rawCall .. "%s*[^A-Za-z_]") do
             rawCount = rawCount + 1
         end
-        
+
         -- Check if raw calls are in fallback else branches
         -- Pattern: else ... UIDropDownMenu_X ...
         local fallbackPattern = "else[^)]*" .. rawCall
         for _ in source:gmatch(fallbackPattern) do
             fallbackCount = fallbackCount + 1
         end
-        
+
         print("  " .. rawCall .. ": " .. rawCount .. " total, " .. fallbackCount .. " in fallback")
-        
+
         -- Allow raw calls only if they're in fallback branches
         -- (rawCount should equal fallbackCount for calls that have safe wrappers)
         if rawCall ~= "UIDropDownMenu_SetSelectedValue" then
-            check(rawCount == fallbackCount or fallbackCount > 0, 
+            check(rawCount == fallbackCount or fallbackCount > 0,
                 file .. " raw " .. rawCall .. " calls must be in fallback else branches only")
         end
     end
@@ -153,5 +153,30 @@ for _, file in ipairs(files) do
         end
     end
 end
+
+-- The sound selector must register its initializer after the callback body.
+-- Keeping the call inside initFn leaves the dropdown uninitialized and would
+-- recursively register the same callback if initFn were invoked directly.
+local soundPanel = read("core/interface/options/sound_panel.lua")
+local initFnStart = assert(soundPanel:find("\tlocal initFn = function", 1, true))
+local expectedOuterInit = table.concat({
+    "\tend",
+    "",
+    "\tif RGX and type(RGX.SafeUIDropDownMenu_Initialize) == \"function\" then",
+    "\t\tRGX:SafeUIDropDownMenu_Initialize(dropdown, initFn)",
+    "\telse",
+    "\t\tUIDropDownMenu_Initialize(dropdown, initFn)",
+    "\tend",
+    "",
+    "\tif not dropdown._previewListenerRegistered",
+}, "\n")
+local outerInitStart = soundPanel:find(expectedOuterInit, initFnStart, true)
+check(outerInitStart ~= nil,
+    "sound_panel.lua must initialize the dropdown once after initFn closes, before preview listener setup")
+local initFnBody = soundPanel:sub(initFnStart, outerInitStart or initFnStart)
+check(not initFnBody:find("SafeUIDropDownMenu_Initialize", 1, true),
+    "sound_panel.lua initFn must not recursively initialize itself")
+check(not initFnBody:find("UIDropDownMenu_Initialize(dropdown, initFn)", 1, true),
+    "sound_panel.lua initFn must not contain the raw self-initialization fallback")
 
 print("\nsafe-dropdown-wrapper-test OK")

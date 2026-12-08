@@ -358,13 +358,6 @@ local function CreateSoundDropdown(parent, eventType, label, yOffset, soundType,
 			return Drops:ShortenLabel(text, maxChars)
 		end
 
-		-- Initialize the dropdown using framework-safe wrapper
-		if RGX and type(RGX.SafeUIDropDownMenu_Initialize) == "function" then
-			RGX:SafeUIDropDownMenu_Initialize(dropdown, initFn)
-		else
-			UIDropDownMenu_Initialize(dropdown, initFn)
-		end
-
 		local function trimSoundNameForSubmenu(soundName, parentLabel)
 			if type(soundName) ~= "string" then
 				return ""
@@ -825,6 +818,12 @@ local function CreateSoundDropdown(parent, eventType, label, yOffset, soundType,
 
 		-- Force all levels to the same width after WoW finishes its own layout
 		forceListFrameWidth(level)
+	end
+
+	if RGX and type(RGX.SafeUIDropDownMenu_Initialize) == "function" then
+		RGX:SafeUIDropDownMenu_Initialize(dropdown, initFn)
+	else
+		UIDropDownMenu_Initialize(dropdown, initFn)
 	end
 
 	if not dropdown._previewListenerRegistered and BLU.SoundRegistry and BLU.SoundRegistry.RegisterPreviewListener then

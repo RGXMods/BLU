@@ -1,3 +1,10 @@
+# v9.0.7 - 2026-12-08 — BLU release notification identity
+
+- Discord release notifications now identify as **BLU_Release** instead of `RGX Releases`.
+- CurseForge and Wago now use their canonical public pages; the old CurseForge `blu-better-level-up` slug returned 404 and was corrected to `betterlevelup`.
+- The tag-specific GitHub release, avatar, and footer links remain present and valid.
+- No addon runtime behavior changed in this release; it corrects the release notification identity and links.
+
 # v9.0.6 - 2026-12-08 — dialog focus and layout uniformity patch
 
 - The Add Custom Sound dialog now keeps keyboard focus on Retail as well as Forever. The dialog retries focus on framework timers after Retail’s Settings canvas settles, so typing works immediately without clicking the field.

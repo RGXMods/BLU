@@ -631,7 +631,12 @@ function BLU.CreateProfilesPanel(panel)
     profileArrow:SetTextColor(BLU.Color("text", 0.70, 0.78, 0.86, 1))
 
     profileButton:SetScript("OnClick", function(self)
-        ToggleDropDownMenu(1, nil, profileDropdown, self, 0, 0)
+        local RGX = _G.RGXFramework
+        if RGX and type(RGX.SafeToggleDropDownMenu) == "function" then
+            RGX:SafeToggleDropDownMenu(1, nil, profileDropdown, self, 0, 0)
+        else
+            ToggleDropDownMenu(1, nil, profileDropdown, self, 0, 0)
+        end
     end)
     profileButton:SetScript("OnEnter", function(self)
         self:SetBackdropBorderColor(unpack(BLU.Modules.design.Colors.Primary))
@@ -901,7 +906,12 @@ function BLU.CreateProfilesPanel(panel)
         end
     end
 
-    UIDropDownMenu_Initialize(profileDropdown, profileDropdown_OnInitialize)
+    local RGX = _G.RGXFramework
+    if RGX and type(RGX.SafeUIDropDownMenu_Initialize) == "function" then
+        RGX:SafeUIDropDownMenu_Initialize(profileDropdown, profileDropdown_OnInitialize)
+    else
+        UIDropDownMenu_Initialize(profileDropdown, profileDropdown_OnInitialize)
+    end
 
     -- ── REFRESH ──────────────────────────────────────────────────────────────
     function panel:Refresh()
@@ -916,9 +926,19 @@ function BLU.CreateProfilesPanel(panel)
         self.profileState.selectedProfile = selectedProfile
 
         -- Re-initialize the dropdown to rebuild the list with updated names
-        UIDropDownMenu_Initialize(profileDropdown, profileDropdown_OnInitialize)
+        local RGX = _G.RGXFramework
+        if RGX and type(RGX.SafeUIDropDownMenu_Initialize) == "function" then
+            RGX:SafeUIDropDownMenu_Initialize(profileDropdown, profileDropdown_OnInitialize)
+        else
+            UIDropDownMenu_Initialize(profileDropdown, profileDropdown_OnInitialize)
+        end
 
-        UIDropDownMenu_SetText(profileDropdown, tostring(selectedProfile))
+        local RGX2 = _G.RGXFramework
+        if RGX2 and type(RGX2.SafeUIDropDownMenu_SetText) == "function" then
+            RGX2:SafeUIDropDownMenu_SetText(profileDropdown, tostring(selectedProfile))
+        else
+            UIDropDownMenu_SetText(profileDropdown, tostring(selectedProfile))
+        end
         profileButtonText:SetText(tostring(selectedProfile))
         currentProfileValue:SetText(BLU.Hex() .. tostring(activeProfileName) .. "|r")
         characterProfileLabel:SetText("Character: |cff95a5a6" .. tostring(characterProfileName) .. "|r")

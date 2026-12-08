@@ -278,7 +278,12 @@ local function CreateSoundDropdown(parent, eventType, label, yOffset, soundType,
 	dropdownArrow:SetTextColor(BLU.Color("text", 0.70, 0.78, 0.86, 1))
 
 	dropdownButton:SetScript("OnClick", function(self)
-		ToggleDropDownMenu(1, nil, dropdown, self, 0, 0)
+		local RGX = _G.RGXFramework
+		if RGX and type(RGX.SafeToggleDropDownMenu) == "function" then
+			RGX:SafeToggleDropDownMenu(1, nil, dropdown, self, 0, 0)
+		else
+			ToggleDropDownMenu(1, nil, dropdown, self, 0, 0)
+		end
 	end)
 	dropdownButton:SetScript("OnEnter", function(self)
 		self:SetBackdropBorderColor(unpack(BLU.Modules.design.Colors.Primary))
@@ -328,7 +333,8 @@ local function CreateSoundDropdown(parent, eventType, label, yOffset, soundType,
 	dropdown.eventId = actualEventType
 	dropdown.eventListId = listEventType
 
-	UIDropDownMenu_Initialize(dropdown, function(self, level, menuList)
+	local RGX = _G.RGXFramework
+	local initFn = function(self, level, menuList)
 		local MAX_SOUNDS_PER_MENU_PAGE = 24
 		local MENU_LIST_MIN_WIDTH = 140
 		local MENU_LIST_MAX_WIDTH = 460
@@ -609,7 +615,12 @@ local function CreateSoundDropdown(parent, eventType, label, yOffset, soundType,
 
 		local function onSoundSelected(value, text)
 			BLU.db.selectedSounds[self.eventId] = value
-			UIDropDownMenu_SetText(self, text)
+			local RGX = _G.RGXFramework
+			if RGX and type(RGX.SafeUIDropDownMenu_SetText) == "function" then
+				RGX:SafeUIDropDownMenu_SetText(self, text)
+			else
+				UIDropDownMenu_SetText(self, text)
+			end
 			if self.currentButtonLabel then
 				self.currentButtonLabel:SetText(text)
 			end
@@ -807,7 +818,13 @@ local function CreateSoundDropdown(parent, eventType, label, yOffset, soundType,
 
 		-- Force all levels to the same width after WoW finishes its own layout
 		forceListFrameWidth(level)
-	end)
+	end
+
+	if RGX and type(RGX.SafeUIDropDownMenu_Initialize) == "function" then
+		RGX:SafeUIDropDownMenu_Initialize(dropdown, initFn)
+	else
+		UIDropDownMenu_Initialize(dropdown, initFn)
+	end
 
 	if not dropdown._previewListenerRegistered and BLU.SoundRegistry and BLU.SoundRegistry.RegisterPreviewListener then
 		dropdown._previewListenerRegistered = true
@@ -847,7 +864,12 @@ local function CreateSoundDropdown(parent, eventType, label, yOffset, soundType,
 			selectedText = soundInfo.name
 		end
 	end
-	UIDropDownMenu_SetText(dropdown, selectedText)
+	local RGX = _G.RGXFramework
+	if RGX and type(RGX.SafeUIDropDownMenu_SetText) == "function" then
+		RGX:SafeUIDropDownMenu_SetText(dropdown, selectedText)
+	else
+		UIDropDownMenu_SetText(dropdown, selectedText)
+	end
 	if dropdown.currentButtonLabel then
 		dropdown.currentButtonLabel:SetText(selectedText)
 	end

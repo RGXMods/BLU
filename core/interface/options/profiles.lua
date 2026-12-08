@@ -583,14 +583,15 @@ function BLU.CreateProfilesPanel(panel)
     local cardsHost = CreateFrame("Frame", nil, content)
     cardsHost:SetPoint("TOPLEFT", header.bar, "BOTTOMLEFT", 0, -12)
     cardsHost:SetPoint("BOTTOMRIGHT", content, "BOTTOMRIGHT", 0, 0)
-    -- 176 main + 8 gap + 122 presets + 8 bottom inset. The inset keeps the
-    -- Presets card's bottom border inside the scroll page on every flavor.
-    local cardsCanvas = BLU.Modules.design:CreateOptionsScrollPage(cardsHost, 314)
+    -- The Presets card is pinned to the page bottom with the same 8px inset on
+    -- every flavor; the Saved Profiles card absorbs the leftover height. The
+    -- requested page height is the smallest the two cards can occupy, so a short
+    -- panel still scrolls instead of clipping the Presets border.
+    local cardsCanvas = BLU.Modules.design:CreateOptionsScrollPage(cardsHost, 322)
 
     local mainSection = BLU.Modules.design:CreateSection(cardsCanvas, "Saved Profiles", "Interface\\Icons\\Ability_Marksmanship")
     mainSection:SetPoint("TOPLEFT", 0, 0)
     mainSection:SetPoint("TOPRIGHT", 0, 0)
-    mainSection:SetHeight(176)
 
     -- Highlight frame for Active Profile info
     local activeHighlight = CreateFrame("Frame", nil, mainSection.content, "BackdropTemplate")
@@ -712,11 +713,13 @@ function BLU.CreateProfilesPanel(panel)
         end
     end)
 
-    -- ── Presets section: full width bottom section ───────────────────────────
+    -- ── Presets section: pinned to the page bottom on every flavor ──────────
     local presetsSection = BLU.Modules.design:CreateSection(cardsCanvas, "Presets", "Interface\\Icons\\INV_Misc_Book_11")
-    presetsSection:SetPoint("TOPLEFT", mainSection, "BOTTOMLEFT", 0, -8)
-    presetsSection:SetPoint("TOPRIGHT", mainSection, "BOTTOMRIGHT", 0, -8)
-    presetsSection:SetHeight(122)
+    presetsSection:SetPoint("BOTTOMLEFT", cardsCanvas, "BOTTOMLEFT", 0, 8)
+    presetsSection:SetPoint("BOTTOMRIGHT", cardsCanvas, "BOTTOMRIGHT", 0, 8)
+    presetsSection:SetHeight(130)
+    mainSection:SetPoint("BOTTOMLEFT", presetsSection, "TOPLEFT", 0, 8)
+    mainSection:SetPoint("BOTTOMRIGHT", presetsSection, "TOPRIGHT", 0, 8)
 
     local presetPageCount = math.ceil(#PROFILE_PRESETS / PRESETS_PER_PAGE)
     local presetPager

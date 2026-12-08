@@ -546,6 +546,21 @@ function Design:CreateOptionsScrollPage(parent, height)
     local canvas, scroll = _G.RGXFramework:GetUI():CreateScrollPage(parent, height)
     scroll:ClearAllPoints()
     scroll:SetAllPoints(parent)
+    -- A page shorter than its viewport leaves a dead band under the last card,
+    -- which reads as clipped spacing and differs by flavor because the panels
+    -- have different heights. Fill the viewport when there is room and keep the
+    -- requested height when the page still has to scroll.
+    local requested = tonumber(height) or 0
+    local function FitToViewport()
+        local viewport = scroll:GetHeight() or 0
+        if viewport > 0 then
+            canvas:SetHeight(math.max(requested, viewport))
+        end
+    end
+    scroll:HookScript("OnSizeChanged", FitToViewport)
+    scroll:HookScript("OnShow", FitToViewport)
+    if parent then parent:HookScript("OnSizeChanged", FitToViewport) end
+    FitToViewport()
     return canvas, scroll
 end
 

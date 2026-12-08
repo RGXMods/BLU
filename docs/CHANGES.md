@@ -1,3 +1,9 @@
+# v9.0.4 - 2026-12-07 — custom sound dialog click fix
+
+- Fixed the Add Custom Sound dialog: typing a file name or path and clicking **Add** now adds that sound. The click moved focus first, and the storage-backed text input projected its empty stored value back into the box, so Add read an empty field and printed "Enter a filename or full path." Pressing Enter was unaffected because it does not lose focus.
+- The dialog now keeps its text across focus loss. Sound resolution, registration, profile storage and the shared framework text input are unchanged.
+- Added `tests/custom-sound-dialog-focus-test.lua`, which drives the real dialog body through typed -> focus lost -> Add plus the Enter and empty-box cases, and fails on the previous ordering.
+
 # v9.0.3 - 2026-12-06 — custom sound recovery patch
 
 - Restored custom sounds from the consolidated release: `BLUForeverDB` and `BLUClassicDB` are reconciled into `BLUDB` on every login, so sounds added after the one-time profile adoption are imported. Per-source markers stop a deliberately removed sound from being resurrected.

@@ -17,11 +17,12 @@ BLU.Modules = BLU.Modules or {}
 BLU.Modules["options"] = Options
 
 -- Keep this synchronized with BLU.toc and the top of docs/CHANGES.md.
-local CURRENT_CHANGELOG_VERSION = "v9.0.6"
+local CURRENT_CHANGELOG_VERSION = "v9.0.7"
 local CURRENT_CHANGELOG = "• " .. table.concat({
-    "The Add Custom Sound dialog now keeps keyboard focus on Retail as well as Forever, so typing works immediately.",
-    "The Profiles Presets card keeps its full bottom border on every client.",
-    "Popup and card geometry now stays consistent across Retail, Forever, and Classic.",
+    "Discord release notifications now identify as BLU_Release and keep the complete changelog.",
+    "CurseForge and Wago now use their canonical public pages; the stale CurseForge link was fixed.",
+    "The GitHub release, avatar, and footer links remain present and valid.",
+    "No addon runtime behavior changed in this release.",
 }, "\n\n• ")
 
 function Options:ShowCurrentChangelog()

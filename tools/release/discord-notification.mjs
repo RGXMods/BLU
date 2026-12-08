@@ -16,11 +16,11 @@ export const DISCORD_LIMITS = Object.freeze({
   footerText: 2048,
 });
 
-const USERNAME = "RGX Releases";
+const USERNAME = "BLU_Release";
 const AVATAR_URL = "https://raw.githubusercontent.com/RGXMods/RGX-Framework/main/media/logo.png";
 const FOOTER_ICON_URL = "https://raw.githubusercontent.com/RGXMods/RGX-Framework/main/media/kiwi.gif";
-const CURSEFORGE_URL = "https://www.curseforge.com/wow/addons/blu-better-level-up";
-const WAGO_URL = "https://addons.wago.io/addons/vEGPgWK1";
+const CURSEFORGE_URL = "https://www.curseforge.com/wow/addons/betterlevelup";
+const WAGO_URL = "https://addons.wago.io/addons/blu";
 
 function arg(name) {
   const index = process.argv.indexOf(`--${name}`);

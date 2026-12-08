@@ -76,15 +76,16 @@ local function CreateToggleState(parent, enabled)
     return switchFrame, toggle, update
 end
 
--- One write path for both Debug switches. PrintDebug is silent when the mode just went
--- off and hidden when the Options scope is muted, so the switch confirms through Print
--- as well; otherwise enabling Debug Mode looks like it did nothing.
+-- Keep the established switch confirmation while routing state and refresh
+-- through the shared BLU:ApplyDebugMode path used by /blu debug.
 local function SetDebugMode(profile, refresh)
-    profile.debugMode = not (profile.debugMode == true)
-    BLU.debugMode = profile.debugMode
+    local enabled = not (profile.debugMode == true)
+    if not BLU:ApplyDebugMode(enabled) then
+        return
+    end
     refresh()
-    BLU:PrintDebug("[Options/Debug] Debug mode set to " .. tostring(profile.debugMode))
-    if profile.debugMode then
+    BLU:PrintDebug("[Options/Debug] Debug mode set to " .. tostring(enabled))
+    if enabled then
         BLU:Print("Debug mode enabled. Diagnostic messages print to chat.")
     else
         BLU:Print("Debug mode disabled.")
@@ -255,6 +256,7 @@ function BLU.CreateDebugPanel(panel)
     end)
 
     RefreshMasterToggle()
+    panel.Refresh = RefreshMasterToggle
 
     local scopesSection = CreateDebugControls(content, {
         includeMasterToggle = false,

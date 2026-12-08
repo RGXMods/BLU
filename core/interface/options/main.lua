@@ -17,10 +17,12 @@ BLU.Modules = BLU.Modules or {}
 BLU.Modules["options"] = Options
 
 -- Keep this synchronized with BLU.toc and the top of docs/CHANGES.md.
-local CURRENT_CHANGELOG_VERSION = "v9.0.4"
+local CURRENT_CHANGELOG_VERSION = "v9.0.5"
 local CURRENT_CHANGELOG = "• " .. table.concat({
-    "Adding a custom sound now works when you click Add: the typed file name or path stays in the box instead of being cleared before the button reads it.",
-    "Pressing Enter in the Add Custom Sound box still adds the sound as before.",
+    "Options dropdowns now use framework-safe wrappers on General, Profiles, Sounds, Combat and the shared dropdown helper.",
+    "The Sounds page custom-sound selector now initializes correctly and no longer risks recursively registering itself.",
+    "`/blu debug` and the Debug panel switch now share one write path and refresh the open Debug panel immediately.",
+    "Discord release notifications now send the complete changelog and fail on HTTP/API errors instead of truncating or ignoring failures.",
 }, "\n\n• ")
 
 function Options:ShowCurrentChangelog()

@@ -66,11 +66,8 @@ local function EnsureReadyForOptions()
     return BLU.db ~= nil and BLU.OpenOptions ~= nil
 end
 
--- Register slash commands
-SLASH_BLU1 = "/blu"
-SLASH_BLU2 = "/bluesound"
-
-SlashCmdList["BLU"] = function(msg)
+-- /blu and /bluesound are registered by the RGXAddon declaration in core/core.lua.
+function BLU:HandleSlashCommand(msg)
     BLU:PrintDebug("/blu command executed with message: " .. tostring(msg))
     local command, rest = ParseCommandInput(msg)
     BLU:PrintDebug("[Commands] Parsed /blu command to command='" .. tostring(command) .. "', rest='" .. tostring(rest) .. "'")
@@ -95,9 +92,10 @@ SlashCmdList["BLU"] = function(msg)
     elseif command == "debug" then
         BLU:PrintDebug("[Commands] Toggling debug mode")
         if BLU.db then
-            BLU.db.debugMode = not BLU.db.debugMode
-            BLU.debugMode = BLU.db.debugMode
-            BLU:Print("|cff00ccffBLU:|r Debug mode " .. (BLU.db.debugMode and "enabled" or "disabled"))
+            local enabled = not BLU.db.debugMode
+            if BLU:ApplyDebugMode(enabled) then
+                BLU:Print("|cff00ccffBLU:|r Debug mode " .. (enabled and "enabled" or "disabled"))
+            end
         else
             BLU:Print("|cff00ccffBLU:|r Database not loaded yet")
         end
@@ -217,8 +215,7 @@ SlashCmdList["BLU"] = function(msg)
 end
 
 -- Test command for simulating events
-SLASH_BLUTEST1 = "/blutest"
-SlashCmdList["BLUTEST"] = function(event)
+local function HandleBlutest(event)
     BLU:PrintDebug("[Commands] /blutest invoked with '" .. tostring(event) .. "'")
     if not BLU.db then
         BLU:Print("Database not loaded yet")
@@ -264,4 +261,9 @@ SlashCmdList["BLUTEST"] = function(event)
         end
         BLU:Print("Available events: " .. available_events:sub(1, -3))
     end
+end
+
+local RGX = _G.RGXFramework
+if RGX and type(RGX.RegisterSlashCommand) == "function" then
+    RGX:RegisterSlashCommand("blutest", HandleBlutest, "BLUTEST")
 end

@@ -110,8 +110,21 @@ local function boot(off, disabled)
     }
     _G.SlashCmdList = {}
     assert(loadfile(framework .. "/core/systems/database.lua"))("RGX-Framework", RGX)
-    function RGX.Addon()
-        return { db = RGX:NewDatabase("BLUDB", {}), Emit = function() end }
+    function RGX:RegisterSlashCommand(_, callback, id)
+        local token = tostring(id or "TEST"):upper()
+        _G.SlashCmdList[token] = callback
+        return token
+    end
+    function RGX.Addon(_, opts)
+        local addon = { db = RGX:NewDatabase("BLUDB", {}), Emit = function() end }
+        if type(opts) == "table" and opts.slash then
+            local commands = type(opts.slash) == "table" and opts.slash or { opts.slash }
+            local handler = type(opts.slash) == "table" and opts.slash.handler or nil
+            RGX:RegisterSlashCommand(commands, function(msg)
+                if handler then handler(addon, msg) end
+            end, "BLU")
+        end
+        return addon
     end
     local function load(path) return assert(loadfile(path))("BLU", {}) end
     load("core/core.lua")

@@ -38,8 +38,8 @@ check(core:find('"blu", "bluesound"', 1, true),
 local debugPanel = read("modules/Debug/Debug.lua")
 check(debugPanel:find("BLU:ApplyDebugMode(enabled)", 1, true),
     "the panel switch uses the shared Debug Mode write path")
-check(debugPanel:find("content.Refresh = RefreshMasterToggle", 1, true),
-    "the Debug panel exposes its switch state to RefreshOptions")
+check(debugPanel:find("panel.Refresh = RefreshMasterToggle", 1, true),
+    "the Debug tab content exposes its switch state to RefreshOptions")
 check(not debugPanel:find("profile.debugMode = not", 1, true),
     "the panel no longer writes the setting directly")
 

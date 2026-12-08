@@ -256,7 +256,7 @@ function BLU.CreateDebugPanel(panel)
     end)
 
     RefreshMasterToggle()
-    content.Refresh = RefreshMasterToggle
+    panel.Refresh = RefreshMasterToggle
 
     local scopesSection = CreateDebugControls(content, {
         includeMasterToggle = false,

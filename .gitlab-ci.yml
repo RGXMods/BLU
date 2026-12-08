@@ -12,6 +12,12 @@ stages:
   - contract
   - mirror
 
+test:release-notification:
+  stage: test
+  image: node:20-alpine
+  script:
+    - node tests/discord-notification-test.mjs
+
 test:combat-secret-aura:
   stage: test
   image: node:22-alpine

@@ -63,7 +63,7 @@ end
 if not BLU then
     BLU = {
         name = addonName,
-        version = "v9.0.5",
+        version = "v9.0.6",
         Modules = {},
         LoadedModules = {},
         events = {},

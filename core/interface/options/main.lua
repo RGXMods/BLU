@@ -17,7 +17,7 @@ BLU.Modules = BLU.Modules or {}
 BLU.Modules["options"] = Options
 
 -- Keep this synchronized with BLU.toc and the top of docs/CHANGES.md.
-local CURRENT_CHANGELOG_VERSION = "v9.0.7"
+local CURRENT_CHANGELOG_VERSION = "v9.0.8"
 local CURRENT_CHANGELOG = "• " .. table.concat({
     "Discord release notifications now identify as BLU_Release and keep the complete changelog.",
     "CurseForge and Wago now use their canonical public pages; the stale CurseForge link was fixed.",

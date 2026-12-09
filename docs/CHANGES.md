@@ -1,3 +1,9 @@
+# v9.0.8 - 2026-12-08 — Profiles card layout fix
+
+- The Presets card on the Profiles page no longer clips its bottom border. It is pinned to the page bottom with the same 8px inset on Retail, WoW Forever and Classic, and Saved Profiles stretches to fill the remaining height.
+- Options pages now fill their viewport when the panel has spare room, removing the empty band under the last card on the taller Classic panels.
+- Card and popup spacing is identical across clients.
+
 # v9.0.7 - 2026-12-08 — BLU release notification identity
 
 - Discord release notifications now identify as **BLU_Release** instead of `RGX Releases`.

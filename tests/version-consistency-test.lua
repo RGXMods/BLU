@@ -8,7 +8,7 @@ end
 
 local toc = read("BLU.toc")
 local version = assert(toc:match("## Version:%s*(%S+)"))
-assert(version == "v9.0.7", "the patch candidate uses the approved v9.0.7 line")
+assert(version == "v9.0.8", "the patch candidate uses the approved v9.0.8 line")
 local core = read("core/core.lua")
 assert(core:find('version = "' .. version .. '"', 1, true),
     "the core fallback agrees with the TOC")

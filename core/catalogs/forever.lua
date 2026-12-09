@@ -4,8 +4,10 @@ local BLU = _G.BLU
 BLU.Catalog = {
     target = "forever",
     -- The pre-consolidation Forever addon writes BLUForeverDB. When that folder
-    -- is still installed for one login, the shared database adopts it once.
+    -- is still installed for one login, the shared database preserves those
+    -- profiles once under "<name> - Forever" without changing the active one.
     legacySavedVariables = { "BLUForeverDB" },
+    legacyProfileSuffix = "Forever",
     additionalMuteSoundIDs = { 73919 }, -- UI_PROFESSIONS_NEW_RECIPE_LEARNED_TOAST
     appearanceCategory = "appearance",
     -- Forever-only settings live in the catalog so the Retail package keeps its

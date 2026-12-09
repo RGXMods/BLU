@@ -124,6 +124,7 @@ end
 BLU.Catalog = {
     target = "classic",
     legacySavedVariables = { "BLUClassicDB" },
+    legacyProfileSuffix = "Classic",
     legacyKeyMap = {
         classicMinimapIconEnabled = "minimapIconEnabled",
         classicMinimapAngle = "minimapAngle",

@@ -1,53 +1,48 @@
-<h1>RGX | Better Level-Up!</h1>
-<p><strong>Support development:</strong> <a href="https://www.buymeacoffee.com/donniedice">Buy Me a Coffee</a> · <a href="https://github.com/sponsors/donniedice">GitHub Sponsors</a></p>
-<p><strong>Support development:</strong> these addons are a one-person project, funded entirely by the community. Times are tight right now — if they make your game better, a one-time tip genuinely helps keep them maintained.</p>
-<p>Scan a code to leave a one-time tip.</p>
-<table>
-  <tr>
-    <td align="center"><img src="https://raw.githubusercontent.com/RGXMods/RGX-Framework/main/docs/donation/chime.png" alt="Chime QR code" width="220"><br><strong>Chime</strong></td>
-    <td align="center"><img src="https://raw.githubusercontent.com/RGXMods/RGX-Framework/main/docs/donation/cash-app.png" alt="Cash App QR code" width="220"><br><strong>Cash App</strong></td>
-  </tr>
-  <tr>
-    <td align="center"><img src="https://raw.githubusercontent.com/RGXMods/RGX-Framework/main/docs/donation/venmo.png" alt="Venmo QR code" width="220"><br><strong>Venmo</strong></td>
-    <td align="center"><img src="https://raw.githubusercontent.com/RGXMods/RGX-Framework/main/docs/donation/paypal.png" alt="PayPal QR code" width="220"><br><strong>PayPal</strong></td>
-  </tr>
-</table>
+<h1>Better Level-Up! — level-up, quest and combat sounds for World of Warcraft</h1>
 
-<p>Give the moments you care about a sound of their own. Better Level-Up! (BLU) adds configurable audio cues for combat and progression across <strong>World of Warcraft Retail</strong>, <strong>WoW Forever</strong>, and <strong>Classic progression</strong> (Mists, Anniversary, and Era).</p>
-
-<h2>One project, every supported client</h2>
-<p>BLU now ships from one project with packages for every supported client. Choose the package for your game version from the Files section. The old separate BLU Forever and BLU Classic listings are archived; use this project for all supported clients.</p>
+<p>Better Level-Up! (BLU) replaces WoW's flat, easily-missed cues with the sound you actually want to hear: a victory fanfare when you ding, a chime when a quest completes, a punch when a boss dies, and a warning when your health drops. Pick from more than 100 built-in sounds, or drop in your own <code>.ogg</code>, <code>.mp3</code> or <code>.wav</code> files.</p>
 
 <h2>What you can hear</h2>
 <ul>
-  <li><strong>Combat:</strong> choose separate sounds for entering and leaving combat, supported Bloodlust-family effects, PvP victories, and optional combat music.</li>
-  <li><strong>Progression:</strong> set sounds for level-ups, achievement and quest progress, reputation and renown milestones, and supported Honor events.</li>
-  <li><strong>Collecting and activities:</strong> assign audio to supported battle pet, delve, housing, and Trading Post events.</li>
-  <li><strong>Classic:</strong> supported Classic clients keep their own feature set, including Loot, Combat subpages, Hardcore, and Profession cues where available.</li>
+  <li><strong>Level up</strong> — a distinct sound for every level, with its own volume.</li>
+  <li><strong>Quests</strong> — separate cues for accept, progress, complete and turn-in.</li>
+  <li><strong>Combat</strong> — enter and leave combat, Bloodlust/Heroism, execute window, critical hits and heals, low health, resource caps, interrupts and target loss.</li>
+  <li><strong>Bosses</strong> — encounter start, victory and wipe, plus optional boss music.</li>
+  <li><strong>Loot and collections</strong> — rarity-based loot sounds, mounts, pets, toys and transmog.</li>
+  <li><strong>Progression</strong> — achievements, reputation, renown, honor and PvP rank.</li>
 </ul>
 
-<h2>Choose your sounds</h2>
-<ul>
-  <li>Browse Blizzard sounds, bundled cues from familiar game series, and compatible SharedMedia packs.</li>
-  <li>Preview sounds in the options. Choose a volume variant where available, or set an event to <strong>None</strong>.</li>
-  <li>Add your own <code>.ogg</code>, <code>.mp3</code>, or <code>.wav</code> files under <strong>Sounds</strong>. Keep files outside the BLU addon folder so updates do not remove them.</li>
-  <li>Use profiles to keep different setups, and disable whole event groups you do not need.</li>
-</ul>
+<h2>100+ sounds built in, or bring your own</h2>
+<p>BLU ships with Blizzard's own cues plus a library of familiar sounds from more than 70 games and series, organised by pack so you can audition them in-game and pick per event. Nothing to download, nothing to configure.</p>
+<p>Want something specific? Add your own audio files to <code>Interface\AddOns\BLU\sounds\user</code>, then select them from the same dropdown as the built-in sounds. BLU also reads compatible SharedMedia packs.</p>
 
-<h2>Getting started</h2>
+<h2>Profiles, so every character sounds right</h2>
+<p>Save a setup as a profile and switch between them — one for your main, one for the alt you level with friends, one silent build for raids. Presets get you started in a click, and each event has its own volume and output channel.</p>
+
+<h2>Works on Retail, WoW Forever and Classic</h2>
+<p>One addon, packaged per client: Retail, WoW Forever, and Classic progression (Mists, Anniversary and Era). Install the package that matches your game version; each keeps the events that client actually has.</p>
+
+<h2>Install</h2>
 <ol>
   <li>Install <a href="https://www.curseforge.com/wow/addons/rgx-framework">RGX-Framework</a> alongside BLU.</li>
-  <li>Install the BLU package that matches your client.</li>
-  <li>Type <code>/blu</code> and open the tab for the event you want to customize.</li>
-  <li>Choose a sound, then use <strong>Test</strong> to hear it. Restart WoW after adding new audio files; a UI reload alone does not make new files available.</li>
+  <li>Install the BLU package for your client, then type <code>/blu</code>.</li>
+  <li>Open the tab for the event, choose a sound, and press <strong>Test</strong>.</li>
 </ol>
+<p>Adding your own files? Restart WoW after copying them in — a UI reload alone will not pick them up.</p>
 
-<h2>Supported clients</h2>
-<ul>
-  <li><strong>Retail</strong> — current Retail build.</li>
-  <li><strong>WoW Forever</strong> — Forever client and its supported features.</li>
-  <li><strong>Classic progression</strong> — Mists, Anniversary, and Era packages, each keeping its own supported event set.</li>
-</ul>
-<p>Event availability follows the selected client. Combat alerts depend on which events the client exposes to addons.</p>
+<h2>Support development</h2>
+<p>These addons are a one-person project, funded entirely by the community. If BLU makes your game better, a one-time tip genuinely helps keep it maintained.</p>
+<p>Scan a code to leave a one-time tip.</p>
+<table>
+  <tr>
+    <td align="center"><img src="https://raw.githubusercontent.com/RGXMods/RGX-Framework/main/docs/donation/chime.png" alt="Chime QR code" width="200"><br><strong>Chime</strong></td>
+    <td align="center"><img src="https://raw.githubusercontent.com/RGXMods/RGX-Framework/main/docs/donation/cash-app.png" alt="Cash App QR code" width="200"><br><strong>Cash App</strong></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="https://raw.githubusercontent.com/RGXMods/RGX-Framework/main/docs/donation/venmo.png" alt="Venmo QR code" width="200"><br><strong>Venmo</strong></td>
+    <td align="center"><img src="https://raw.githubusercontent.com/RGXMods/RGX-Framework/main/docs/donation/paypal.png" alt="PayPal QR code" width="200"><br><strong>PayPal</strong></td>
+  </tr>
+</table>
+<p>Prefer a link? <a href="https://www.buymeacoffee.com/donniedice">Buy Me a Coffee</a> · <a href="https://github.com/sponsors/donniedice">GitHub Sponsors</a></p>
 
-<p><a href="https://github.com/RGXMods/BLU">Full documentation</a> · <a href="https://discord.gg/N7kdKAHVVF">RealmGX Discord</a> · <a href="https://addons.wago.io/addons/blu">Wago</a></p>
+<p><a href="https://github.com/RGXMods/BLU">Documentation</a> · <a href="https://discord.gg/N7kdKAHVVF">RealmGX Discord</a> · <a href="https://addons.wago.io/addons/blu">Wago</a></p>

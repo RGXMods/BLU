@@ -105,6 +105,20 @@ values and package manifests are maintained in the flavor contract.
 3. Launch your WoW client and type `/blu`.
 4. Choose a sound for each event and preview it directly from the options panel.
 
+Each GitHub release ships one package per client. The interface value is the
+only difference, so the wrong package still copies over cleanly and then shows
+as **Incompatible** in the addon list and never loads:
+
+| Client | Package to download | `## Interface:` |
+|---|---|---|
+| Retail | `BLU-vX.Y.Z.zip` (no suffix) | `120107` |
+| WoW Forever | `BLU-vX.Y.Z-forever.zip` | `16001` |
+| Classic progression | `BLU-vX.Y.Z-classic.zip` | `11509, 20506, 50504` |
+
+An addon manager picks the right one for you. For a manual GitHub install, the
+unsuffixed archive is the Retail build — take the `-forever` archive for
+`_forever_` and the `-classic` archive for the Classic clients.
+
 Manual installs belong in:
 
 ```text

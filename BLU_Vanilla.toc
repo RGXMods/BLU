@@ -1,5 +1,5 @@
 ## Interface: 11509
-## Version: v9.1.0
+## Version: v9.1.1
 ## Title:  |cff05dffaB|r|cffffffffetter|r |cff05dffaL|r|cffffffffevel-|r|cff05dffaU|r|cffffffffp|cff05dffa!|r
 ## Notes: |n|r  |cff05dffa/blu -|r Open options panel
 ## Author: DonnieDice

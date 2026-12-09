@@ -1,3 +1,8 @@
+# v9.1.1 - 2026-12-09 — Reputation categories stay on one row
+
+- The Reputation page's category tabs no longer wrap to a second row when a player has more than four categories. The faction grid keeps its eight-per-page, two-column layout instead of being pushed below the page.
+- No other runtime changes; the v9.1.0 single-package install, silent legacy import and layout fixes are unchanged.
+
 # v9.1.0 - 2026-12-08 — One download for every client
 
 - BLU is one package again. The same download installs on Retail, WoW Forever, Classic Era, Anniversary and Mists; the game selects the correct client setup from the files inside the archive, so there are no flavor-specific downloads to choose between.

@@ -4,6 +4,8 @@
 
 # RGX | Better Level-Up!
 
+<p align="center"><img src="https://raw.githubusercontent.com/RGXMods/BLU/main/media/Textures/kiwi.gif" alt="BLU kiwi mascot" width="72" height="45"></p>
+
 Configurable sound cues for combat and progression in World of Warcraft Retail, WoW Forever, and Classic progression.
 
 ## Support development

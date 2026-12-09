@@ -10,7 +10,7 @@ Configurable sound cues for combat and progression in World of Warcraft Retail, 
 
 **Support development:** these addons are a one-person project, funded entirely by the community. Times are tight right now — if they make your game better, a one-time tip genuinely helps keep them maintained.
 
-Scan a code to leave a one-time tip, or use [Buy Me a Coffee](https://www.buymeacoffee.com/donniedice) or [GitHub Sponsors](https://github.com/sponsors/donniedice).
+Scan a code to leave a one-time tip.
 
 | Chime | Cash App | Venmo | PayPal |
 |---|---|---|---|
@@ -218,6 +218,10 @@ and [roadmap](docs/ROADMAP.md).
 ## License
 
 BLU is available under the [MIT License](https://github.com/RGXMods/BLU/blob/main/LICENSE).
+
+## Support development
+
+Prefer a direct tip? [Buy Me a Coffee](https://www.buymeacoffee.com/donniedice) · [GitHub Sponsors](https://github.com/sponsors/donniedice)
 
 ---
 

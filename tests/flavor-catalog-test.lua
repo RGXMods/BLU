@@ -115,7 +115,7 @@ local catalogAt = assert(xml:find('file="core/catalogs/retail.lua"', 1, true))
 local registryAt = assert(xml:find('file="core/systems/registry.lua"', 1, true))
 assert(catalogAt < registryAt, "the active manifest loads the content catalog before shared consumers")
 
-for _, path in ipairs({ "BLU.xml", "tools/consolidation/flavors/forever/BLU.xml", "tools/consolidation/flavors/classic/BLU.xml" }) do
+for _, path in ipairs({ "BLU.xml", "BLU_Forever.xml", "BLU_Classic.xml" }) do
     local manifest = read(path)
     local builderAt = assert(manifest:find('file="core/interface/options/reputation.lua"', 1, true), path .. " loads the reputation builder")
     local panelAt = assert(manifest:find('file="core/interface/options/sound_panel.lua"', 1, true))

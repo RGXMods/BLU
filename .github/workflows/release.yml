@@ -33,19 +33,17 @@ jobs:
       with:
         node-version: '20'
 
-    - name: Validate and stage all three BLU packages
+    - name: Validate the one-package flavor contract
       run: |
         sudo apt-get install -y lua5.1
         node tools/consolidation/verify-flavors.mjs --strict
-        for flavor in retail forever classic; do
-          node tools/consolidation/stage-flavor.mjs "$flavor" "$RUNNER_TEMP" > "$RUNNER_TEMP/blu-$flavor.json"
-        done
+        node tests/package-layout-test.mjs
 
     - name: Checkout validated framework release tooling
       uses: actions/checkout@v4
       with:
         repository: RGXMods/RGX-Framework
-        ref: v2.19.2
+        ref: v2.25.2
         path: .framework-source
 
     - name: Install and validate source tooling
@@ -162,18 +160,27 @@ jobs:
         # GitHub, distribution uploads, and Discord all read the same complete notes.
         printf '%s\n' "$changelog_content" > "${RUNNER_TEMP}/release-notes.md"
 
-    - name: 📦 Build Package
+    - name: 📦 Build the single package
       run: |
         version="${{ steps.version.outputs.version }}"
         short="${version#v}"
-        for flavor in retail forever classic; do
-          source=$(jq -er .destination "$RUNNER_TEMP/blu-$flavor.json")
-          output="artifacts/$flavor"
-          node .framework-source/tools/release/build-addon-package.mjs "$source" BLU.toc "$output"
-          cp "$source/BLU.toc" "$output/BLU.toc"
-          filename="BLU-v${short}"
-          if [[ "$flavor" != retail ]]; then filename+="-$flavor"; fi
-          mv "$output/BLU-v${short}.zip" "artifacts/$filename.zip"
+        mkdir -p artifacts
+        node .framework-source/tools/release/build-addon-package.mjs . BLU.toc artifacts
+        test -f "artifacts/BLU-v${short}.zip"
+
+    - name: Verify the zip carries every client
+      run: |
+        version="${{ steps.version.outputs.version }}"
+        short="${version#v}"
+        archive="artifacts/BLU-v${short}.zip"
+        for file in \
+          BLU.toc BLU_Forever.toc BLU_Vanilla.toc BLU_TBC.toc BLU_Mists.toc \
+          BLU.xml BLU_Forever.xml BLU_Classic.xml \
+          core/catalogs/retail.lua core/catalogs/forever.lua core/catalogs/classic.lua; do
+          if ! unzip -Z1 "$archive" | grep -Fxq "BLU/$file"; then
+            echo "::error::$archive is missing $file"
+            exit 1
+          fi
         done
 
     - name: 🚀 Publish Release
@@ -189,7 +196,6 @@ jobs:
         node tools/release/publish-release.mjs \
           --toc BLU.toc \
           --archive "artifacts/BLU-v${short}.zip" \
-          --include-flavors artifacts \
           --tag "${GITHUB_REF_NAME}" \
           --release-type "${{ steps.release_type.outputs.type }}" \
           --changelog-file "${RUNNER_TEMP}/release-notes.md" \

@@ -1,3 +1,12 @@
+# v9.1.0 - 2026-12-08 — One download for every client
+
+- BLU is one package again. The same download installs on Retail, WoW Forever, Classic Era, Anniversary and Mists; the game selects the correct client setup from the files inside the archive, so there are no flavor-specific downloads to choose between.
+- Every client now updates from the same Wago listing. The old Forever and Classic Wago listings are archived.
+- Players coming from the standalone `BLU_Forever` and `BLU_Classic` addons keep their old profiles: BLU imports each one automatically on login and lists it in the profile picker as `<name> - Forever` or `<name> - Classic`. The profile you are using is never replaced or switched, and the old SavedVariables file is never written to.
+- Custom sounds added in earlier versions continue to resolve, including files that still live in the old addon folders.
+- Fixed the 9.0.8 case where a legacy Default profile could replace a profile you had already customised. Importing is now copy-only.
+- **Keep the old `BLU_Forever` / `BLU_Classic` folder installed and enabled for one login** so the game loads its SavedVariables file for BLU to read. After that login it can be removed. If the folder was already deleted, its data no longer exists on disk and cannot be recovered.
+
 # v9.0.8 - 2026-12-08 — Profiles card layout fix
 
 - The Presets card on the Profiles page no longer clips its bottom border. It is pinned to the page bottom with the same 8px inset on Retail, WoW Forever and Classic, and Saved Profiles stretches to fill the remaining height.

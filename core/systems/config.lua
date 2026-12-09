@@ -78,6 +78,12 @@ Config.defaults = {
             questcomplete = "None",
             questprogress = "None",
         },
+        -- Per-profession overrides for the profession sound rows:
+        -- [professionName] = { channel = "SFX"|nil,
+        --     profession_skillup = { sound = id|nil, volume = "low|medium|high"|nil },
+        --     recipe_learned = { sound = id|nil, volume = "low|medium|high"|nil } }.
+        -- Unset fields inherit the Global rows; nothing is duplicated here.
+        professionOverrides = {},
         userCustomSounds = {},
         
         soundVolumes = {

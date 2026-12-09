@@ -542,6 +542,9 @@ function SoundRegistry:PlayCategorySound(category, forceSound, playOptions)
         categoryOverride = category,
         volumeSettingOverride = playOptions and playOptions.volumeSettingOverride or nil,
         triggerIdOverride = playOptions and playOptions.triggerIdOverride or nil,
+        -- A caller-resolved channel (per-profession overrides) wins over the
+        -- per-category and profile chains; unset falls through to them.
+        channelOverride = playOptions and playOptions.channelOverride or nil,
     }
     if BLU.db and BLU.db.enabled == false then
         BLU:PrintDebug("BLU disabled, skipping category sound: " .. tostring(category))

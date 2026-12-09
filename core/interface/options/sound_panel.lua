@@ -38,7 +38,11 @@ local EVENT_MODULE_MAP = {
 }
 if BLU.Catalog and BLU.Catalog.sections then EVENT_MODULE_MAP = BLU.Catalog.panelModules end
 
-local function CreateSoundDropdown(parent, eventType, label, yOffset, soundType, listEventType)
+-- accessors (optional): override-row storage outside the global
+-- selectedSounds/soundVolumes tables: { getSound, setSound, getVolume,
+-- setVolume }. setSound(nil) clears the override so the row inherits the
+-- Global selection again. Per-profession overrides use this.
+local function CreateSoundDropdown(parent, eventType, label, yOffset, soundType, listEventType, accessors)
 	local actualEventType = soundType or eventType
 	BLU:PrintDebug("[Options/SoundPanel] Creating sound dropdown for '" .. tostring(actualEventType) .. "'")
 
@@ -56,14 +60,31 @@ local function CreateSoundDropdown(parent, eventType, label, yOffset, soundType,
 	dropdownLabel:SetText(label)
 
 	local function getVolume()
+		if accessors then return accessors.getVolume() end
 		return (BLU.db and BLU.db.soundVolumes and BLU.db.soundVolumes[actualEventType]) or "medium"
 	end
 
 	local function setVolume(volume)
+		if accessors then return accessors.setVolume(volume) end
 		if not BLU.db then return end
 		BLU.db.soundVolumes = BLU.db.soundVolumes or {}
 		BLU.db.soundVolumes[actualEventType] = volume
 		BLU:PrintDebug("[Options/SoundPanel] Set volume for '" .. tostring(actualEventType) .. "' to '" .. tostring(volume) .. "'")
+	end
+
+	-- Sound selection access: the Global rows read/write
+	-- db.selectedSounds[eventType]; override rows route through their
+	-- accessors, where writing nil clears the stored override.
+	local function readSound()
+		if accessors then return accessors.getSound() end
+		return BLU.db and BLU.db.selectedSounds and BLU.db.selectedSounds[actualEventType]
+	end
+
+	local function writeSound(value)
+		if accessors then return accessors.setSound(value) end
+		if not BLU.db then return end
+		BLU.db.selectedSounds = BLU.db.selectedSounds or {}
+		BLU.db.selectedSounds[actualEventType] = value
 	end
 
 	local volumeControl = CreateFrame("Frame", nil, container)
@@ -184,7 +205,12 @@ local function CreateSoundDropdown(parent, eventType, label, yOffset, soundType,
 		if selectionValue == "None" then
 			return false
 		end
-		if not selectionValue or selectionValue == "default" then
+		if selectionValue == nil then
+			-- Override rows: no selection means "use the Global row", which
+			-- owns its own volume control.
+			return false
+		end
+		if selectionValue == "default" then
 			return true
 		end
 		if type(selectionValue) ~= "string" or selectionValue:match("^external:") then
@@ -216,7 +242,13 @@ local function CreateSoundDropdown(parent, eventType, label, yOffset, soundType,
 	local testBtn = BLU.Modules.design:CreateButton(container, "Test", 60, 22)
 	testBtn:SetScript("OnClick", function(self)
 		BLU:PrintDebug("Test button clicked for event: " .. actualEventType)
-		local selectedSound = BLU.db and BLU.db.selectedSounds and BLU.db.selectedSounds[actualEventType]
+		local selectedSound = readSound()
+		if selectedSound == nil and not accessors then selectedSound = "default" end
+		-- Override rows preview what would actually play: the override, or the
+		-- Global selection when nothing is overridden.
+		if selectedSound == nil and BLU.db and BLU.db.selectedSounds then
+			selectedSound = BLU.db.selectedSounds[actualEventType]
+		end
 		BLU:PrintDebug("Selected sound is: " .. tostring(selectedSound))
 
 		if selectedSound and selectedSound ~= "default" and selectedSound ~= "None"
@@ -233,7 +265,10 @@ local function CreateSoundDropdown(parent, eventType, label, yOffset, soundType,
 	end)
 
 	local function RefreshTestButtonState()
-		local selectedSound = BLU.db and BLU.db.selectedSounds and BLU.db.selectedSounds[actualEventType]
+		local selectedSound = readSound()
+		if selectedSound == nil and BLU.db and BLU.db.selectedSounds then
+			selectedSound = BLU.db.selectedSounds[actualEventType]
+		end
 		local isPlaying = selectedSound
 			and selectedSound ~= "default"
 			and selectedSound ~= "None"
@@ -322,8 +357,8 @@ local function CreateSoundDropdown(parent, eventType, label, yOffset, soundType,
 	-- Per-faction hosts acquire their width after the selector is constructed.
 	-- Reflow against the live width instead of retaining the 80px minimum.
 	local function RefreshControlLayout()
-		local selected = BLU.db and BLU.db.selectedSounds
-			and BLU.db.selectedSounds[actualEventType] or "default"
+		local selected = readSound()
+		if selected == nil and not accessors then selected = "default" end
 		LayoutControls(updateSoundControlMode(selected))
 	end
 	container:HookScript("OnSizeChanged", RefreshControlLayout)
@@ -614,7 +649,7 @@ local function CreateSoundDropdown(parent, eventType, label, yOffset, soundType,
 		end
 
 		local function onSoundSelected(value, text)
-			BLU.db.selectedSounds[self.eventId] = value
+			writeSound(value)
 			local RGX = _G.RGXFramework
 			if RGX and type(RGX.SafeUIDropDownMenu_SetText) == "function" then
 				RGX:SafeUIDropDownMenu_SetText(self, text)
@@ -644,7 +679,7 @@ local function CreateSoundDropdown(parent, eventType, label, yOffset, soundType,
 			selectInfo.func = function()
 				onSoundSelected(soundId, trimmedSoundName)
 			end
-			selectInfo.checked = BLU.db.selectedSounds[dropdown.eventId] == soundId
+			selectInfo.checked = readSound() == soundId
 			if wasTruncated or trimmedSoundName ~= soundName then
 				selectInfo.tooltipTitle = soundName
 			end
@@ -690,12 +725,16 @@ local function CreateSoundDropdown(parent, eventType, label, yOffset, soundType,
 				{text = "|cff00ff00Random|r", value = "random"},
 				{text = "Default Sound", value = "default"},
 			}
+			if accessors then
+				-- Override rows can hand the event back to the Global row.
+				table.insert(specialOptions, 1, {text = "Use Global", value = nil})
+			end
 			for _, info in ipairs(specialOptions) do
 				local dInfo = UIDropDownMenu_CreateInfo()
 				dInfo.text = info.text
 				dInfo.value = info.value
 				dInfo.func = function() onSoundSelected(info.value, info.text) end
-				dInfo.checked = BLU.db.selectedSounds[self.eventId] == info.value
+				dInfo.checked = readSound() == info.value
 				UIDropDownMenu_AddButton(dInfo, level)
 			end
 
@@ -849,10 +888,13 @@ local function CreateSoundDropdown(parent, eventType, label, yOffset, soundType,
 		end)
 	end
 
-	local selectedValue = BLU.db and BLU.db.selectedSounds and BLU.db.selectedSounds[actualEventType] or "default"
+	local selectedValue = readSound()
+	if selectedValue == nil and not accessors then selectedValue = "default" end
 
 	local selectedText = selectedValue
-	if selectedValue == "None" then
+	if selectedValue == nil then
+		selectedText = "Use Global"
+	elseif selectedValue == "None" then
 		selectedText = "None"
 	elseif selectedValue == "default" then
 		selectedText = "Default Sound"

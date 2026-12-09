@@ -57,6 +57,7 @@ test:combat-secret-aura:
     - lua5.1 tests/forever-navigation-test.lua
     - lua5.1 tests/forever-navigation-visibility-test.lua
     - RGXFW_PATH=../RGX-Framework lua5.1 tests/forever-section-lifecycle-test.lua
+    - lua5.1 tests/profession-overrides-test.lua
     - lua5.1 tests/forever-appearance-migration-test.lua
     - lua5.1 tests/forever-collection-events-test.lua
     - lua5.1 tests/profession-triggers-test.lua

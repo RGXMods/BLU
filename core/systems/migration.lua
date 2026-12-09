@@ -330,7 +330,8 @@ function Migration:ReconcileLegacySounds(raw)
 	end
 
 	if imported > 0 then
-		BLU:Print("Imported " .. tostring(imported) .. " custom sound(s) from your previous BLU settings.")
+		BLU:PrintDebug("[Migration] Imported " .. tostring(imported)
+			.. " custom sound(s) from your previous BLU settings.")
 	end
 	return imported, touched
 end
@@ -407,8 +408,12 @@ function Migration:Init()
 			if #labels > 6 then
 				summary = table.concat(labels, ", ", 1, 4) .. ", and " .. tostring(#labels - 4) .. " more"
 			end
-			BLU:Print("Imported " .. tostring(imported) .. " profile(s) from your previous BLU settings: "
-				.. summary .. ". Your active profile was not changed; the old SavedVariables file is untouched.")
+			-- Preservation is deliberately silent for the player: the imported
+			-- profiles are visible in the picker, and a chat announcement at
+			-- login reads as an error. Debug mode keeps the migration trace.
+			BLU:PrintDebug("[Migration] Imported " .. tostring(imported)
+				.. " profile(s) from your previous BLU settings: " .. summary
+				.. ". The active profile was not changed; the legacy table is untouched.")
 		else
 			-- Leave the store unmarked: a later login with the legacy SavedVariables
 			-- global declared can import the preserved profiles then.

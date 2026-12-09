@@ -92,6 +92,29 @@ local function BuildDisplayNameFromPath(filePath, fallbackName)
     return string.match(filePath or "", "([^\\]+)%.[^%.]+$") or fallbackName
 end
 
+local function FileNameFromPath(filePath)
+    return string.match(filePath or "", "([^\\/]+)$") or tostring(filePath or "")
+end
+
+-- Keep the missing-file warning short enough for the chat frame: file names,
+-- not full paths, and one actionable sentence. The full list stays available
+-- through the debug trace.
+function UserSounds.FormatMissingWarning(missing)
+    local count = type(missing) == "table" and #missing or 0
+    if count == 0 then
+        return nil
+    end
+    local shown = {}
+    for index = 1, math.min(count, 3) do
+        shown[index] = FileNameFromPath(missing[index])
+    end
+    local noun = count == 1 and "custom sound is" or "custom sounds are"
+    return tostring(count) .. " " .. noun .. " missing ("
+        .. table.concat(shown, ", ") .. (count > 3 and ", ..." or "")
+        .. "). Put " .. (count == 1 and "it" or "them")
+        .. " in Interface\\AddOns\\BLU_Sounds\\ and restart WoW."
+end
+
 local function NormalizeSearchToken(value)
     if type(value) ~= "string" then
         return nil
@@ -745,15 +768,10 @@ function UserSounds:Register()
         end
     end
 
-    if #missing > 0 and not self._warnedMissing and type(BLU.Print) == "function" then
+    local warning = UserSounds.FormatMissingWarning(missing)
+    if warning and not self._warnedMissing and type(BLU.Print) == "function" then
         self._warnedMissing = true
-        local shown = {}
-        for index = 1, math.min(#missing, 3) do
-            shown[index] = missing[index]
-        end
-        BLU:Print("|cff00ccffBLU:|r " .. tostring(#missing) .. " custom sound file(s) could not be found: "
-            .. table.concat(shown, ", ") .. (#missing > 3 and ", ..." or "")
-            .. ". Put them in Interface\\AddOns\\BLU_Sounds\\ and restart WoW.")
+        BLU:Print(warning)
     end
 
     BLU:PrintDebug(string.format("[UserSounds] Registered %d user custom sound(s).", count))

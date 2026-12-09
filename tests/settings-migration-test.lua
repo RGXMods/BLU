@@ -21,9 +21,9 @@ local function newBlu(catalog, raw)
             RegisterDefaults = function(self, defaults) self.defaults = defaults end,
         },
         printed = {},
-        debugged = 0,
+        debugged = {},
     }
-    function BLU:PrintDebug() self.debugged = self.debugged + 1 end
+    function BLU:PrintDebug(message) self.debugged[#self.debugged + 1] = message end
     function BLU:Print(message) self.printed[#self.printed + 1] = message end
     return BLU
 end
@@ -104,8 +104,8 @@ do
     assert(raw.global.installedVersion == "v1.3.0", "missing global settings are filled")
     assert(raw.char["Bob - Realm"].reputationCache[2] == 2, "character settings are filled")
     assert(BLU.db.defaults and BLU.db.defaults.enabled == true, "shared defaults fill preserved profiles")
-    assert(#BLU.printed == 1 and BLU.printed[1]:find("Default - Forever", 1, true),
-        "the preservation is announced once with the imported name")
+    assert(#BLU.debugged == 1 and BLU.debugged[1]:find("Default - Forever", 1, true),
+        "the preservation is traced once with the imported name")
 
     assert(legacy.activeProfile == "Hardcore run" and legacy.profiles["Hardcore run"].migratedFrom == nil,
         "the legacy store is left untouched")
@@ -126,7 +126,7 @@ do
     assert(raw.profiles["Default - Forever"].profession_skillup == "legacy_recipe")
     assert(raw.profiles["Default - Forever"].enabled == false)
     assert(raw.profiles.Default.profession_skillup == nil)
-    assert(#BLU.printed == 1)
+    assert(#BLU.debugged == 1)
 end
 
 -- 2. Regression: a customised canonical profile is never overwritten even
@@ -197,12 +197,14 @@ do
     _G.BLUForeverDB = { profiles = { ["First"] = { enabled = true } }, activeProfile = "First" }
     local BLU = newBlu(foreverCatalog(), raw)
     run(BLU)
-    local printedAfterFirst = #BLU.printed
+    local debuggedAfterFirst = #BLU.debugged
     assert(raw.profiles["First - Forever"].enabled == true)
     _G.BLUForeverDB = { profiles = { ["Second"] = { enabled = true } }, activeProfile = "Second" }
     run(BLU)
     assert(raw.profiles["Second - Forever"] == nil, "a second run does not import again")
-    assert(#BLU.printed == printedAfterFirst, "a second run prints nothing")
+    for index = debuggedAfterFirst + 1, #BLU.debugged do
+        assert(not BLU.debugged[index]:find("Imported", 1, true), "a second run imports nothing")
+    end
 end
 
 -- 5b. A 9.0.x adoption under the original names is not duplicated.
@@ -229,7 +231,7 @@ do
     assert(raw.profiles["Default - Forever"].levelUpSound == "legacy", "the skipped import is retried")
     assert(raw.profiles.Default.levelUpSound == "kept_from_9_0")
     assert(raw.migration.version == 2 and raw.migration.skipped == nil)
-    assert(#BLU.printed == 1)
+    assert(#BLU.debugged == 1)
 end
 
 -- 6. A catalog key map renames legacy keys without losing the value.
@@ -325,8 +327,8 @@ do
     assert(preserved.userCustomSounds[1].file:find("one.ogg", 1, true))
     assert(raw.profiles.Default.userCustomSounds == nil,
         "the active profile is not given another profile's sounds")
-    assert(#BLU.printed == 1,
-        "the sound arrives with the profile copy, so only profile preservation is announced")
+    assert(#BLU.debugged == 1,
+        "the sound arrives with the profile copy, so only profile preservation is traced")
 
     raw.profiles["Default - Forever"].userCustomSounds = {}
     run(BLU)

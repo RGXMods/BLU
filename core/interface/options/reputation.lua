@@ -1,8 +1,8 @@
 --=====================================================================================
 -- BLU - interface/options/reputation.lua
 -- Reputation options: global triggers plus one sound trigger per known faction.
--- Top-level faction headers own pages. One column is used through four rows;
--- larger pages split in two and framework scroll canvases own overflow.
+-- Top-level faction headers own pages. Up to eight factions fit on one page in
+-- two columns; a ninth starts a real page instead of a scrolling canvas.
 --=====================================================================================
 
 local addonName = ...
@@ -12,6 +12,22 @@ local SPACING = BLU.Modules.design.OptionsLayout
 local FACTION_ROW_STRIDE = SPACING.soundRowHeight + SPACING.gap
 local FACTION_ROW_GAP = SPACING.gap
 local TWO_COLUMN_MINIMUM = 5
+local REPUTATION_PAGE_SIZE = 8
+
+local function PageCount(count)
+    return math.max(1, math.ceil(count / REPUTATION_PAGE_SIZE))
+end
+
+local function ColumnsFor(count)
+    return count >= TWO_COLUMN_MINIMUM and 2 or 1
+end
+
+-- Exposed so the layout contract is testable without a game client.
+BLU.ReputationLayout = {
+    pageSize = REPUTATION_PAGE_SIZE,
+    pageCount = PageCount,
+    columnsFor = ColumnsFor,
+}
 
 local function FactionCount()
     local RGX = _G.RGXFramework
@@ -60,39 +76,57 @@ local function ScanReputationCategories()
 end
 
 local function BuildSoundRows(pageFrame, entries)
-    local columns = #entries >= TWO_COLUMN_MINIMUM and 2 or 1
-    local visualRows = math.ceil(#entries / columns)
-    local canvas = BLU.Modules.design:CreateOptionsScrollPage(
-        pageFrame, math.max(280, visualRows * FACTION_ROW_STRIDE + SPACING.gap))
-    local rows = {}
+    local pageCount = PageCount(#entries)
+    local pages = { pageFrame }
+    local pager
+    if pageCount > 1 then
+        pager = _G.RGXFramework:GetUI():CreatePager(pageFrame, { pages = pageCount })
+        pages = pager.frames
+    end
 
-    for index, entry in ipairs(entries) do
-        local host = CreateFrame("Frame", nil, canvas)
-        host:SetHeight(68)
-        BLU.CreateSoundDropdown(host, "reputation", entry.name, 0, entry.triggerId, "reputation")
-        rows[index] = host
+    local layout = {}
+    for pageIndex = 1, pageCount do
+        local frame = pages[pageIndex]
+        local first = (pageIndex - 1) * REPUTATION_PAGE_SIZE + 1
+        local last = math.min(#entries, first + REPUTATION_PAGE_SIZE - 1)
+        local rows = {}
+        for index = first, last do
+            local entry = entries[index]
+            local host = CreateFrame("Frame", nil, frame)
+            host:SetHeight(SPACING.soundRowHeight)
+            BLU.CreateSoundDropdown(host, "reputation", entry.name, 0, entry.triggerId, "reputation")
+            rows[#rows + 1] = host
+        end
+        layout[pageIndex] = { frame = frame, rows = rows, count = last - first + 1 }
     end
 
     local function LayoutRows()
-        local availableWidth = canvas:GetWidth()
-        if not availableWidth or availableWidth <= 0 then availableWidth = pageFrame:GetWidth() or 600 end
-        if availableWidth <= 0 then availableWidth = 600 end
-        local rowWidth = columns == 2
-            and math.max(120, (availableWidth - FACTION_ROW_GAP) / 2)
-            or availableWidth
-        for index, host in ipairs(rows) do
-            local column = (index - 1) % columns
-            local visualRow = math.floor((index - 1) / columns)
-            host:ClearAllPoints()
-            host:SetPoint("TOPLEFT", column * (rowWidth + FACTION_ROW_GAP), -(visualRow * FACTION_ROW_STRIDE))
-            host:SetWidth(rowWidth)
+        for _, page in ipairs(layout) do
+            local availableWidth = page.frame:GetWidth()
+            if not availableWidth or availableWidth <= 0 then availableWidth = pageFrame:GetWidth() or 600 end
+            if availableWidth <= 0 then availableWidth = 600 end
+            local columns = ColumnsFor(page.count)
+            local rowWidth = columns == 2
+                and math.max(120, (availableWidth - FACTION_ROW_GAP) / 2)
+                or availableWidth
+            for index, host in ipairs(page.rows) do
+                local column = (index - 1) % columns
+                local visualRow = math.floor((index - 1) / columns)
+                host:ClearAllPoints()
+                host:SetPoint("TOPLEFT", page.frame, "TOPLEFT",
+                    column * (rowWidth + FACTION_ROW_GAP), -(visualRow * FACTION_ROW_STRIDE))
+                host:SetWidth(rowWidth)
+            end
         end
     end
 
-    canvas:HookScript("OnSizeChanged", LayoutRows)
+    for _, page in ipairs(layout) do
+        page.frame:HookScript("OnSizeChanged", LayoutRows)
+        page.frame:HookScript("OnShow", LayoutRows)
+    end
     pageFrame:HookScript("OnShow", LayoutRows)
     LayoutRows()
-    return canvas
+    return pager
 end
 
 function BLU.CreateReputationSoundContent(content, header)

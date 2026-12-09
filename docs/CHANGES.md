@@ -5,7 +5,7 @@
 - Players coming from the standalone `BLU_Forever` and `BLU_Classic` addons keep their old profiles: BLU imports each one automatically on login and lists it in the profile picker as `<name> - Forever` or `<name> - Classic`. The profile you are using is never replaced or switched, and the old SavedVariables file is never written to.
 - Custom sounds added in earlier versions continue to resolve, including files that still live in the old addon folders.
 - Fixed the 9.0.8 case where a legacy Default profile could replace a profile you had already customised. Importing is now copy-only.
-- The options tab strip now reserves the same five-row footprint on every client, so every page starts at the same height. The Profiles page adapts its Saved Profiles and Presets cards to that footprint, keeping the Presets bottom border fully on the page.
+- The options tab strip now reserves the same five-row footprint on every client, so every page starts at the same height. The Profiles page adapts its Saved Profiles and Presets cards to that footprint, keeping the Presets bottom border fully on the page. The General page's Core, Behavior and Sound Output cards now end on the same bottom edge.
 - **Keep the old `BLU_Forever` / `BLU_Classic` folder installed and enabled for one login** so the game loads its SavedVariables file for BLU to read. After that login it can be removed. If the folder was already deleted, its data no longer exists on disk and cannot be recovered.
 
 # v9.0.8 - 2026-12-08 — Profiles card layout fix

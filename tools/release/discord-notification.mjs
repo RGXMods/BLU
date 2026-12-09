@@ -17,8 +17,10 @@ export const DISCORD_LIMITS = Object.freeze({
 });
 
 const USERNAME = "BLU_Release";
-const AVATAR_URL = "https://raw.githubusercontent.com/RGXMods/RGX-Framework/main/media/logo.png";
-const FOOTER_ICON_URL = "https://raw.githubusercontent.com/RGXMods/RGX-Framework/main/media/kiwi.gif";
+// BLU's own branding. The webhook target is BLU_Release; using the
+// Framework's logo/kiwi here made the message look like a Framework release.
+const AVATAR_URL = "https://raw.githubusercontent.com/RGXMods/BLU/main/media/Textures/logo.png";
+const FOOTER_ICON_URL = "https://raw.githubusercontent.com/RGXMods/BLU/main/media/Textures/logo.png";
 const CURSEFORGE_URL = "https://www.curseforge.com/wow/addons/betterlevelup";
 const WAGO_URL = "https://addons.wago.io/addons/blu";
 

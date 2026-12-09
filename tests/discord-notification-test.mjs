@@ -50,8 +50,8 @@ assert.ok(firstFields[0].value.includes("[CurseForge](https://www.curseforge.com
 assert.ok(firstFields[0].value.includes("[Wago](https://addons.wago.io/addons/blu)"));
 assert.ok(firstFields[0].value.includes("[GitHub](https://github.com/RGXMods/BLU/releases/tag/v9.0.3)"));
 assert.equal(currentPayloads[0].username, "BLU_Release");
-assert.equal(currentPayloads[0].avatar_url, "https://raw.githubusercontent.com/RGXMods/RGX-Framework/main/media/logo.png");
-assert.equal(currentPayloads[0].embeds[0].footer.icon_url, "https://raw.githubusercontent.com/RGXMods/RGX-Framework/main/media/kiwi.gif");
+assert.equal(currentPayloads[0].avatar_url, "https://raw.githubusercontent.com/RGXMods/BLU/main/media/Textures/logo.png");
+assert.equal(currentPayloads[0].embeds[0].footer.icon_url, "https://raw.githubusercontent.com/RGXMods/BLU/main/media/Textures/logo.png");
 
 // Long notes use continuation messages without losing bullets, headings,
 // ordinary paragraphs, links, whitespace, or any other source content.

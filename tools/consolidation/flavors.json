@@ -1,5 +1,5 @@
 {
-  "format": 1,
+  "format": 2,
   "canonical": {
     "addon": "BLU",
     "workspace": "BLU",
@@ -10,6 +10,7 @@
   "flavors": {
     "retail": {
       "status": "ready",
+      "toc": "BLU.toc",
       "catalog": "core/catalogs/retail.lua",
       "manifest": "BLU.xml",
       "wagoId": "vEGPgWK1",
@@ -27,15 +28,16 @@
     },
     "forever": {
       "status": "ready",
+      "toc": "BLU_Forever.toc",
       "catalog": "core/catalogs/forever.lua",
-      "manifest": "tools/consolidation/flavors/forever/BLU.xml",
-      "wagoId": "L6JbPd6v",
-      "wowIId": 27290,
+      "manifest": "BLU_Forever.xml",
+      "wagoId": "vEGPgWK1",
       "interface": "16001",
       "dbName": "BLUDB",
       "legacySavedVariables": [
         "BLUForeverDB"
       ],
+      "legacyProfileSuffix": "Forever",
       "title": "|cff05dffaB|r|cffffffffetter|r |cff05dffaL|r|cffffffffevel-|r|cff05dffaU|r|cffffffffp|cff05dffa!|r",
       "notes": "|n|r  |cff05dffa/blu -|r Open options panel",
       "category": "RealmGX",
@@ -44,7 +46,6 @@
       "iconTexture": "Interface\\AddOns\\BLU\\media\\Textures\\icon.tga",
       "defaultState": "Enabled",
       "requiredFiles": [
-        "tools/consolidation/flavors/forever/BLU.xml",
         "modules/Hardcore/Hardcore.lua",
         "modules/Profession/Profession.lua",
         "core/interface/options/hardcore.lua",
@@ -54,15 +55,29 @@
     },
     "classic": {
       "status": "ready",
+      "tocs": [
+        {
+          "path": "BLU_Vanilla.toc",
+          "interface": "11509"
+        },
+        {
+          "path": "BLU_TBC.toc",
+          "interface": "20506"
+        },
+        {
+          "path": "BLU_Mists.toc",
+          "interface": "50504"
+        }
+      ],
       "catalog": "core/catalogs/classic.lua",
-      "manifest": "tools/consolidation/flavors/classic/BLU.xml",
-      "wagoId": "qGYM2MGg",
-      "wowIId": 26945,
+      "manifest": "BLU_Classic.xml",
+      "wagoId": "vEGPgWK1",
       "interface": "11509,20506,50504",
       "dbName": "BLUDB",
       "legacySavedVariables": [
         "BLUClassicDB"
       ],
+      "legacyProfileSuffix": "Classic",
       "title": "|cff05dffaB|r|cffffffffetter|r |cff05dffaL|r|cffffffffevel-|r|cff05dffaU|r|cffffffffp|cff05dffa!|r",
       "notes": "|n|r  |cff05dffa/blu -|r Open options panel",
       "category": "RGX",
@@ -73,8 +88,7 @@
         "core/catalogs/classic.lua",
         "core/interface/options/tabs-classic.lua",
         "modules/Achievement/Achievement.lua",
-        "modules/BattlePet/BattlePet.lua",
-        "tools/consolidation/flavors/classic/BLU.xml"
+        "modules/BattlePet/BattlePet.lua"
       ]
     }
   }

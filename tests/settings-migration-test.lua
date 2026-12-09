@@ -1,5 +1,5 @@
--- Per-flavor settings adoption moves a legacy SavedVariables profile store into
--- the canonical database exactly once, without overwriting either side.
+-- Legacy settings adoption preserves every old profile under a client-suffixed
+-- name, never replaces or selects a profile, and never writes the legacy table.
 local function read(path)
     local file = assert(io.open(path, "rb"))
     local value = file:read("*a")
@@ -45,7 +45,26 @@ local function freshRaw()
     }
 end
 
--- 1. A fresh canonical database adopts the legacy profiles once.
+local function foreverCatalog()
+    return {
+        target = "forever",
+        legacySavedVariables = { "BLUForeverDB" },
+        legacyProfileSuffix = "Forever",
+    }
+end
+
+local function classicCatalog(extra)
+    local catalog = {
+        target = "classic",
+        legacySavedVariables = { "BLUClassicDB" },
+        legacyProfileSuffix = "Classic",
+    }
+    for key, value in pairs(extra or {}) do catalog[key] = value end
+    return catalog
+end
+
+-- 1. Every legacy profile is preserved under "<name> - Forever". The generated
+-- Default profile and the active profile are left alone.
 do
     local raw = freshRaw()
     local legacy = {
@@ -58,74 +77,107 @@ do
         char = { ["Bob - Realm"] = { reputationCache = { 1, 2 } } },
     }
     _G.BLUForeverDB = legacy
-    local BLU = run(newBlu({ target = "forever", legacySavedVariables = { "BLUForeverDB" } }, raw))
+    local BLU = run(newBlu(foreverCatalog(), raw))
 
-    assert(raw.activeProfile == "Hardcore run", "the legacy active profile becomes active")
-    assert(raw.profiles["Hardcore run"].migratedFrom == "BLUForeverDB")
-    assert(raw.profiles["Hardcore run"].migrationVersion == 1)
-    assert(raw.migration.version == 1 and raw.migration.source == "BLUForeverDB")
+    assert(raw.activeProfile == "Default", "the active profile is never switched")
+    assert(raw.profiles.Default.levelUpSound == nil, "the generated Default profile is untouched")
+
+    local importedDefault = raw.profiles["Default - Forever"]
+    assert(type(importedDefault) == "table", "the legacy Default is preserved under the client suffix")
+    assert(importedDefault.levelUpSound == "custom_level")
+    assert(importedDefault.enabled == false)
+    assert(importedDefault.migratedFrom == "BLUForeverDB")
+    assert(importedDefault.migratedName == "Default")
+    assert(importedDefault.migrationVersion == 2)
+
+    local importedRun = raw.profiles["Hardcore run - Forever"]
+    assert(type(importedRun) == "table")
+    assert(importedRun.enabled == true and importedRun.modules.hardcore == true)
+    assert(importedRun.migratedFrom == "BLUForeverDB")
+
+    assert(raw.migration.version == 2)
+    assert(raw.migration.sources.BLUForeverDB.profiles.Default == "Default - Forever")
+    assert(raw.migration.sources.BLUForeverDB.profiles["Hardcore run"] == "Hardcore run - Forever")
+    assert(raw.migration.sources.BLUForeverDB.imported[1] == "Default - Forever")
     assert(raw.migration.at == 1234)
-    assert(raw.profiles.Default.levelUpSound == "custom_level",
-        "the generated Default profile is replaced by the legacy Default settings")
-    assert(raw.profiles.Default.enabled == false)
-    assert(raw.global.installedVersion == "v1.3.0", "global settings are adopted")
-    assert(raw.char["Bob - Realm"].reputationCache[2] == 2, "character settings are adopted")
-    assert(BLU.db.defaults and BLU.db.defaults.enabled == true, "shared defaults fill adopted profiles")
-    assert(#BLU.printed == 1 and BLU.printed[1]:find("BLUForeverDB", 1, true),
-        "adoption is announced once")
+
+    assert(raw.global.installedVersion == "v1.3.0", "missing global settings are filled")
+    assert(raw.char["Bob - Realm"].reputationCache[2] == 2, "character settings are filled")
+    assert(BLU.db.defaults and BLU.db.defaults.enabled == true, "shared defaults fill preserved profiles")
+    assert(#BLU.printed == 1 and BLU.printed[1]:find("Default - Forever", 1, true),
+        "the preservation is announced once with the imported name")
+
     assert(legacy.activeProfile == "Hardcore run" and legacy.profiles["Hardcore run"].migratedFrom == nil,
         "the legacy store is left untouched")
 
-    raw.profiles["Hardcore run"].enabled = "changed"
-    assert(legacy.profiles["Hardcore run"].enabled == true, "adopted tables are deep copies")
+    raw.profiles["Hardcore run - Forever"].enabled = "changed"
+    assert(legacy.profiles["Hardcore run"].enabled == true, "preserved tables are deep copies")
 end
 
--- 1b. A legacy install with only the Default profile is still adopted.
+-- 1b. A legacy install with only the Default profile still appears in the picker.
 do
     local raw = freshRaw()
     _G.BLUForeverDB = {
         profiles = { Default = { enabled = false, profession_skillup = "legacy_recipe" } },
         activeProfile = "Default",
     }
-    local BLU = run(newBlu({ target = "forever", legacySavedVariables = { "BLUForeverDB" } }, raw))
-    assert(raw.migration.source == "BLUForeverDB")
-    assert(raw.profiles.Default.profession_skillup == "legacy_recipe")
-    assert(raw.profiles.Default.enabled == false)
+    local BLU = run(newBlu(foreverCatalog(), raw))
+    assert(raw.migration.sources.BLUForeverDB.imported[1] == "Default - Forever")
+    assert(raw.profiles["Default - Forever"].profession_skillup == "legacy_recipe")
+    assert(raw.profiles["Default - Forever"].enabled == false)
+    assert(raw.profiles.Default.profession_skillup == nil)
     assert(#BLU.printed == 1)
 end
 
--- 2. A canonical profile with saved user data is never replaced.
+-- 2. Regression: a customised canonical profile is never overwritten even
+-- though nothing ever writes lastSaved. This is the 9.0.8 data-loss bug.
 do
     local raw = freshRaw()
-    raw.profiles.Default.lastSaved = 500
-    raw.profiles.Default.levelUpSound = "retail_choice"
+    raw.profiles.Default.levelUpSound = "user_choice"
     _G.BLUForeverDB = {
-        profiles = { ["Old run"] = { enabled = true } },
-        activeProfile = "Old run",
+        profiles = { Default = { levelUpSound = "legacy_choice" } },
+        activeProfile = "Default",
     }
-    local BLU = run(newBlu({ target = "forever", legacySavedVariables = { "BLUForeverDB" } }, raw))
+    run(newBlu(foreverCatalog(), raw))
 
-    assert(raw.profiles["Old run"] == nil, "legacy profiles do not overwrite a used database")
-    assert(raw.profiles.Default.levelUpSound == "retail_choice")
-    assert(raw.migration.skipped:find("already has user data", 1, true))
-    assert(#BLU.printed == 0, "a skipped adoption is silent")
+    assert(raw.profiles.Default.lastSaved == nil, "the test never manufactures a save marker")
+    assert(raw.profiles.Default.levelUpSound == "user_choice", "the player's choice survives")
+    assert(raw.profiles["Default - Forever"].levelUpSound == "legacy_choice",
+        "the old choice is preserved under the client suffix")
+    assert(raw.activeProfile == "Default")
 end
 
--- 3. Any additional canonical profile also counts as user data.
+-- 2b. A name that already exists is never replaced; the preserved copy gets a
+-- numeric suffix instead.
+do
+    local raw = freshRaw()
+    raw.profiles["Default - Forever"] = { currentProfile = "Default - Forever", kept = true }
+    _G.BLUForeverDB = {
+        profiles = { Default = { levelUpSound = "legacy_choice" } },
+        activeProfile = "Default",
+    }
+    run(newBlu(foreverCatalog(), raw))
+    assert(raw.profiles["Default - Forever"].kept == true, "an existing profile is never replaced")
+    assert(raw.profiles["Default - Forever 2"].levelUpSound == "legacy_choice")
+    assert(raw.migration.sources.BLUForeverDB.profiles.Default == "Default - Forever 2")
+end
+
+-- 3. Additional canonical profiles do not block preservation.
 do
     local raw = freshRaw()
     raw.profiles["Retail main"] = { currentProfile = "Retail main" }
     _G.BLUForeverDB = { profiles = { Default = { enabled = false } }, activeProfile = "Default" }
-    run(newBlu({ target = "forever", legacySavedVariables = { "BLUForeverDB" } }, raw))
-    assert(raw.profiles.Default.enabled == nil, "the protected Default profile is not replaced")
-    assert(raw.migration.skipped ~= nil)
+    run(newBlu(foreverCatalog(), raw))
+    assert(raw.profiles.Default.enabled == nil, "the generated Default profile is not replaced")
+    assert(raw.profiles["Default - Forever"].enabled == false, "the old profile is still preserved")
+    assert(raw.profiles["Retail main"].currentProfile == "Retail main")
 end
 
 -- 4. No legacy global is a clean no-op and does not close the door.
 do
     local raw = freshRaw()
     _G.BLUForeverDB = nil
-    local BLU = run(newBlu({ target = "forever", legacySavedVariables = { "BLUForeverDB" } }, raw))
+    local BLU = run(newBlu(foreverCatalog(), raw))
     assert(raw.migration == nil, "an absent legacy file is not recorded as an adoption")
     assert(raw.profiles.Default.enabled == nil)
     assert(#BLU.printed == 0)
@@ -143,13 +195,41 @@ end
 do
     local raw = freshRaw()
     _G.BLUForeverDB = { profiles = { ["First"] = { enabled = true } }, activeProfile = "First" }
-    local BLU = newBlu({ target = "forever", legacySavedVariables = { "BLUForeverDB" } }, raw)
+    local BLU = newBlu(foreverCatalog(), raw)
     run(BLU)
     local printedAfterFirst = #BLU.printed
+    assert(raw.profiles["First - Forever"].enabled == true)
     _G.BLUForeverDB = { profiles = { ["Second"] = { enabled = true } }, activeProfile = "Second" }
     run(BLU)
-    assert(raw.profiles.Second == nil, "a second run does not adopt again")
+    assert(raw.profiles["Second - Forever"] == nil, "a second run does not import again")
     assert(#BLU.printed == printedAfterFirst, "a second run prints nothing")
+end
+
+-- 5b. A 9.0.x adoption under the original names is not duplicated.
+do
+    local raw = freshRaw()
+    raw.migration = { version = 1, source = "BLUForeverDB" }
+    raw.profiles.Default.levelUpSound = "kept_from_9_0"
+    _G.BLUForeverDB = { profiles = { Default = { levelUpSound = "legacy" } }, activeProfile = "Default" }
+    local BLU = run(newBlu(foreverCatalog(), raw))
+    assert(raw.profiles["Default - Forever"] == nil, "profiles already adopted by 9.0.x are not copied again")
+    assert(raw.profiles.Default.levelUpSound == "kept_from_9_0")
+    assert(raw.migration.version == 2)
+    assert(raw.migration.profileImport == "already adopted under original names")
+    assert(#BLU.printed == 0)
+end
+
+-- 5c. A 9.0.x skip is retried under the new names.
+do
+    local raw = freshRaw()
+    raw.migration = { version = 1, skipped = "canonical database already has user data" }
+    raw.profiles.Default.levelUpSound = "kept_from_9_0"
+    _G.BLUForeverDB = { profiles = { Default = { levelUpSound = "legacy" } }, activeProfile = "Default" }
+    local BLU = run(newBlu(foreverCatalog(), raw))
+    assert(raw.profiles["Default - Forever"].levelUpSound == "legacy", "the skipped import is retried")
+    assert(raw.profiles.Default.levelUpSound == "kept_from_9_0")
+    assert(raw.migration.version == 2 and raw.migration.skipped == nil)
+    assert(#BLU.printed == 1)
 end
 
 -- 6. A catalog key map renames legacy keys without losing the value.
@@ -159,14 +239,13 @@ do
         profiles = { ["Classic main"] = { classicMinimapIconEnabled = false, levelUpSound = "classic_level" } },
         activeProfile = "Classic main",
     }
-    run(newBlu({
-        target = "classic",
-        legacySavedVariables = { "BLUClassicDB" },
+    run(newBlu(classicCatalog({
         legacyKeyMap = { classicMinimapIconEnabled = "minimapIconEnabled" },
-    }, raw))
-    assert(raw.profiles["Classic main"].minimapIconEnabled == false)
-    assert(raw.profiles["Classic main"].classicMinimapIconEnabled == nil)
-    assert(raw.profiles["Classic main"].levelUpSound == "classic_level")
+    }), raw))
+    local profile = raw.profiles["Classic main - Classic"]
+    assert(profile.minimapIconEnabled == false)
+    assert(profile.classicMinimapIconEnabled == nil)
+    assert(profile.levelUpSound == "classic_level")
 end
 
 -- 7. Malformed legacy globals are ignored rather than raising.
@@ -174,7 +253,7 @@ do
     for _, value in ipairs({ "nope", 42, {}, { profiles = "bad" }, { profiles = {} } }) do
         local raw = freshRaw()
         _G.BLUForeverDB = value
-        local BLU = run(newBlu({ target = "forever", legacySavedVariables = { "BLUForeverDB" } }, raw))
+        local BLU = run(newBlu(foreverCatalog(), raw))
         assert(raw.migration == nil, "malformed legacy data is not adopted")
         assert(#BLU.printed == 0)
     end
@@ -183,7 +262,7 @@ end
 -- 8. A missing canonical database leaves the legacy store alone.
 do
     _G.BLUForeverDB = { profiles = { ["Old"] = { enabled = true } }, activeProfile = "Old" }
-    local BLU = newBlu({ target = "forever", legacySavedVariables = { "BLUForeverDB" } }, nil)
+    local BLU = newBlu(foreverCatalog(), nil)
     run(BLU)
     assert(_G.BLUForeverDB.profiles.Old.migratedFrom == nil)
 end
@@ -205,7 +284,7 @@ do
     }
     _G.BLUClassicDB = { profiles = { Default = original }, activeProfile = "Default" }
     run(newBlu(catalog, raw))
-    local profile = raw.profiles.Default
+    local profile = raw.profiles["Default - Classic"]
     assert(profile.selectedSounds.levelup == "kingdom_hearts_3")
     assert(profile.soundVolumes.levelup == "high")
     assert(profile.selectedSounds.questturnin == catalog.customSoundID(path))
@@ -226,11 +305,11 @@ do
         "missing custom files remain explicitly unresolved, not silently replaced")
 end
 
--- 10. Custom sounds added to a legacy table after adoption are still imported,
--- while a sound the player removed is not resurrected.
+-- 10. Custom sounds added to a legacy table after preservation stay with the
+-- preserved profile, and a sound the player removed is not resurrected.
 do
     local raw = freshRaw()
-    raw.profiles.Default.lastSaved = 500
+    raw.profiles.Default.levelUpSound = "user_choice"
     _G.BLUClassicDB = nil
     _G.BLUForeverDB = {
         profiles = { Default = { userCustomSounds = {
@@ -238,32 +317,36 @@ do
         } } },
         activeProfile = "Default",
     }
-    local BLU = newBlu({ target = "forever", legacySavedVariables = { "BLUForeverDB" } }, raw)
+    local BLU = newBlu(foreverCatalog(), raw)
     run(BLU)
-    assert(raw.migration.skipped ~= nil, "profile adoption still respects canonical data")
-    assert(raw.profiles.Default.userCustomSounds and #raw.profiles.Default.userCustomSounds == 1)
-    assert(raw.profiles.Default.userCustomSounds[1].file:find("one.ogg", 1, true))
-    assert(#BLU.printed == 1 and BLU.printed[1]:lower():find("custom sound", 1, true),
-        "the sound import is announced")
+    local preserved = raw.profiles["Default - Forever"]
+    assert(preserved.userCustomSounds and #preserved.userCustomSounds == 1,
+        "the preserved profile owns the old sounds")
+    assert(preserved.userCustomSounds[1].file:find("one.ogg", 1, true))
+    assert(raw.profiles.Default.userCustomSounds == nil,
+        "the active profile is not given another profile's sounds")
+    assert(#BLU.printed == 1,
+        "the sound arrives with the profile copy, so only profile preservation is announced")
 
-    raw.profiles.Default.userCustomSounds = {}
+    raw.profiles["Default - Forever"].userCustomSounds = {}
     run(BLU)
-    assert(#raw.profiles.Default.userCustomSounds == 0, "a removed sound is not re-imported")
+    assert(#raw.profiles["Default - Forever"].userCustomSounds == 0, "a removed sound is not re-imported")
 
     _G.BLUForeverDB.profiles.Default.userCustomSounds[2] = {
         file = "Interface\\AddOns\\BLU_Forever\\sounds\\user\\two.ogg",
     }
     run(BLU)
-    assert(#raw.profiles.Default.userCustomSounds == 1)
-    assert(raw.profiles.Default.userCustomSounds[1].file:find("two.ogg", 1, true),
-        "a sound added later is imported")
+    preserved = raw.profiles["Default - Forever"]
+    assert(#preserved.userCustomSounds == 1)
+    assert(preserved.userCustomSounds[1].file:find("two.ogg", 1, true),
+        "a sound added later is imported into the preserved profile")
 end
 
--- 11. A renamed legacy active profile does not create a profile over canonical
--- user data, but its sounds still belong to the active canonical profile.
+-- 11. A legacy active profile is preserved under its suffix; its sounds do not
+-- leak into the current active profile.
 do
     local raw = freshRaw()
-    raw.profiles.Default.lastSaved = 500
+    raw.profiles.Default.levelUpSound = "user_choice"
     _G.BLUClassicDB = nil
     _G.BLUForeverDB = {
         profiles = { ["Old main"] = { userCustomSounds = {
@@ -271,13 +354,16 @@ do
         } } },
         activeProfile = "Old main",
     }
-    run(newBlu({ target = "forever", legacySavedVariables = { "BLUForeverDB" } }, raw))
-    assert(raw.profiles["Old main"] == nil, "profile creation still respects canonical data")
-    assert(raw.profiles.Default.userCustomSounds and #raw.profiles.Default.userCustomSounds == 1)
-    assert(raw.profiles.Default.userCustomSounds[1].file:find("old.ogg", 1, true))
+    run(newBlu(foreverCatalog(), raw))
+    local preserved = raw.profiles["Old main - Forever"]
+    assert(type(preserved) == "table", "the legacy active profile is preserved under its suffix")
+    assert(preserved.userCustomSounds and #preserved.userCustomSounds == 1)
+    assert(preserved.userCustomSounds[1].file:find("old.ogg", 1, true))
+    assert(raw.profiles.Default.userCustomSounds == nil)
+    assert(raw.activeProfile == "Default")
 end
 
--- 12. A fresh adoption copies the legacy sounds once and never aliases the table.
+-- 12. A fresh preservation copies the legacy sounds once and never aliases the table.
 do
     local raw = freshRaw()
     _G.BLUClassicDB = nil
@@ -287,11 +373,12 @@ do
         } } },
         activeProfile = "Default",
     }
-    run(newBlu({ target = "forever", legacySavedVariables = { "BLUForeverDB" } }, raw))
-    assert(#raw.profiles.Default.userCustomSounds == 1, "the adopted profile keeps its sound")
-    raw.profiles.Default.userCustomSounds[1].file = "changed.ogg"
+    run(newBlu(foreverCatalog(), raw))
+    local preserved = raw.profiles["Default - Forever"]
+    assert(#preserved.userCustomSounds == 1, "the preserved profile keeps its sound")
+    preserved.userCustomSounds[1].file = "changed.ogg"
     assert(_G.BLUForeverDB.profiles.Default.userCustomSounds[1].file:find("fresh.ogg", 1, true),
-        "reconciled sound tables are deep copies")
+        "preserved sound tables are deep copies")
 end
 
-print("SETTINGS MIGRATION OK (one-way, idempotent, non-destructive, Classic schema)")
+print("SETTINGS MIGRATION OK (suffixed preservation, active profile untouched, idempotent, Classic schema)")

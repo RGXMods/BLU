@@ -49,16 +49,21 @@ assert(imported.modules.collectibles == false and imported.selectedSounds.appear
 migration:UpgradeCollectionsProfile(imported)
 assert(imported.soundVolumes.appearance == "high")
 
--- The legacy source remains read-only; every adopted profile receives the move.
+-- The legacy source remains read-only; every preserved profile receives the move
+-- under its client suffix, and the canonical active profile is never switched.
 _G.BLUForeverDB = { activeProfile = "Other", profiles = { Default = copy(original), Other = copy(original) } }
-local fresh = { profiles = { Default = {} } }
+local fresh = { profiles = { Default = {} }, activeProfile = "Default" }
 migration = newBlu("forever", fresh)
 migration:Init()
-assert(fresh.profiles.Other.modules.collectibles == false and fresh.activeProfile == "Other")
-assert(fresh.profiles.Default.selectedSounds.appearance == "custom:chosen")
+assert(fresh.profiles["Other - Forever"].modules.collectibles == false
+    and fresh.profiles["Other - Forever"].bluCollectionsMigration == 1)
+assert(fresh.activeProfile == "Default", "preservation never changes the active profile")
+assert(fresh.profiles["Default - Forever"].selectedSounds.appearance == "custom:chosen")
+assert(fresh.profiles.Default.selectedSounds == nil, "the generated Default is not replaced")
 assert(BLUForeverDB.profiles.Other.modules.collectibles == true
     and BLUForeverDB.profiles.Other.bluCollectionsMigration == nil, "legacy store is never edited")
 
+_G.BLUForeverDB = nil
 for _, target in ipairs({ "retail", "classic" }) do
     local other = { profiles = { Default = copy(original) }, migration = { version = 1 } }
     newBlu(target, other):Init()

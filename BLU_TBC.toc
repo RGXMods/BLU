@@ -1,0 +1,15 @@
+## Interface: 20506
+## Version: v9.1.0
+## Title:  |cff05dffaB|r|cffffffffetter|r |cff05dffaL|r|cffffffffevel-|r|cff05dffaU|r|cffffffffp|cff05dffa!|r
+## Notes: |n|r  |cff05dffa/blu -|r Open options panel
+## Author: DonnieDice
+## Category: RGX
+## Group: RGX
+## RequiredDeps: RGX-Framework
+## X-RGX-Framework-MinVersion: 2.19.0
+## SavedVariables: BLUDB, BLUClassicDB
+## IconTexture: Interface\AddOns\BLU\media\Textures\icon.tga
+## X-Curse-Project-ID: 697841
+## X-Wago-ID: vEGPgWK1
+
+BLU_Classic.xml

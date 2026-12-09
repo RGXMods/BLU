@@ -36,7 +36,7 @@ Scan a code to leave a one-time tip.
 
 **BLU** gives moments you care about a sound of their own. Hear when combat starts or ends, give a PvP win its own cue, or make a level-up sound different from an achievement. Choose from bundled audio, compatible SharedMedia packs, or your own recordings.
 
-**BLU** is the canonical addon for **Retail**, **WoW Forever**, and **Classic progression**. Install the package built for your client; every package uses the same `BLU` folder, `BLUDB` settings, and `/blu` command while retaining that client's supported features and UI.
+**BLU** is the canonical addon for **Retail**, **WoW Forever**, and **Classic progression**. One download serves every client: the game selects the right setup from the TOCs inside the same `BLU` folder, so there is no flavor-specific archive to choose and every client keeps its supported features and UI.
 
 ## Features
 
@@ -75,8 +75,9 @@ supported event modules.
 | **Reputation** | Reputation standing, major-faction renown rank increases, per-faction cues, and new faction discovery where the client has it |
 | **Trading Post** | Activity completion and purchases |
 
-Event availability follows the selected client and its BLU target package.
-BLU's modular controls allow unused event groups to remain disabled.
+Event availability follows the selected client. The package carries every
+client's manifest, so unused event groups stay out of the panel rather than
+appearing as dead options. BLU's modular controls allow the rest to be disabled.
 
 ## Sound library
 
@@ -91,12 +92,14 @@ buttons let you test a selection before closing the options panel.
 
 ## Compatibility and requirements
 
-BLU targets World of Warcraft Retail, WoW Forever, and Classic progression.
-The canonical version is maintained in [`BLU.toc`](BLU.toc); target interface
-values and package manifests are maintained in the flavor contract.
+BLU targets World of Warcraft Retail, WoW Forever, and Classic progression from
+one package. The client picks `BLU.toc` for Retail, `BLU_Forever.toc` for WoW
+Forever, and `BLU_Vanilla.toc` / `BLU_TBC.toc` / `BLU_Mists.toc` for the Classic
+clients. The canonical version is maintained in [`BLU.toc`](BLU.toc); the
+manifests and interface values are validated by the flavor contract.
 
 - [RGX-Framework](https://github.com/RGXMods/RGX-Framework) is required.
-- Install only the BLU package built for your client, alongside RGX-Framework.
+- Install the one BLU package; do not install a flavor-specific copy.
 
 ## Installation
 
@@ -105,25 +108,35 @@ values and package manifests are maintained in the flavor contract.
 3. Launch your WoW client and type `/blu`.
 4. Choose a sound for each event and preview it directly from the options panel.
 
-Each GitHub release ships one package per client. The interface value is the
-only difference, so the wrong package still copies over cleanly and then shows
-as **Incompatible** in the addon list and never loads:
+Every release ships one archive, `BLU-vX.Y.Z.zip`, for all supported clients.
+The client reads the TOC that matches its flavor, so the same files work in
+Retail, WoW Forever, Classic Era, Anniversary and Mists without a separate
+download:
 
-| Client | Package to download | `## Interface:` |
+| Client | TOC the client reads | `## Interface:` |
 |---|---|---|
-| Retail | `BLU-vX.Y.Z.zip` (no suffix) | `120107` |
-| WoW Forever | `BLU-vX.Y.Z-forever.zip` | `16001` |
-| Classic progression | `BLU-vX.Y.Z-classic.zip` | `11509, 20506, 50504` |
+| Retail | `BLU.toc` | `120107` |
+| WoW Forever | `BLU_Forever.toc` | `16001` |
+| Classic Era | `BLU_Vanilla.toc` | `11509` |
+| Anniversary (TBC) | `BLU_TBC.toc` | `20506` |
+| Mists | `BLU_Mists.toc` | `50504` |
 
-An addon manager picks the right one for you. For a manual GitHub install, the
-unsuffixed archive is the Retail build — take the `-forever` archive for
-`_forever_` and the `-classic` archive for the Classic clients.
+### Upgrading from the old BLU_Forever or BLU_Classic addons
+
+Keep the old addon folder installed and enabled for one login. World of
+Warcraft only loads a SavedVariables file for an addon that is loaded, so BLU
+can only read the old profiles while that folder is present. On that login BLU
+imports each old profile into the picker as `<name> - Forever` or
+`<name> - Classic`. It never replaces or switches the profile you are using and
+never writes to the old file. After that login the old folder can be removed.
 
 Manual installs belong in:
 
 ```text
 World of Warcraft/_retail_/Interface/AddOns/BLU
 World of Warcraft/_forever_/Interface/AddOns/BLU
+World of Warcraft/_classic_era_/Interface/AddOns/BLU
+World of Warcraft/_anniversary_/Interface/AddOns/BLU
 World of Warcraft/_classic_/Interface/AddOns/BLU
 ```
 

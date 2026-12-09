@@ -53,6 +53,13 @@ local TAB_MANAGEMENT_HEIGHT = 20
 local TAB_MANAGEMENT_FIRST_COLUMN = 1
 local TAB_DIVIDER_GAP = 12
 
+-- The tab strip is part of the panel's geometry, not a function of how many
+-- pages a client happens to have. Retail needs five layout rows; Forever and
+-- Classic need fewer. Reserving the maximum keeps the content card at the same
+-- top edge on every client and stops the shorter strip from floating a page
+-- upward. A client that ever needs more rows still grows instead of clipping.
+local TAB_FIXED_LAYOUT_ROWS = 5
+
 -- Shared page band used by the flavor-specific panels. It carries the title,
 -- icon, optional module switch and one-line description, so a page does not
 -- spend a separate row on its header.
@@ -303,6 +310,10 @@ function Tabs:GetRowCount()
     return (hasManagement and 1 or 0) + maxEventRow
 end
 
+function Tabs:GetLayoutRows()
+    return math.max(self:GetRowCount(), TAB_FIXED_LAYOUT_ROWS)
+end
+
 function Tabs:GetContainerHeight()
     local hasManagement, hasEvents = false, false
     for _, tabInfo in ipairs(BLU.OptionsTabs or {}) do
@@ -310,10 +321,11 @@ function Tabs:GetContainerHeight()
             if tabInfo.section == "management" then hasManagement = true else hasEvents = true end
         end
     end
+    local rows = self:GetLayoutRows()
     local dividerGap = (hasManagement and hasEvents) and TAB_DIVIDER_GAP or 0
     local managementHeightAdjustment = hasManagement and (TAB_BUTTON_HEIGHT - TAB_MANAGEMENT_HEIGHT) or 0
-    return 10 + (self:GetRowCount() * TAB_BUTTON_HEIGHT)
-        + ((self:GetRowCount() - 1) * TAB_ROW_SPACING) + dividerGap + 6 - managementHeightAdjustment
+    return 10 + (rows * TAB_BUTTON_HEIGHT)
+        + ((rows - 1) * TAB_ROW_SPACING) + dividerGap + 6 - managementHeightAdjustment
 end
 
 function Tabs:SetContainer(container)

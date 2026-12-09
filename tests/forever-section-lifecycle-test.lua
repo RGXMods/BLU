@@ -138,7 +138,7 @@ local function boot(off, disabled)
     load("core/systems/registry.lua")
     load("core/systems/loader.lua")
     local featurePaths = {}
-    local manifest = assert(io.open("tools/consolidation/flavors/forever/BLU.xml", "rb"))
+    local manifest = assert(io.open("BLU_Forever.xml", "rb"))
     for path in manifest:read("*a"):gmatch('<Script file="(modules/[^"]+)"') do
         if not path:find("modules/Debug/", 1, true) then featurePaths[#featurePaths + 1] = path end
     end

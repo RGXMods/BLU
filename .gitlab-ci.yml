@@ -62,6 +62,8 @@ test:combat-secret-aura:
     - lua5.1 tests/safe-dropdown-wrapper-test.lua
     - lua5.1 tests/debug-mode-refresh-test.lua
     - lua5.1 tests/profiles-layout-test.lua
+    - lua5.1 tests/tab-strip-congruence-test.lua
+    - lua5.1 tests/general-layout-test.lua
 
 validate:flavors:
   stage: validate
@@ -69,9 +71,7 @@ validate:flavors:
   before_script:
     - apk add --no-cache git lua5.1
   script:
-    - node tools/consolidation/verify-flavors.mjs
-    - mkdir -p /tmp/blu-stage
-    - node tools/consolidation/stage-flavor.mjs retail /tmp/blu-stage > /tmp/blu-retail-stage.json
-    - node tools/consolidation/stage-flavor.mjs forever /tmp/blu-stage
-    - node tools/consolidation/stage-flavor.mjs classic /tmp/blu-stage
-    - node -e "const r=require('/tmp/blu-retail-stage.json'); if (r.interface!=='120107'||r.savedVariables!=='BLUDB'||r.curseProjectId!==697841) process.exit(1)"
+    # One package: BLU.toc + BLU_Forever.toc + the three Classic TOCs all ship
+    # together, each loading its own manifest and catalog.
+    - node tools/consolidation/verify-flavors.mjs --strict
+    - node tests/package-layout-test.mjs

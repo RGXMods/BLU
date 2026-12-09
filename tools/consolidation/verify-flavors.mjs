@@ -1,11 +1,10 @@
 #!/usr/bin/env node
-// Validates the one-namespace flavor contract.
+// Validates the one-package / three-manifest flavor contract.
 // node tools/consolidation/verify-flavors.mjs [--strict]
 //
-// A "ready" flavor must be complete: catalog, manifest, module inventory and
-// canonical TOC identity all agree. A "pending-port" flavor reports what is
-// still missing without failing CI. --strict turns those gaps into a release
-// gate failure.
+// v9.1.0 ships one archive. The client picks BLU.toc, BLU_Forever.toc,
+// BLU_Vanilla.toc, BLU_TBC.toc or BLU_Mists.toc, and each TOC loads exactly
+// one manifest and catalog. This script proves that graph before packaging.
 import assert from "node:assert/strict";
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
@@ -13,8 +12,7 @@ import { execFileSync } from "node:child_process";
 
 const root = resolve(new URL("../..", import.meta.url).pathname);
 const strict = process.argv.includes("--strict");
-const manifest = JSON.parse(readFileSync(join(root, "tools/consolidation/flavors.json"), "utf8"));
-const tocText = readFileSync(join(root, "BLU.toc"), "utf8");
+const contract = JSON.parse(readFileSync(join(root, "tools/consolidation/flavors.json"), "utf8"));
 const coreText = readFileSync(join(root, "core/core.lua"), "utf8");
 
 const failures = [];
@@ -24,8 +22,18 @@ function note(message) { notes.push(message); }
 function exists(path) { return existsSync(join(root, path)); }
 function read(path) { return readFileSync(join(root, path), "utf8"); }
 
-function tocField(name) {
-  return tocText.match(new RegExp(`^## ${name}:\\s*(.*)$`, "m"))?.[1]?.trim();
+function tocField(text, name) {
+  return text.match(new RegExp(`^## ${name}:\\s*(.*)$`, "m"))?.[1]?.trim();
+}
+
+function tocFiles(text) {
+  return text.split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter((line) => line && !line.startsWith("#") && !line.startsWith("##"));
+}
+
+function splitList(value) {
+  return (value ?? "").split(",").map((entry) => entry.trim()).filter(Boolean);
 }
 
 function walk(dir) {
@@ -73,8 +81,8 @@ function sectionProjection(path) {
       BLU = {}
       assert(loadfile(${JSON.stringify(path)}))("BLU")
       local c = BLU.Catalog
-      for _, key in ipairs({"defaultSounds", "categoryModules", "moduleAliases", "modules", "legacySavedVariables"}) do
-        assert(type(c[key]) == "table", "missing catalog table: " .. key)
+      for _, key in ipairs({"defaultSounds", "categoryModules", "moduleAliases", "modules", "legacySavedVariables", "legacyProfileSuffix"}) do
+        assert(c[key] ~= nil, "missing catalog field: " .. key)
       end
       local seen = {}
       for _, s in ipairs(c.sections) do
@@ -98,23 +106,57 @@ function sectionProjection(path) {
   return result;
 }
 
-const canonical = manifest.canonical;
-const canonicalVersion = tocField("Version");
-const canonicalTitle = tocField("Title");
-const canonicalNotes = tocField("Notes");
+const canonical = contract.canonical;
+const canonicalTocPath = "BLU.toc";
+assert(exists(canonicalTocPath), "BLU.toc is missing");
+const canonicalToc = read(canonicalTocPath);
+const canonicalVersion = tocField(canonicalToc, "Version");
+const canonicalTitle = tocField(canonicalToc, "Title");
+const canonicalNotes = tocField(canonicalToc, "Notes");
+const canonicalCurse = tocField(canonicalToc, "X-Curse-Project-ID");
+const canonicalWago = tocField(canonicalToc, "X-Wago-ID");
 assert(canonicalVersion, "BLU.toc is missing a Version");
 assert(canonicalTitle && canonicalNotes, "BLU.toc must define the canonical player-facing identity");
-if (tocField("SavedVariables") !== canonical.database) {
-  fail(`BLU.toc SavedVariables is ${tocField("SavedVariables")}, expected ${canonical.database}`);
-}
+assert(/^[1-9]\d*$/.test(canonicalCurse || ""), "BLU.toc is missing X-Curse-Project-ID");
+assert(canonicalWago, "BLU.toc is missing X-Wago-ID");
 if (!coreText.includes(`dbName  = "${canonical.database}"`)) {
   fail(`core/core.lua does not bind dbName to ${canonical.database}`);
 }
 
+// Every TOC in the archive must be one package: same version, same CurseForge
+// project, same Wago listing. That is what makes one download track one listing.
+const tocNames = readdirSync(root).filter((name) => /^BLU(?:_[A-Za-z0-9]+)?\.toc$/.test(name)).sort();
+for (const name of tocNames) {
+  const text = read(name);
+  if (tocField(text, "Version") !== canonicalVersion) {
+    fail(`${name}: Version ${tocField(text, "Version")} does not match ${canonicalVersion}`);
+  }
+  if (tocField(text, "X-Curse-Project-ID") !== canonicalCurse) {
+    fail(`${name}: X-Curse-Project-ID does not match BLU.toc`);
+  }
+  if (tocField(text, "X-Wago-ID") !== canonicalWago) {
+    fail(`${name}: X-Wago-ID ${tocField(text, "X-Wago-ID")} does not match ${canonicalWago}`);
+  }
+  if (tocField(text, "Title") !== canonicalTitle) {
+    fail(`${name}: Title must match the canonical BLU title without a client suffix`);
+  }
+  if (tocField(text, "Notes") !== canonicalNotes) {
+    fail(`${name}: Notes must match the canonical BLU description`);
+  }
+}
+
+// A "_Classic" suffix is a legacy alias and does not cover TBC or Mists.
+// Shipping it again would silently drop those clients onto the Retail manifest.
+if (tocNames.includes("BLU_Classic.toc")) {
+  fail("BLU_Classic.toc is not a modern suffix; use BLU_Vanilla.toc, BLU_TBC.toc and BLU_Mists.toc");
+}
+
 const legacyOwners = new Map();
+const catalogOwners = new Map();
+const manifestOwners = new Map();
 let pending = 0;
 
-for (const [flavor, spec] of Object.entries(manifest.flavors)) {
+for (const [flavor, spec] of Object.entries(contract.flavors)) {
   const missing = [];
   const problems = [];
   let catalogModules = [];
@@ -125,17 +167,11 @@ for (const [flavor, spec] of Object.entries(manifest.flavors)) {
   if (spec.dbName !== canonical.database) {
     problems.push(`dbName ${spec.dbName} must match the canonical ${canonical.database}`);
   }
-  if (spec.title !== canonicalTitle) {
-    problems.push("title must match the canonical BLU title without a client suffix");
-  }
-  if (spec.notes !== canonicalNotes) {
-    problems.push("notes must match the canonical BLU description");
+  if (spec.wagoId !== canonicalWago) {
+    problems.push(`wagoId ${spec.wagoId} must match the one package listing ${canonicalWago}`);
   }
   if (!/^\d+(,\d+)*$/.test(spec.interface)) {
     problems.push(`interface "${spec.interface}" is not a comma-separated build list`);
-  }
-  if ("curseProjectId" in spec || !/^[1-9]\d*$/.test(tocField("X-Curse-Project-ID") || "")) {
-    problems.push("CurseForge project must be inherited from the main BLU.toc");
   }
 
   for (const name of spec.legacySavedVariables || []) {
@@ -147,6 +183,39 @@ for (const [flavor, spec] of Object.entries(manifest.flavors)) {
     if (name === canonical.database) {
       problems.push(`legacy global ${name} collides with the canonical database`);
     }
+  }
+
+  const expectedSavedVariables = [spec.dbName, ...(spec.legacySavedVariables || [])];
+  const tocSpecs = spec.tocs ? spec.tocs : [{ path: spec.toc, interface: spec.interface }];
+  const declaredInterfaces = [];
+  for (const tocSpec of tocSpecs) {
+    if (!tocSpec.path) {
+      problems.push("flavor has no TOC path");
+      continue;
+    }
+    if (!exists(tocSpec.path)) {
+      missing.push(tocSpec.path);
+      continue;
+    }
+    const text = read(tocSpec.path);
+    const fileLines = tocFiles(text);
+    if (fileLines.length !== 1) {
+      problems.push(`${tocSpec.path} must load exactly one manifest, found ${fileLines.length}`);
+    } else if (fileLines[0] !== spec.manifest) {
+      problems.push(`${tocSpec.path} loads ${fileLines[0]}, expected ${spec.manifest}`);
+    }
+    const interfaces = splitList(tocField(text, "Interface"));
+    declaredInterfaces.push(...interfaces);
+    if (tocSpec.interface && interfaces.join(",") !== tocSpec.interface) {
+      problems.push(`${tocSpec.path} Interface ${interfaces.join(",")} does not match ${tocSpec.interface}`);
+    }
+    const saved = splitList(tocField(text, "SavedVariables"));
+    if (saved.join(",") !== expectedSavedVariables.join(",")) {
+      problems.push(`${tocSpec.path} SavedVariables ${saved.join(",")} does not match ${expectedSavedVariables.join(",")}`);
+    }
+  }
+  if (declaredInterfaces.join(",") !== spec.interface) {
+    problems.push(`TOC interfaces ${declaredInterfaces.join(",")} do not match contract ${spec.interface}`);
   }
 
   if (spec.catalog) {
@@ -161,6 +230,12 @@ for (const [flavor, spec] of Object.entries(manifest.flavors)) {
       for (const key of ["defaultSounds", "categoryModules", "moduleAliases", "modules", "legacySavedVariables"]) {
         if (!new RegExp(`\\b${key}\\s*=\\s*\\{`).test(catalog)) {
           problems.push(`${spec.catalog} is missing the ${key} table`);
+        }
+      }
+      if (spec.legacyProfileSuffix) {
+        const suffix = catalog.match(/\blegacyProfileSuffix\s*=\s*["']([^"']+)["']/)?.[1];
+        if (suffix !== spec.legacyProfileSuffix) {
+          problems.push(`${spec.catalog} legacyProfileSuffix ${suffix || "(none)"} does not match ${spec.legacyProfileSuffix}`);
         }
       }
       let projected;
@@ -198,17 +273,30 @@ for (const [flavor, spec] of Object.entries(manifest.flavors)) {
   if (spec.manifest) {
     if (!exists(spec.manifest)) {
       missing.push(spec.manifest);
-    } else if (spec.catalog && !read(spec.manifest).includes(`<Script file="${spec.catalog}"/>`)) {
-      problems.push(`${spec.manifest} does not load ${spec.catalog}`);
-    } else if (spec.catalog) {
-      const xml = read(spec.manifest);
-      const manifestModules = new Set();
-      for (const match of xml.matchAll(/<Script file="modules\/([^/]+)\//g)) {
-        manifestModules.add(match[1].toLowerCase());
+    } else {
+      if (manifestOwners.has(spec.manifest)) {
+        problems.push(`${spec.manifest} is also loaded by ${manifestOwners.get(spec.manifest)}`);
+      } else {
+        manifestOwners.set(spec.manifest, flavor);
       }
-      for (const module of catalogModules) {
-        if (!manifestModules.has(module.toLowerCase())) {
-          problems.push(`${spec.manifest} does not load catalog module ${module}`);
+      if (spec.catalog) {
+        if (catalogOwners.has(spec.catalog)) {
+          problems.push(`${spec.catalog} is also loaded by ${catalogOwners.get(spec.catalog)}`);
+        } else {
+          catalogOwners.set(spec.catalog, flavor);
+        }
+        const xml = read(spec.manifest);
+        if (!xml.includes(`<Script file="${spec.catalog}"/>`)) {
+          problems.push(`${spec.manifest} does not load ${spec.catalog}`);
+        }
+        const manifestModules = new Set();
+        for (const match of xml.matchAll(/<Script file="modules\/([^/]+)\//g)) {
+          manifestModules.add(match[1].toLowerCase());
+        }
+        for (const module of catalogModules) {
+          if (!manifestModules.has(module.toLowerCase())) {
+            problems.push(`${spec.manifest} does not load catalog module ${module}`);
+          }
         }
       }
     }
@@ -219,14 +307,10 @@ for (const [flavor, spec] of Object.entries(manifest.flavors)) {
   }
 
   if (flavor === "retail" && spec.status === "ready") {
-    if (tocField("Interface") !== spec.interface) {
-      problems.push(`BLU.toc Interface ${tocField("Interface")} does not match ${spec.interface}`);
+    if (tocField(canonicalToc, "Interface") !== spec.interface) {
+      problems.push(`BLU.toc Interface ${tocField(canonicalToc, "Interface")} does not match ${spec.interface}`);
     }
-    if (tocField("X-Wago-ID") !== spec.wagoId) {
-      problems.push("BLU.toc Wago id does not match the retail manifest");
-    }
-    const manifestXml = read(spec.manifest);
-    if (!manifestXml.includes('<Script file="core/systems/migration.lua"/>')) {
+    if (!read(spec.manifest).includes('<Script file="core/systems/migration.lua"/>')) {
       problems.push("BLU.xml does not load the settings migration module");
     }
   }
@@ -246,9 +330,27 @@ for (const [flavor, spec] of Object.entries(manifest.flavors)) {
   }
 }
 
-// The pinned-fork staging lane is retired. Keep it from coming back by accident.
-for (const path of [".github/workflows/release-forever.yml", "tools/consolidation/stage-forever.mjs"]) {
-  if (exists(path)) fail(`${path} still exists; the pinned-fork staging lane is retired`);
+// One archive must carry every catalog and every manifest it declares.
+for (const flavor of Object.keys(contract.flavors)) {
+  if (!catalogOwners.has(contract.flavors[flavor].catalog)) {
+    fail(`${flavor}: catalog is not reachable from any packaged TOC`);
+  }
+}
+for (const name of tocNames) {
+  const manifest = tocFiles(read(name))[0];
+  if (manifest && !manifestOwners.has(manifest) && name !== "BLU.toc") {
+    fail(`${name}: manifest ${manifest} is not owned by a flavor contract`);
+  }
+}
+
+// The pinned-fork and per-flavor staging lanes are retired.
+for (const path of [
+  ".github/workflows/release-forever.yml",
+  "tools/consolidation/stage-forever.mjs",
+  "tools/consolidation/stage-flavor.mjs",
+  "tools/consolidation/flavors",
+]) {
+  if (exists(path)) fail(`${path} still exists; the per-flavor staging lane is retired`);
 }
 if (exists(".github/workflows")) {
   for (const file of readdirSync(join(root, ".github/workflows"))) {
@@ -262,10 +364,10 @@ if (exists(".github/workflows")) {
 for (const message of notes) console.log(`NOTE ${message}`);
 for (const message of failures) console.error(`FAIL ${message}`);
 
-const summary = Object.entries(manifest.flavors)
+const summary = Object.entries(contract.flavors)
   .map(([flavor, spec]) => `${flavor}=${spec.status}`)
   .join(" ");
-console.log(`Flavor contract: ${summary}; ${registeredModules.size} registered modules.`);
+console.log(`Flavor contract: ${summary}; ${registeredModules.size} registered modules, ${tocNames.length} TOCs.`);
 
 if (failures.length > 0) process.exit(1);
 if (strict && pending > 0) {
@@ -273,4 +375,4 @@ if (strict && pending > 0) {
   process.exit(1);
 }
 if (pending > 0) console.log(`OK with ${pending} pending flavor port(s).`);
-else console.log("OK: every flavor is ready.");
+else console.log("OK: one package, every flavor ready.");

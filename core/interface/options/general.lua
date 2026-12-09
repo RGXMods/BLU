@@ -87,10 +87,12 @@ function BLU.CreateGeneralPanel(panel)
 
     -- Two columns share the framework's 8px gutter: left starts at the content
     -- edge, right ends at it, so the card gap matches every other RGX panel.
+    -- The two left cards and the eight-pixel gutter total 220, exactly the
+    -- Sound Output card height, so both columns end on the same bottom edge.
     local coreSection = BLU.Modules.design:CreateSection(content, "Core", "Interface\\Icons\\Achievement_General")
     coreSection:SetPoint("TOPLEFT", content, "TOPLEFT", 0, -56)
     coreSection:SetPoint("TOPRIGHT", content, "TOP", -4, -56)
-    coreSection:SetHeight(102)
+    coreSection:SetHeight(106)
 
     CreateCheckbox(coreSection.content, "Show welcome message", 0, 0, profile.showWelcomeMessage ~= false, function(self)
         profile.showWelcomeMessage = self:GetChecked()
@@ -115,7 +117,7 @@ function BLU.CreateGeneralPanel(panel)
     local behaviorSection = BLU.Modules.design:CreateSection(content, "Behavior", "Interface\\Icons\\INV_Misc_GroupLooking")
     behaviorSection:SetPoint("TOPLEFT", coreSection, "BOTTOMLEFT", 0, -8)
     behaviorSection:SetPoint("TOPRIGHT", coreSection, "BOTTOMRIGHT", 0, -8)
-    behaviorSection:SetHeight(102)
+    behaviorSection:SetHeight(106)
 
     CreateCheckbox(behaviorSection.content, "Mute in instances", 0, 0, profile.muteInInstances == true, function(self)
         profile.muteInInstances = self:GetChecked()
@@ -125,7 +127,8 @@ function BLU.CreateGeneralPanel(panel)
         profile.muteInCombat = self:GetChecked()
     end, "Suppresses BLU playback while your character is in combat.")
 
-    -- Right column: Sound Output, anchored to top-right, same top as Core
+    -- Right column: Sound Output, anchored to top-right, same top as Core and
+    -- the same 220px total as Core + gutter + Behavior.
     local soundSection = BLU.Modules.design:CreateSection(content, "Sound Output", "Interface\\Icons\\INV_Misc_Bell_01")
     soundSection:SetPoint("TOPLEFT", content, "TOP", 4, -56)
     soundSection:SetPoint("TOPRIGHT", content, "TOPRIGHT", 0, -56)

@@ -1,0 +1,16 @@
+## Interface: 16001
+## Version: v9.1.0
+## Title:  |cff05dffaB|r|cffffffffetter|r |cff05dffaL|r|cffffffffevel-|r|cff05dffaU|r|cffffffffp|cff05dffa!|r
+## Notes: |n|r  |cff05dffa/blu -|r Open options panel
+## Author: DonnieDice
+## Category: RealmGX
+## Group: RealmGX
+## RequiredDeps: RGX-Framework
+## X-RGX-Framework-MinVersion: 2.24.1
+## SavedVariables: BLUDB, BLUForeverDB
+## DefaultState: Enabled
+## IconTexture: Interface\AddOns\BLU\media\Textures\icon.tga
+## X-Curse-Project-ID: 697841
+## X-Wago-ID: vEGPgWK1
+
+BLU_Forever.xml

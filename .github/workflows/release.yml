@@ -247,7 +247,7 @@ jobs:
         --arg timestamp "${{ steps.version.outputs.timestamp }}" \
         '{
         username: "RGX Build Failed",
-        avatar_url: "https://raw.githubusercontent.com/RGXMods/RGX-Framework/main/media/logo.png",
+        avatar_url: "https://raw.githubusercontent.com/RGXMods/BLU/main/media/Textures/logo.png",
         embeds: [{
         title: "❌ BLU Build Failed",
         description: "The release workflow encountered an error",
@@ -259,7 +259,7 @@ jobs:
         ],
         footer: {
         "text": "RGX Mods - Build System",
-        "icon_url": "https://raw.githubusercontent.com/RGXMods/RGX-Framework/main/media/kiwi.gif"
+        "icon_url": "https://raw.githubusercontent.com/RGXMods/BLU/main/media/Textures/logo.png"
         },
         timestamp: $timestamp
         }]

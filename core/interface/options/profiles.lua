@@ -585,9 +585,10 @@ function BLU.CreateProfilesPanel(panel)
     cardsHost:SetPoint("BOTTOMRIGHT", content, "BOTTOMRIGHT", 0, 0)
     -- The Presets card is pinned to the page bottom with the same 8px inset on
     -- every flavor; the Saved Profiles card absorbs the leftover height. The
-    -- requested page height is the smallest the two cards can occupy, so a short
-    -- panel still scrolls instead of clipping the Presets border.
-    local cardsCanvas = BLU.Modules.design:CreateOptionsScrollPage(cardsHost, 322)
+    -- minimum page is 132 main + 8 gap + 114 presets + 8 bottom inset. The
+    -- Presets card shrinks from 130 to 114 before the page ever scrolls, so its
+    -- bottom border stays inside the fixed tab-strip viewport.
+    local cardsCanvas = BLU.Modules.design:CreateOptionsScrollPage(cardsHost, 262)
 
     local mainSection = BLU.Modules.design:CreateSection(cardsCanvas, "Saved Profiles", "Interface\\Icons\\Ability_Marksmanship")
     mainSection:SetPoint("TOPLEFT", 0, 0)
@@ -768,6 +769,17 @@ function BLU.CreateProfilesPanel(panel)
             activeHighlight:SetWidth(math.floor(width * 0.32))
             UIDropDownMenu_SetWidth(profileDropdown, math.max(80, profileButton:GetWidth()))
         end
+        -- The fixed tab strip leaves a shorter viewport than the old per-client
+        -- grid did. Give the Presets card only the room left after a workable
+        -- Saved Profiles card, and never below the two preset rows. This keeps
+        -- the card's bottom border visible instead of clipping it.
+        local hostHeight = cardsHost:GetHeight()
+        if hostHeight and hostHeight > 0 then
+            local target = math.max(114, math.min(130, hostHeight - 8 - 8 - 132))
+            if math.abs((presetsSection:GetHeight() or 0) - target) > 0.5 then
+                presetsSection:SetHeight(target)
+            end
+        end
         local presetWidth = presetsSection.content:GetWidth()
         if presetWidth and presetWidth > 0 then
             local buttonWidth = (presetWidth - 32) / 3
@@ -783,6 +795,7 @@ function BLU.CreateProfilesPanel(panel)
     end
     mainSection.content:HookScript("OnSizeChanged", LayoutProfileCards)
     presetsSection.content:HookScript("OnSizeChanged", LayoutProfileCards)
+    cardsHost:HookScript("OnSizeChanged", LayoutProfileCards)
     content:HookScript("OnShow", LayoutProfileCards)
     LayoutProfileCards()
 

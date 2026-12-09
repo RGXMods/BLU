@@ -28,12 +28,37 @@ local bottomInset = tonumber((assert(profiles:match('presetsSection:SetPoint%("B
 local gap = tonumber((assert(profiles:match('mainSection:SetPoint%("BOTTOMLEFT", presetsSection, "TOPLEFT", 0, (%d+)%)'),
     "Profiles section gap not found")))
 
-check(pageHeight >= presetHeight + bottomInset,
-    string.format("Profiles page %d must leave at least %dpx below the %dpx Presets card",
-        pageHeight, bottomInset, presetHeight))
+-- The fixed five-row tab strip leaves a shorter viewport than the old
+-- per-client grid. The page must fit the minimum card heights, and the Presets
+-- card must shrink before the scroll page hides its bottom border.
+local PAGE_BUDGET = 280
+local MIN_SAVED_PROFILES_HEIGHT = 132
+
+local adaptive = assert(profiles:match("math%.max%((%d+),%s*math%.min%((%d+),%s*hostHeight"),
+    "adaptive Presets height not found")
+local minPresetHeight = tonumber(adaptive)
+local maxPresetHeight = tonumber((assert(profiles:match("math%.max%(%d+,%s*math%.min%((%d+),%s*hostHeight"),
+    "maximum Presets height not found")))
+local childInset = 42 + 12
+local twoPresetRows = 8 + 30 + 22
+
+check(maxPresetHeight == presetHeight,
+    "the initial Presets height is the maximum the adaptive layout may use")
+check(minPresetHeight - childInset >= twoPresetRows,
+    string.format("%dpx minimum Presets card must fit two rows (%dpx content)",
+        minPresetHeight, twoPresetRows))
+check(pageHeight == minPresetHeight + gap + bottomInset + MIN_SAVED_PROFILES_HEIGHT,
+    string.format("Profiles page %d must be the minimum card stack (%d presets + %d gap + %d inset + %d Saved Profiles)",
+        pageHeight, minPresetHeight, gap, bottomInset, MIN_SAVED_PROFILES_HEIGHT))
+check(pageHeight <= PAGE_BUDGET,
+    string.format("Profiles page %d exceeds the %dpx content budget under the fixed tab strip",
+        pageHeight, PAGE_BUDGET))
+check(profiles:find("cardsHost:GetHeight()", 1, true) ~= nil
+    and profiles:find('cardsHost:HookScript("OnSizeChanged"', 1, true) ~= nil,
+    "the adaptive layout must read and observe the real content viewport")
 check(mainSectionStretches(profiles),
     "Saved Profiles must stretch to the Presets card instead of a fixed height")
 check(gap > 0, "Saved Profiles and Presets must keep a positive gap")
 
-print(string.format("PROFILES LAYOUT OK (%dpx page, %dpx Presets, %dpx bottom inset, %dpx gap)",
-    pageHeight, presetHeight, bottomInset, gap))
+print(string.format("PROFILES LAYOUT OK (%dpx page, %d-%dpx Presets, %dpx bottom inset, %dpx gap)",
+    pageHeight, minPresetHeight, maxPresetHeight, bottomInset, gap))

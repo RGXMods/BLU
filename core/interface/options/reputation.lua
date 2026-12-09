@@ -139,7 +139,9 @@ function BLU.CreateReputationSoundContent(content, header)
     local labels = { "Global" }
     for _, category in ipairs(categories) do labels[#labels + 1] = category.name end
 
-    local pager = BLU.CreateSoundSubpages(content, labels, 4)
+    -- Keep the category bar on one row. Wrapping it to a second row consumes
+    -- the height the eight-faction grid needs under the fixed tab strip.
+    local pager = BLU.CreateSoundSubpages(content, labels, math.max(4, #labels))
     content.reputationPager = pager
 
     local global = { { name = "Reputation Rank-Up Sound" } }

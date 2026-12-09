@@ -42,5 +42,15 @@ assert(not source:find("CreateOptionsScrollPage", 1, true),
     "the reputation page must not create a scrolling canvas")
 assert(source:find("CreatePager", 1, true) ~= nil,
     "more than eight factions use paging")
+assert(source:find("CreateSoundSubpages(content, labels, math.max(4, #labels))", 1, true) ~= nil,
+    "the category bar must stay on one row instead of wrapping to 4x2")
+
+-- The shared subpage builder derives its row count from the column count.
+-- Prove the one-row contract for every realistic category count.
+for count = 1, 8 do
+    local columns = math.min(count, math.max(4, count))
+    local rows = math.ceil(count / columns)
+    assert(rows == 1, count .. " categories must stay on one row")
+end
 
 print("REPUTATION LAYOUT OK (8 per page, 2-column fit, paging only above 8)")

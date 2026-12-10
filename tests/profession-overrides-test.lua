@@ -91,8 +91,10 @@ check(config:find("professionOverrides = {}", 1, true),
     "the shared defaults declare the professionOverrides table")
 check(registry:find("channelOverride = playOptions and playOptions.channelOverride or nil", 1, true),
     "the registry passes caller channel overrides into playback")
-check(panel:find("Per-Profession Overrides", 1, true),
-    "the professions page has the per-profession section")
+check(panel:find("BLU.CreateSoundSubpages(content, labels, math.max(4, #labels))", 1, true),
+    "the professions page uses the shared one-row sub-page bar")
+check(panel:find('local labels = { "Global" }', 1, true),
+    "every learned profession is a real sub-page after Global")
 check(panel:find("CreateChannelOverrideControl", 1, true),
     "each profession gets a channel selector")
 check(panel:find("OverrideAccessors(profession, event.key)", 1, true),

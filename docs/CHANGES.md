@@ -1,3 +1,10 @@
+# v9.1.6 - 2026-12-10 — Professions page rebuilt on the shared layout
+
+- The Professions page now uses the same page header, one-row sub-page bar, and 68px row cards as Reputation, Combat, Loot, and Collections.
+- Global and each learned profession are real sub-pages. Each profession page shows its sound channel plus Skill-Up and New Recipe rows.
+- Removed the detached section labels, raw scroll canvas, and hand-set content height that made the page look different from every other page.
+- Added a layout-contract test; the existing profession tests covered only overrides and triggers, which is why this passed.
+
 # v9.1.5 - 2026-12-10 — approved release line and packaging
 
 - Moves the approved release line to v9.1.5 so the version-consistency gate and all five TOCs agree.

@@ -116,12 +116,24 @@ local function CurrentChannelOverride(profession)
 	return nil
 end
 
--- Compact channel selector for one profession: "Use Global" (unset) plus the
--- four WoW playback channels.
+-- Channel selector for one profession, styled as the same 68px row card as
+-- every other sound row: title on top, full-width dropdown below.
 local function CreateChannelOverrideControl(parent, profession)
-	local control = CreateFrame("Button", nil, parent, "BackdropTemplate")
+	local row = CreateFrame("Frame", nil, parent, "BackdropTemplate")
+	row:SetHeight(68)
+	BLU.Modules.design:ApplyBackdrop(row, "Solid", {0.08, 0.11, 0.15, 0.92}, {0.14, 0.20, 0.28, 1})
+
+	local rowLabel = row:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+	rowLabel:SetPoint("TOPLEFT", 10, -6)
+	rowLabel:SetPoint("TOPRIGHT", row, "TOPRIGHT", -10, -6)
+	rowLabel:SetJustifyH("LEFT")
+	rowLabel:SetTextColor(BLU.TextColor("primary"))
+	rowLabel:SetText("Profession Sound Channel")
+
+	local control = CreateFrame("Button", nil, row, "BackdropTemplate")
 	control:SetHeight(22)
-	control:SetWidth(150)
+	control:SetPoint("TOPLEFT", row, "TOPLEFT", 10, -28)
+	control:SetPoint("TOPRIGHT", row, "TOPRIGHT", -10, -28)
 	BLU.Modules.design:ApplyBackdrop(control, "Button", {0.10, 0.14, 0.19, 0.96}, {0.14, 0.20, 0.28, 1})
 	control:RegisterForClicks("LeftButtonUp")
 
@@ -136,14 +148,14 @@ local function CreateChannelOverrideControl(parent, profession)
 	arrow:SetText("v")
 	arrow:SetTextColor(BLU.Color("text", 0.70, 0.78, 0.86, 1))
 
-	local menu = CreateFrame("Frame", nil, parent, "UIDropDownMenuTemplate")
+	local menu = CreateFrame("Frame", nil, row, "UIDropDownMenuTemplate")
 	UIDropDownMenu_SetWidth(menu, 140)
 	menu:SetAlpha(0)
 	menu:SetScale(0.01)
 
 	local function refresh()
 		local current = CurrentChannelOverride(profession)
-		label:SetText("Channel: " .. (current or "Use Global"))
+		label:SetText(current or "Use Global")
 	end
 
 	local function onInitialize()
@@ -189,7 +201,7 @@ local function CreateChannelOverrideControl(parent, profession)
 	control:SetScript("OnEnter", function(self)
 		self:SetBackdropBorderColor(unpack(BLU.Modules.design.Colors.Primary))
 		GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-		GameTooltip:SetText("Profession Channel", 1, 1, 1)
+		GameTooltip:SetText("Profession Sound Channel", 1, 1, 1)
 		GameTooltip:AddLine("Play this profession's sounds through a specific channel. 'Use Global' follows the Global profession settings.", 0.82, 0.82, 0.82, true)
 		GameTooltip:Show()
 	end)
@@ -199,7 +211,7 @@ local function CreateChannelOverrideControl(parent, profession)
 	end)
 
 	refresh()
-	return control
+	return row
 end
 
 function BLU.CreateProfessionPanel(panel)
@@ -230,69 +242,50 @@ function BLU.CreateProfessionPanel(panel)
 	local spacing = BLU.Modules.design.OptionsLayout
 	local stride = spacing.soundRowHeight + spacing.gap
 
-	if BLU.CreateSoundDropdown then
-		BLU.CreateSoundDropdown(content, "profession_skillup", "Profession Skill-Up Sound", -56, nil)
-		BLU.CreateSoundDropdown(content, "recipe_learned", "New Recipe Learned Sound", -56 - stride, nil)
-	else
+	if not BLU.CreateSoundDropdown then
 		BLU:PrintError("[Options/Profession] BLU.CreateSoundDropdown unavailable")
-	end
-
-	-- Per-profession overrides: every learned profession can override the two
-	-- Global rows. Unset entries inherit the Global selection, volume and
-	-- channel (resolved by BLU.GetProfessionSoundOverride at playback).
-	local professions = LearnedProfessions()
-	local headerOffset = -56 - 2 * stride - 18
-
-	local sectionLabel = content:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-	sectionLabel:SetPoint("TOPLEFT", 10, headerOffset)
-	sectionLabel:SetTextColor(BLU.TextColor("primary"))
-	sectionLabel:SetText("Per-Profession Overrides")
-
-	local sectionDesc = content:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-	sectionDesc:SetPoint("TOPLEFT", 10, headerOffset - 16)
-	sectionDesc:SetPoint("TOPRIGHT", -10, headerOffset - 16)
-	sectionDesc:SetJustifyH("LEFT")
-	sectionDesc:SetTextColor(BLU.Color("text", 0.72, 0.78, 0.86))
-	sectionDesc:SetText("Each profession can use its own sounds, volume and channel. 'Use Global' follows the rows above.")
-
-	if #professions == 0 then
-		local none = content:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-		none:SetPoint("TOPLEFT", 10, headerOffset - 34)
-		none:SetTextColor(BLU.Color("text", 0.6, 0.66, 0.72))
-		none:SetText("No professions learned on this character.")
-		content:SetHeight(234 + 70)
 		return
 	end
 
-	local scrollHost = CreateFrame("Frame", nil, content)
-	scrollHost:SetPoint("TOPLEFT", 10, headerOffset - 34)
-	scrollHost:SetPoint("BOTTOMRIGHT", -10, 8)
-
-	local professionHeaderHeight = 26
-	local blockHeight = professionHeaderHeight + #PROFESSION_EVENTS * stride
-	local canvas = BLU.Modules.design:CreateOptionsScrollPage(scrollHost, math.max(1, #professions * blockHeight + 8))
-
-	for index, profession in ipairs(professions) do
-		local top = -((index - 1) * blockHeight)
-
-		local header = canvas:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-		header:SetPoint("TOPLEFT", 0, top)
-		header:SetJustifyH("LEFT")
-		header:SetTextColor(BLU.TextColor("primary"))
-		header:SetText(profession)
-
-		local channelControl = CreateChannelOverrideControl(canvas, profession)
-		channelControl:SetPoint("TOPRIGHT", 0, top + 2)
-
-		for eventIndex, event in ipairs(PROFESSION_EVENTS) do
-			local rowTop = top - professionHeaderHeight - (eventIndex - 1) * stride
-			local host = CreateFrame("Frame", nil, canvas)
-			host:SetPoint("TOPLEFT", 0, rowTop)
-			host:SetPoint("TOPRIGHT", 0, rowTop)
-			host:SetHeight(spacing.soundRowHeight)
-			BLU.CreateSoundDropdown(host, event.key, event.label, 0, nil, nil, OverrideAccessors(profession, event.key))
-		end
+	-- Same one-row sub-page bar as Reputation and Combat. Global holds the two
+	-- shared rows; each learned profession gets its own channel and two
+	-- override rows. Unset overrides inherit the Global selection, volume and
+	-- channel (resolved by BLU.GetProfessionSoundOverride at playback).
+	local professions = LearnedProfessions()
+	local labels = { "Global" }
+	for _, profession in ipairs(professions) do
+		labels[#labels + 1] = profession
 	end
 
-	content:SetHeight(234 + 34 + blockHeight + 24)
+	if not BLU.CreateSoundSubpages then
+		BLU:PrintError("[Options/Profession] BLU.CreateSoundSubpages unavailable")
+		return
+	end
+	local pager = BLU.CreateSoundSubpages(content, labels, math.max(4, #labels))
+	if not pager or not pager.frames or not pager.frames[1] then
+		BLU:PrintError("[Options/Profession] sub-page frames unavailable")
+		return
+	end
+
+	local globalPage = pager.frames[1]
+	BLU.CreateSoundDropdown(globalPage, "profession_skillup", "Profession Skill-Up Sound", 0, nil)
+	BLU.CreateSoundDropdown(globalPage, "recipe_learned", "New Recipe Learned Sound", -stride, nil)
+
+	for index, profession in ipairs(professions) do
+		local page = pager.frames[index + 1]
+		if page then
+			local channelRow = CreateChannelOverrideControl(page, profession)
+			channelRow:SetPoint("TOPLEFT", page, "TOPLEFT", 0, 0)
+			channelRow:SetPoint("TOPRIGHT", page, "TOPRIGHT", 0, 0)
+
+			for eventIndex, event in ipairs(PROFESSION_EVENTS) do
+				local host = CreateFrame("Frame", nil, page)
+				local top = -(eventIndex * stride)
+				host:SetPoint("TOPLEFT", page, "TOPLEFT", 0, top)
+				host:SetPoint("TOPRIGHT", page, "TOPRIGHT", 0, top)
+				host:SetHeight(spacing.soundRowHeight)
+				BLU.CreateSoundDropdown(host, event.key, event.label, 0, nil, nil, OverrideAccessors(profession, event.key))
+			end
+		end
+	end
 end

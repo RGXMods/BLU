@@ -68,6 +68,7 @@ test:combat-secret-aura:
     - lua5.1 tests/tab-strip-congruence-test.lua
     - lua5.1 tests/general-layout-test.lua
     - lua5.1 tests/reputation-layout-test.lua
+    - lua5.1 tests/professions-layout-test.lua
 
 validate:flavors:
   stage: validate

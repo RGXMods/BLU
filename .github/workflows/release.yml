@@ -60,6 +60,7 @@ jobs:
 
     - name: Validate the one-package flavor contract
       run: |
+        sudo apt-get update
         sudo apt-get install -y lua5.1
         node tools/consolidation/verify-flavors.mjs --strict
         node tests/package-layout-test.mjs

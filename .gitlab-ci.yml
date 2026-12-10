@@ -17,6 +17,7 @@ test:release-notification:
   image: node:20-alpine
   script:
     - node tests/discord-notification-test.mjs
+    - node tests/discord-webhook-check-test.mjs
 
 test:combat-secret-aura:
   stage: test

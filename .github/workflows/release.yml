@@ -6,6 +6,9 @@ on:
     - 'v[0-9]+.[0-9]+.[0-9]+' # v1.2.3
     - 'v[0-9]+.[0-9]+.[0-9]+-beta*' # v1.2.3-beta.1
     - 'v[0-9]+.[0-9]+.[0-9]+-alpha*' # v1.2.3-alpha.1
+  # Check-only run: proves the DISCORD_WEBHOOK secret resolves to BLU_Release
+  # without publishing anything.
+  workflow_dispatch:
 
 env:
   CF_API_KEY: ${{ secrets.CF_API_KEY }}
@@ -14,7 +17,26 @@ env:
   DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }} # 🔐 Store securely!
 
 jobs:
+  # Manual dispatch only. Tag pushes go straight to the release job, which runs
+  # the same destination check before it announces anything.
+  discord-webhook:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: 🛠️ Clone Project
+      uses: actions/checkout@v4
+
+    - name: Setup Node
+      uses: actions/setup-node@v4
+      with:
+        node-version: '20'
+
+    - name: 🔎 Verify BLU Discord webhook
+      run: node tools/release/discord-webhook-check.mjs
+
   release:
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/')
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -32,6 +54,9 @@ jobs:
       uses: actions/setup-node@v4
       with:
         node-version: '20'
+
+    - name: 🔎 Verify BLU Discord webhook
+      run: node tools/release/discord-webhook-check.mjs
 
     - name: Validate the one-package flavor contract
       run: |
@@ -236,6 +261,14 @@ jobs:
     - name: ❌ Send Failure Notification
       if: failure() && startsWith(github.ref, 'refs/tags/')
       run: |
+        # Never report a BLU failure into another addon's channel. If the
+        # destination check is what failed, skip the notice instead of posting
+        # it to the wrong webhook.
+        if ! node tools/release/discord-webhook-check.mjs; then
+        echo "::warning::Skipping failure notification: DISCORD_WEBHOOK is not the BLU webhook."
+        exit 0
+        fi
+
         version="${{ steps.version.outputs.version || 'Unknown' }}"
         if [[ "$GITHUB_REF" == refs/tags/* ]]; then
         version="${GITHUB_REF#refs/tags/}"

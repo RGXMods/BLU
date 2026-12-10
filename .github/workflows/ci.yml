@@ -46,3 +46,6 @@ jobs:
 
     - name: Test Discord release notification
       run: node tests/discord-notification-test.mjs
+
+    - name: Test BLU Discord webhook destination check
+      run: node tests/discord-webhook-check-test.mjs

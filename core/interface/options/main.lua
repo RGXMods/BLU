@@ -226,6 +226,7 @@ function Options:CreateOptionsPanel()
             version = metadataVersion,
             author = "DonnieDice",
             contactEmail = "donniedice@protonmail.com",
+            brandObj = BLU.Modules.design and BLU.Modules.design.GetBrand and BLU.Modules.design:GetBrand() or nil,
             onVersionClick = function() Options:ShowCurrentChangelog() end,
         })
         header:HookScript("OnHide", function()

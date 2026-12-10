@@ -1,3 +1,9 @@
+# v9.1.3 - 2026-12-10 — release packaging fix
+
+- The release workflow refreshes its package index before installing Lua 5.1, so GitHub/CurseForge/Wago/WoWInterface packaging can run on the current runner image.
+- Re-publishes the v9.1.2 combat audio completion and shared 64px header changes unchanged.
+- No addon runtime behavior changed from v9.1.2.
+
 # v9.1.2 - 2026-12-10 — combat audio completion and shared header
 
 - Combat enter music stops when combat ends; retriggering replaces the previous playback instead of layering a second track.

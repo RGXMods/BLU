@@ -64,8 +64,10 @@ export async function verifyBluWebhook({ webhook, fetchImpl = fetch, target = BL
 async function main() {
   try {
     const identity = await verifyBluWebhook({ webhook: process.env.DISCORD_WEBHOOK });
+    // The id is a snowflake, not a credential: it lets an operator match this
+    // result against the webhook shown in the Discord channel settings.
     console.log(
-      `DISCORD TARGET OK  ${identity.name} (guild ${identity.guildId}, channel ${identity.channelId})`,
+      `DISCORD TARGET OK  ${identity.name} (id ${identity.id}, guild ${identity.guildId}, channel ${identity.channelId})`,
     );
   } catch (error) {
     console.error(`DISCORD TARGET ERROR  ${error.message}`);

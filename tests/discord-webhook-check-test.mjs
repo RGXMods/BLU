@@ -43,6 +43,7 @@ function fakeFetch(identity, { status = 200, body } = {}) {
   const { fetchImpl, calls } = fakeFetch(bluIdentity);
   const identity = await verifyBluWebhook({ webhook: SECRET_URL, fetchImpl });
   assert.equal(identity.name, "BLU_Release");
+  assert.equal(identity.id, "123456789012345678");
   assert.equal(identity.channelId, BLU_DISCORD_TARGET.channelId);
   assert.equal(identity.guildId, BLU_DISCORD_TARGET.guildId);
   assert.equal(calls.length, 1);

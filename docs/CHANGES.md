@@ -1,3 +1,9 @@
+# v9.1.5 - 2026-12-10 — approved release line and packaging
+
+- Moves the approved release line to v9.1.5 so the version-consistency gate and all five TOCs agree.
+- Includes v9.1.2 combat audio completion and shared 64px Framework header plus the v9.1.3 workflow fix and v9.1.4 five-TOC synchronization.
+- No addon runtime behavior changed from v9.1.4.
+
 # v9.1.4 - 2026-12-10 — five-TOC release synchronization
 
 - All five BLU client TOCs now carry the same v9.1.4 version, so the strict one-package flavor gate can validate and package the archive.

@@ -17,11 +17,11 @@ BLU.Modules = BLU.Modules or {}
 BLU.Modules["options"] = Options
 
 -- Keep this synchronized with BLU.toc and the top of docs/CHANGES.md.
-local CURRENT_CHANGELOG_VERSION = "v9.1.1"
+local CURRENT_CHANGELOG_VERSION = "v9.1.2"
 local CURRENT_CHANGELOG = "• " .. table.concat({
-    "Discord release notifications now identify as BLU_Release and keep the complete changelog.",
-    "CurseForge and Wago now use their canonical public pages; the stale CurseForge link was fixed.",
-    "The GitHub release, avatar, and footer links remain present and valid.",
+    "Combat enter music now stops when combat ends, and retriggering replaces the previous playback.",
+    "BLU uses the shared Framework 64px addon header with copyable Discord, email and RGX links.",
+    "Discord release notifications identify as BLU_Release and keep the complete changelog.",
     "No addon runtime behavior changed in this release.",
 }, "\n\n• ")
 

@@ -14,6 +14,10 @@ import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
 export const BLU_DISCORD_TARGET = Object.freeze({
+  // Rotating the webhook means creating a new one in Discord and deliberately
+  // updating this id: Discord cannot regenerate a token in place, so a changed
+  // id is the only proof the credential was actually replaced.
+  id: "1448453651617288235",
   name: "BLU_Release",
   guildId: "545378855414661153",
   channelId: "1399491015261552701",
@@ -45,6 +49,12 @@ export async function fetchWebhookIdentity({ webhook, fetchImpl = fetch }) {
 
 export function assertBluWebhookTarget(identity, target = BLU_DISCORD_TARGET) {
   if (!identity || typeof identity !== "object") throw new Error("webhook identity is missing");
+  if (identity.id !== target.id) {
+    throw new Error(
+      `webhook id is ${identity.id ?? "unknown"}, expected ${target.id};`
+      + " update BLU_DISCORD_TARGET.id only after rotating the webhook",
+    );
+  }
   if (identity.name !== target.name) {
     throw new Error(`webhook name is "${identity.name ?? "unknown"}", expected "${target.name}"`);
   }

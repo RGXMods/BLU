@@ -1,3 +1,9 @@
+# v9.1.7 - 2026-12-10 — Professions layout validation
+
+- Keeps the v9.1.6 Professions page rebuild: shared page header, one-row sub-pages, and 68px row cards.
+- Updates the older profession test that still expected the detached section, so the shared layout is now enforced by both tests.
+- No addon runtime behavior changed from v9.1.6.
+
 # v9.1.6 - 2026-12-10 — Professions page rebuilt on the shared layout
 
 - The Professions page now uses the same page header, one-row sub-page bar, and 68px row cards as Reputation, Combat, Loot, and Collections.

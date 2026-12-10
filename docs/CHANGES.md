@@ -1,3 +1,10 @@
+# v9.1.2 - 2026-12-10 — combat audio completion and shared header
+
+- Combat enter music stops when combat ends; retriggering replaces the previous playback instead of layering a second track.
+- The options panel uses the shared Framework 64px addon header, including the 42px logo and copyable Discord, author email and RGX Mods lines. Released Frameworks keep BLU's compatibility fallback.
+- Discord release notifications use the complete changelog, identify as BLU_Release, and the configured webhook destination is pinned to BLU's channel.
+- The v9.1.1 Reputation category layout and all v9.1.0 single-package/profile migration behavior remain unchanged.
+
 # v9.1.1 - 2026-12-09 — Reputation categories stay on one row
 
 - The Reputation page's category tabs no longer wrap to a second row when a player has more than four categories. The faction grid keeps its eight-per-page, two-column layout instead of being pushed below the page.

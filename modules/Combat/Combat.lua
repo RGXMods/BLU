@@ -117,6 +117,11 @@ function CombatModule:PlayTrigger(triggerId)
     local registry = BLU.Modules and BLU.Modules.registry
     if not (registry and registry.PlaySound) then return false end
 
+    -- A retrigged trigger replaces its own previous playback: a music-length
+    -- selection would otherwise keep playing under the new one.
+    local previous = self.triggerHandles[triggerId]
+    if previous and StopSound then pcall(StopSound, previous, 0) end
+
     local ok, handle = registry:PlaySound(selected, nil, {
         categoryOverride = "combat",
         volumeSettingOverride = volume,
@@ -308,6 +313,7 @@ function CombatModule:Init()
             -- Resolve on the next framework timer tick so a configured boss
             -- sound/track wins without playing the generic fallback first.
             if not (self.encounterActive and GetCombatSelection("encounterstart")) then
+                self:StopTrigger("combat_end_sound", 0)
                 self:PlayTrigger("combat_start_sound")
             end
             self:PlayCombatMusic()
@@ -325,7 +331,8 @@ function CombatModule:Init()
         self.combatStartToken = self.combatStartToken + 1
         self.encounterActive = false
         self.musicKind = "general"
-        self:StopCombatMusic()
+        self:StopTrigger("combat_start_sound", 0)
+        self:StopCombatMusic(0)
         self:PlayTrigger("combat_end_sound")
     end))
 
@@ -477,6 +484,7 @@ InitForeverCombat = function(self)
             self.startTimer = nil
             self.combatStartPending = false
             if not (CanPlayEncounter() and self.encounterActive and GetCombatSelection("encounterstart")) then
+                self:StopTrigger("combat_end_sound", 0)
                 self:PlayTrigger("combat_start_sound")
             end
         end
@@ -491,6 +499,8 @@ InitForeverCombat = function(self)
         self.combatStartPending = false
         self.combatStartToken = self.combatStartToken + 1
         CancelPending(self, "startTimer")
+        -- The enter-battle sound must not keep playing under the exit sound.
+        self:StopTrigger("combat_start_sound", 0)
         self:PlayTrigger("combat_end_sound")
     end))
     local triggers = {
@@ -583,7 +593,8 @@ function Music:Init()
         self.combatStartToken = self.combatStartToken + 1
         CancelPending(self, "startTimer")
         self.musicKind = "general"
-        self:StopCombatMusic()
+        -- Fade 0: the combat track must never fade over the exit sound.
+        self:StopCombatMusic(0)
     end))
     if type(Combat.OnEncounterStart) == "function" then
         Subscribe(self, Combat:OnEncounterStart(function()
@@ -598,7 +609,7 @@ function Music:Init()
     Subscribe(self, Combat:OnEncounterEnd(function()
         if self.musicKind == "boss" then
             self.musicKind = "general"
-            if IsStillInCombat() then self:PlayCombatMusic() else self:StopCombatMusic() end
+            if IsStillInCombat() then self:PlayCombatMusic() else self:StopCombatMusic(0) end
         end
     end))
     if self.inCombat then enter() end

@@ -22,7 +22,7 @@ local CURRENT_CHANGELOG = "• " .. table.concat({
     "The Professions page now uses the shared one-row sub-pages and 68px row cards like every other page.",
     "BLU uses the shared Framework 64px addon header with copyable Discord, email and RGX links.",
     "Discord release notifications identify as BLU_Release and keep the complete changelog.",
-    "No addon runtime behavior changed in this release.",
+    "Existing profession settings and playback behavior are unchanged.",
 }, "\n\n• ")
 
 function Options:ShowCurrentChangelog()

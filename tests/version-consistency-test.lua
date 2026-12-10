@@ -12,7 +12,7 @@ local tocPaths = {
 }
 local toc = read("BLU.toc")
 local version = assert(toc:match("## Version:%s*(%S+)"))
-assert(version == "v9.1.6", "the release candidate uses the approved v9.1.5 line")
+assert(version == "v9.1.6", "the release candidate uses the approved v9.1.6 line")
 for _, path in ipairs(tocPaths) do
     local text = read(path)
     assert(text:match("## Version:%s*(%S+)") == version, path .. " agrees with the canonical version")

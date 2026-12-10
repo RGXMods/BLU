@@ -1,3 +1,9 @@
+# v9.1.4 - 2026-12-10 — five-TOC release synchronization
+
+- All five BLU client TOCs now carry the same v9.1.4 version, so the strict one-package flavor gate can validate and package the archive.
+- Includes v9.1.2 combat audio completion and shared 64px Framework header plus the v9.1.3 release workflow fix.
+- No addon runtime behavior changed from v9.1.3.
+
 # v9.1.3 - 2026-12-10 — release packaging fix
 
 - The release workflow refreshes its package index before installing Lua 5.1, so GitHub/CurseForge/Wago/WoWInterface packaging can run on the current runner image.

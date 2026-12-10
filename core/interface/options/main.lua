@@ -17,7 +17,7 @@ BLU.Modules = BLU.Modules or {}
 BLU.Modules["options"] = Options
 
 -- Keep this synchronized with BLU.toc and the top of docs/CHANGES.md.
-local CURRENT_CHANGELOG_VERSION = "v9.1.3"
+local CURRENT_CHANGELOG_VERSION = "v9.1.4"
 local CURRENT_CHANGELOG = "• " .. table.concat({
     "Release packaging installs Lua 5.1 before building and publishing the package.",
     "BLU uses the shared Framework 64px addon header with copyable Discord, email and RGX links.",

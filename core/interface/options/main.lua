@@ -17,9 +17,9 @@ BLU.Modules = BLU.Modules or {}
 BLU.Modules["options"] = Options
 
 -- Keep this synchronized with BLU.toc and the top of docs/CHANGES.md.
-local CURRENT_CHANGELOG_VERSION = "v9.1.7"
+local CURRENT_CHANGELOG_VERSION = "v9.1.8"
 local CURRENT_CHANGELOG = "• " .. table.concat({
-    "The Professions page now uses the shared one-row sub-pages and 68px row cards like every other page.",
+    "Professions use the General Sound Channel; the separate profession channel selector is gone.",
     "BLU uses the shared Framework 64px addon header with copyable Discord, email and RGX links.",
     "Discord release notifications identify as BLU_Release and keep the complete changelog.",
     "Existing profession settings and playback behavior are unchanged.",

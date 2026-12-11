@@ -90,6 +90,10 @@ check(config:find("professionOverrides = {}", 1, true),
     "the shared defaults declare the professionOverrides table")
 check(registry:find("channelOverride = playOptions and playOptions.channelOverride or nil", 1, true),
     "the registry passes caller channel overrides into playback")
+check(registry:find("local function IsProfessionSound(category)", 1, true)
+    and registry:find("if IsProfessionSound(options.categoryOverride) then", 1, true)
+    and registry:find('return (BLU.db and BLU.db.soundChannel) or "Master"', 1, true),
+    "profession playback resolves the General sound channel, not a profession channel")
 check(panel:find("BLU.CreateSoundSubpages(content, labels, math.max(4, #labels))", 1, true),
     "the professions page uses the shared one-row sub-page bar")
 check(panel:find('local labels = { "Global" }', 1, true),

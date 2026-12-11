@@ -21,10 +21,10 @@ assert(source:find('pager.frames[1]', 1, true),
     "the global rows belong to the first pager frame")
 assert(source:find('pager.frames[index + 1]', 1, true),
     "each profession owns a pager frame")
-assert(source:find('CreateChannelOverrideControl(page, profession)', 1, true),
-    "each profession page starts with its channel row")
-assert(source:find('-(eventIndex * stride)', 1, true),
-    "profession override rows follow the channel row on the shared stride")
+assert(source:find('BLU.CreateSoundDropdown(page, event.key, event.label, -(eventIndex - 1) * stride', 1, true),
+    "profession override rows start at the top of the page and use the shared stride")
+assert(not source:find("Profession Sound Channel", 1, true),
+    "the channel control belongs to General only")
 
 assert(not source:find("CreateOptionsScrollPage", 1, true),
     "the page must not create a private scrolling canvas")
@@ -34,11 +34,11 @@ assert(not source:find("content:SetHeight(234", 1, true),
     "the page must not override its content height by hand")
 
 local rowStride = 68 + 8
-local threeRows = 3 * rowStride
+local twoRows = 2 * rowStride
 local subPagerNav = 28
 local pageBodyBudget = 390
-assert(threeRows + subPagerNav <= pageBodyBudget,
+assert(twoRows + subPagerNav <= pageBodyBudget,
     string.format("a profession page needs %dpx but only %dpx are available",
-        threeRows + subPagerNav, pageBodyBudget))
+        twoRows + subPagerNav, pageBodyBudget))
 
-print("PROFESSIONS LAYOUT OK (shared header, one-row sub-pages, 3 row cards)")
+print("PROFESSIONS LAYOUT OK (shared header, one-row sub-pages, 2 sound cards)")

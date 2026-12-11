@@ -17,9 +17,8 @@ end
 
 -- Per-profession override lookup. Each return value is nil when unset, which
 -- falls back to the Global profession rows: the registry resolves the sound
--- from db.selectedSounds, the volume from db.soundVolumes and the channel from
--- the per-category/profile chain. Only set values are stored, so an override
--- entry never duplicates the Global values it inherits.
+-- from db.selectedSounds and the volume from db.soundVolumes. The sound
+-- channel is shared across professions.
 function BLU.GetProfessionSoundOverride(eventType, profession)
     if type(eventType) ~= "string" or type(profession) ~= "string" then return nil end
     local db = BLU.db
@@ -31,8 +30,7 @@ function BLU.GetProfessionSoundOverride(eventType, profession)
     local entry = byEvent[eventType]
     local sound = type(entry) == "table" and entry.sound or nil
     local volume = type(entry) == "table" and entry.volume or nil
-    local channel = type(byEvent.channel) == "string" and byEvent.channel or nil
-    return sound, volume, channel
+    return sound, volume
 end
 
 local function PlayTrigger(eventType, profession)
@@ -40,15 +38,8 @@ local function PlayTrigger(eventType, profession)
     if BLU.db.modules and BLU.db.modules.profession == false then return end
     if not BLU.PlayCategorySound then return end
 
-    local sound, volume, channel
-    if type(profession) == "string" and type(BLU.GetProfessionSoundOverride) == "function" then
-        sound, volume, channel = BLU.GetProfessionSoundOverride(eventType, profession)
-    end
-
-    local playOptions = nil
-    if volume or channel then
-        playOptions = { volumeSettingOverride = volume, channelOverride = channel }
-    end
+    local sound, volume = BLU.GetProfessionSoundOverride(eventType, profession)
+    local playOptions = volume and { volumeSettingOverride = volume } or nil
     BLU:PlayCategorySound(eventType, sound, playOptions)
 end
 

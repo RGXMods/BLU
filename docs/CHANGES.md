@@ -1,3 +1,9 @@
+# v9.1.8 - 2026-12-10 — one sound channel for professions
+
+- Removes the per-profession channel selector. Every profession sound now uses General → Sound Channel.
+- Keeps saved per-profession sound and volume choices; legacy stored channel values are ignored.
+- Verified in Forever 1.60.1.71346 on the Global and Cooking sub-pages.
+
 # v9.1.7 - 2026-12-10 — Professions layout validation
 
 - Keeps the v9.1.6 Professions page rebuild: shared page header, one-row sub-pages, and 68px row cards.

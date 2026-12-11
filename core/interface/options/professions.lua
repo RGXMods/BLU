@@ -12,8 +12,6 @@ local PROFESSION_EVENTS = {
 	{ key = "recipe_learned", label = "New Recipe Sound" },
 }
 
-local SOUND_CHANNELS = { "Master", "SFX", "Music", "Ambience" }
-
 local function LearnedProfessions()
 	local names = {}
 	if type(GetProfessions) ~= "function" or type(GetProfessionInfo) ~= "function" then
@@ -33,7 +31,7 @@ local function LearnedProfessions()
 	return names
 end
 
--- The per-profession table: [profession] = { channel, profession_skillup,
+-- The per-profession table: [profession] = { profession_skillup,
 -- recipe_learned }. Only set fields are stored; everything else resolves to
 -- the Global rows at playback time (BLU.GetProfessionSoundOverride).
 local function ProfessionTable(profession)
@@ -107,113 +105,6 @@ local function OverrideAccessors(profession, eventKey)
 	}
 end
 
-local function CurrentChannelOverride(profession)
-	local db = BLU.db
-	local byEvent = db and type(db.professionOverrides) == "table" and db.professionOverrides[profession] or nil
-	if type(byEvent) == "table" and type(byEvent.channel) == "string" and byEvent.channel ~= "" then
-		return byEvent.channel
-	end
-	return nil
-end
-
--- Channel selector for one profession, styled as the same 68px row card as
--- every other sound row: title on top, full-width dropdown below.
-local function CreateChannelOverrideControl(parent, profession)
-	local row = CreateFrame("Frame", nil, parent, "BackdropTemplate")
-	row:SetHeight(68)
-	BLU.Modules.design:ApplyBackdrop(row, "Solid", {0.08, 0.11, 0.15, 0.92}, {0.14, 0.20, 0.28, 1})
-
-	local rowLabel = row:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-	rowLabel:SetPoint("TOPLEFT", 10, -6)
-	rowLabel:SetPoint("TOPRIGHT", row, "TOPRIGHT", -10, -6)
-	rowLabel:SetJustifyH("LEFT")
-	rowLabel:SetTextColor(BLU.TextColor("primary"))
-	rowLabel:SetText("Profession Sound Channel")
-
-	local control = CreateFrame("Button", nil, row, "BackdropTemplate")
-	control:SetHeight(22)
-	control:SetPoint("TOPLEFT", row, "TOPLEFT", 10, -28)
-	control:SetPoint("TOPRIGHT", row, "TOPRIGHT", -10, -28)
-	BLU.Modules.design:ApplyBackdrop(control, "Button", {0.10, 0.14, 0.19, 0.96}, {0.14, 0.20, 0.28, 1})
-	control:RegisterForClicks("LeftButtonUp")
-
-	local label = control:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
-	label:SetPoint("LEFT", 8, 0)
-	label:SetPoint("RIGHT", -18, 0)
-	label:SetJustifyH("LEFT")
-	label:SetTextColor(BLU.Color("text", 0.84, 0.84, 0.84, 1))
-
-	local arrow = control:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
-	arrow:SetPoint("RIGHT", -6, 0)
-	arrow:SetText("v")
-	arrow:SetTextColor(BLU.Color("text", 0.70, 0.78, 0.86, 1))
-
-	local menu = CreateFrame("Frame", nil, row, "UIDropDownMenuTemplate")
-	UIDropDownMenu_SetWidth(menu, 140)
-	menu:SetAlpha(0)
-	menu:SetScale(0.01)
-
-	local function refresh()
-		local current = CurrentChannelOverride(profession)
-		label:SetText(current or "Use Global")
-	end
-
-	local function onInitialize()
-		local entries = { { text = "Use Global", value = nil } }
-		for _, channelName in ipairs(SOUND_CHANNELS) do
-			entries[#entries + 1] = { text = channelName, value = channelName }
-		end
-		local current = CurrentChannelOverride(profession)
-		for _, info in ipairs(entries) do
-			local dInfo = UIDropDownMenu_CreateInfo()
-			dInfo.text = info.text
-			dInfo.value = info.value
-			dInfo.func = function()
-				local byEvent = ProfessionTable(profession)
-				if byEvent then
-					byEvent.channel = info.value
-					if info.value == nil then
-						PruneProfessionTable(profession)
-					end
-				end
-				refresh()
-				CloseDropDownMenus()
-			end
-			dInfo.checked = current == info.value
-			UIDropDownMenu_AddButton(dInfo, 1)
-		end
-	end
-
-	local RGX = _G.RGXFramework
-	if RGX and type(RGX.SafeUIDropDownMenu_Initialize) == "function" then
-		RGX:SafeUIDropDownMenu_Initialize(menu, onInitialize)
-	else
-		UIDropDownMenu_Initialize(menu, onInitialize)
-	end
-
-	control:SetScript("OnClick", function(self)
-		if RGX and type(RGX.SafeToggleDropDownMenu) == "function" then
-			RGX:SafeToggleDropDownMenu(1, nil, menu, self, 0, 0)
-		else
-			ToggleDropDownMenu(1, nil, menu, self, 0, 0)
-		end
-	end)
-	control:SetScript("OnEnter", function(self)
-		self:SetBackdropBorderColor(unpack(BLU.Modules.design.Colors.Primary))
-		GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-		GameTooltip:SetText("Profession Sound Channel", 1, 1, 1)
-		GameTooltip:AddLine("Play this profession's sounds through a specific channel. 'Use Global' follows the Global profession settings.", 0.82, 0.82, 0.82, true)
-		GameTooltip:Show()
-	end)
-	control:SetScript("OnLeave", function(self)
-		self:SetBackdropBorderColor(BLU.Color("border", 0.14, 0.20, 0.28, 1))
-		GameTooltip:Hide()
-	end)
-
-	refresh()
-	return row
-end
-
 function BLU.CreateProfessionPanel(panel)
 	BLU:PrintDebug("[Options/Profession] Creating profession sound panel")
 	local content = CreateFrame("Frame", nil, panel)
@@ -248,9 +139,8 @@ function BLU.CreateProfessionPanel(panel)
 	end
 
 	-- Same one-row sub-page bar as Reputation and Combat. Global holds the two
-	-- shared rows; each learned profession gets its own channel and two
-	-- override rows. Unset overrides inherit the Global selection, volume and
-	-- channel (resolved by BLU.GetProfessionSoundOverride at playback).
+	-- shared rows; each learned profession gets two override rows. Unset
+	-- overrides inherit the Global sound and volume.
 	local professions = LearnedProfessions()
 	local labels = { "Global" }
 	for _, profession in ipairs(professions) do
@@ -273,19 +163,9 @@ function BLU.CreateProfessionPanel(panel)
 
 	for index, profession in ipairs(professions) do
 		local page = pager.frames[index + 1]
-		if page then
-			local channelRow = CreateChannelOverrideControl(page, profession)
-			channelRow:SetPoint("TOPLEFT", page, "TOPLEFT", 0, 0)
-			channelRow:SetPoint("TOPRIGHT", page, "TOPRIGHT", 0, 0)
-
-			for eventIndex, event in ipairs(PROFESSION_EVENTS) do
-				local host = CreateFrame("Frame", nil, page)
-				local top = -(eventIndex * stride)
-				host:SetPoint("TOPLEFT", page, "TOPLEFT", 0, top)
-				host:SetPoint("TOPRIGHT", page, "TOPRIGHT", 0, top)
-				host:SetHeight(spacing.soundRowHeight)
-				BLU.CreateSoundDropdown(host, event.key, event.label, 0, nil, nil, OverrideAccessors(profession, event.key))
-			end
+		for eventIndex, event in ipairs(PROFESSION_EVENTS) do
+			BLU.CreateSoundDropdown(page, event.key, event.label, -(eventIndex - 1) * stride,
+				nil, nil, OverrideAccessors(profession, event.key))
 		end
 	end
 end

@@ -233,8 +233,16 @@ function SoundRegistry:GetAllSounds()
     return self.sounds
 end
 
+local function IsProfessionSound(category)
+    return category == "profession_skillup" or category == "recipe_learned"
+end
+
 local function ResolveChannelForPlayback(options)
     options = options or {}
+
+    if IsProfessionSound(options.categoryOverride) then
+        return (BLU.db and BLU.db.soundChannel) or "Master"
+    end
 
     if type(options.channelOverride) == "string" and options.channelOverride ~= "" then
         return options.channelOverride
@@ -542,8 +550,7 @@ function SoundRegistry:PlayCategorySound(category, forceSound, playOptions)
         categoryOverride = category,
         volumeSettingOverride = playOptions and playOptions.volumeSettingOverride or nil,
         triggerIdOverride = playOptions and playOptions.triggerIdOverride or nil,
-        -- A caller-resolved channel (per-profession overrides) wins over the
-        -- per-category and profile chains; unset falls through to them.
+        -- A caller can override the channel for categories that allow it.
         channelOverride = playOptions and playOptions.channelOverride or nil,
     }
     if BLU.db and BLU.db.enabled == false then
@@ -640,7 +647,7 @@ function SoundRegistry:PlayCategorySound(category, forceSound, playOptions)
             return played
         end
         
-    elseif selectedSound:match("^external:") then
+    elseif selectedSound:match("^external:") and not IsProfessionSound(category) then
         BLU:PrintDebug("[Registry] External sound playback for '" .. tostring(selectedSound) .. "'")
         local externalName = selectedSound:gsub("^external:", "")
         if BLU.PlayExternalSound then

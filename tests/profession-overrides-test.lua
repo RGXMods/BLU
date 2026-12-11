@@ -43,8 +43,8 @@ callbacks.skill("Alchemy", 29, 28, 150, 1)
 check(played[2].sound == "blu_levelup_01", "a set override drives the sound selection")
 check(played[2].options and played[2].options.volumeSettingOverride == "high",
     "a set override drives the volume")
-check(played[2].options and played[2].options.channelOverride == "SFX",
-    "a profession-level channel override drives the channel")
+check(played[2].options and played[2].options.channelOverride == nil,
+    "legacy profession channel data must not override the General sound channel")
 
 callbacks.skill("Tailoring", 50, 49, 150, 1)
 check(played[3].sound == nil and played[3].options == nil,
@@ -53,9 +53,8 @@ check(played[3].sound == nil and played[3].options == nil,
 callbacks.recipe(12345, 171, "Alchemy")
 check(played[4].category == "recipe_learned" and played[4].sound == nil,
     "the recipe callback resolves its own event through the profession name")
-check(played[4].options and played[4].options.channelOverride == "SFX"
-    and played[4].options.volumeSettingOverride == nil,
-    "a profession-level channel applies to both events while unset volumes inherit")
+check(played[4].options == nil,
+    "a legacy channel alone has no effect on recipe playback; unset volume inherits")
 
 BLU.db.professionOverrides.Alchemy.recipe_learned = { sound = "None" }
 callbacks.recipe(67890, 171, "Alchemy")
@@ -91,16 +90,18 @@ check(config:find("professionOverrides = {}", 1, true),
     "the shared defaults declare the professionOverrides table")
 check(registry:find("channelOverride = playOptions and playOptions.channelOverride or nil", 1, true),
     "the registry passes caller channel overrides into playback")
+check(registry:find("local function IsProfessionSound(category)", 1, true)
+    and registry:find("if IsProfessionSound(options.categoryOverride) then", 1, true)
+    and registry:find('return (BLU.db and BLU.db.soundChannel) or "Master"', 1, true),
+    "profession playback resolves the General sound channel, not a profession channel")
 check(panel:find("BLU.CreateSoundSubpages(content, labels, math.max(4, #labels))", 1, true),
     "the professions page uses the shared one-row sub-page bar")
 check(panel:find('local labels = { "Global" }', 1, true),
     "every learned profession is a real sub-page after Global")
-check(panel:find("CreateChannelOverrideControl", 1, true),
-    "each profession gets a channel selector")
+check(not panel:find("CreateChannelOverrideControl", 1, true),
+    "profession pages have no independent channel selector")
 check(panel:find("OverrideAccessors(profession, event.key)", 1, true),
     "override rows store through the override accessors")
-check(panel:find("Use Global", 1, true),
-    "the channel selector can hand the channel back to the Global settings")
 check(soundPanel:find('"Use Global"', 1, true),
     "override sound rows can hand selection back to the Global row")
 check(soundPanel:find("local function readSound()", 1, true)

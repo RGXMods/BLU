@@ -7,14 +7,24 @@
 
 local addonName = ...
 local BLU = _G["BLU"]
+local registry = _G.RGXLocale
+local L = registry and registry:NewLocale(addonName, "enUS", true) or BLU.L or {}
+BLU.L = L
 
--- Initialize localization table
-BLU.L = BLU.L or {}
-local L = BLU.L
+-- Load the base first. Only the active locale becomes the addon's visible
+-- table; unprovided keys continue to resolve through the registry's enUS base.
+function BLU:NewLocale(locale)
+    if not registry then return end
+    local translations = registry:NewLocale(addonName, locale)
+    if translations then
+        self.L = translations
+        return translations
+    end
+end
 
 -- Localization function with fallback
 function BLU:Loc(key, ...)
-    local str = L[key] or key
+    local str = self.L[key] or key
     if select("#", ...) > 0 then
         return string.format(str, ...)
     end

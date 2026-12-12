@@ -7,14 +7,24 @@
 
 local addonName = ...
 local BLU = _G["BLU"]
+local registry = _G.RGXLocale
+local L = registry and registry:NewLocale(addonName, "enUS", true) or BLU.L or {}
+BLU.L = L
 
--- Initialize localization table
-BLU.L = BLU.L or {}
-local L = BLU.L
+-- Load the base first. Only the active locale becomes the addon's visible
+-- table; unprovided keys continue to resolve through the registry's enUS base.
+function BLU:NewLocale(locale)
+    if not registry then return end
+    local translations = registry:NewLocale(addonName, locale)
+    if translations then
+        self.L = translations
+        return translations
+    end
+end
 
 -- Localization function with fallback
 function BLU:Loc(key, ...)
-    local str = L[key] or key
+    local str = self.L[key] or key
     if select("#", ...) > 0 then
         return string.format(str, ...)
     end
@@ -26,6 +36,19 @@ L["ADDON_LOADED"] = "BLU loaded successfully. Type /blu for options."
 L["ADDON_NAME"] = "Better Level-Up!"
 L["VERSION"] = "Version"
 L["UNKNOWN"] = "Unknown"
+L["WELCOME_MESSAGE"] = "Welcome. Use |cff05dffa/blu|r to open the options panel or |cff05dffa/blu help|r for more commands."
+L["WELCOME_VERSION"] = "|cffffff00Version:|r |cff8080ff%s|r"
+
+-- Minimap tooltip
+L["MINIMAP_STATUS"] = "Status"
+L["MINIMAP_ENABLED"] = "Enabled"
+L["MINIMAP_DISABLED"] = "Disabled"
+L["MINIMAP_LEFT_CLICK"] = "Left-Click"
+L["MINIMAP_OPEN_OPTIONS"] = "Open options"
+L["MINIMAP_LEFT_DRAG"] = "Left-Drag"
+L["MINIMAP_MOVE"] = "Move around minimap"
+L["MINIMAP_CTRL_RIGHT_CLICK"] = "Ctrl+Right-Click"
+L["MINIMAP_HIDE"] = "Hide minimap icon"
 
 -- Command strings
 L["CMD_HELP"] = "Shows this help message"
@@ -34,6 +57,58 @@ L["CMD_TEST"] = "Plays a test sound"
 L["CMD_RELOAD"] = "Reloads the addon"
 L["CMD_DEBUG"] = "Toggles debug mode"
 L["CMD_VERSION"] = "Shows addon version"
+L["CMD_LOADING"] = "|cffff9900BLU is still loading...|r"
+L["CMD_WAIT"] = "Please wait a moment and try again."
+L["CMD_OPTIONS_UNAVAILABLE"] = "Options panel not available yet. Please wait a moment and try again."
+L["CMD_DEBUG_ENABLED"] = "Debug mode enabled"
+L["CMD_DEBUG_DISABLED"] = "Debug mode disabled"
+L["CMD_DB_UNAVAILABLE"] = "Database not loaded yet"
+L["CMD_ADDON_ENABLED"] = "|cff00ff00BLU Enabled|r"
+L["CMD_ADDON_DISABLED"] = "|cffff0000BLU Disabled|r"
+L["CMD_ICON_SHOWN"] = "Minimap icon |cff00ff00shown|r"
+L["CMD_ICON_HIDDEN"] = "Minimap icon |cffff0000hidden|r. Use |cffffffff/blu icon on|r to show it again."
+L["CMD_ICON_USAGE"] = "Usage: |cffffff00/blu icon on|r or |cffffff00/blu icon off|r"
+L["CMD_STATUS"] = "|cff00ccffBLU Status:|r"
+L["CMD_STATUS_DB"] = "  Database: %s"
+L["CMD_STATUS_DB_LOADED"] = "|cff00ff00Loaded|r"
+L["CMD_STATUS_DB_NOT_LOADED"] = "|cffff0000Not Loaded|r"
+L["CMD_STATUS_PANEL"] = "  Options Panel: %s"
+L["CMD_STATUS_PANEL_CREATED"] = "|cff00ff00Created|r"
+L["CMD_STATUS_PANEL_NOT_CREATED"] = "|cffff9900Not Created|r"
+L["CMD_STATUS_ENABLED"] = "  Enabled: %s"
+L["CMD_STATUS_YES"] = "|cff00ff00Yes|r"
+L["CMD_STATUS_NO"] = "|cffff0000No|r"
+L["CMD_STATUS_DEBUG"] = "  Debug Mode: %s"
+L["CMD_STATUS_ON"] = "|cff00ff00On|r"
+L["CMD_STATUS_OFF"] = "|cff808080Off|r"
+L["CMD_SOUND_FOLDER"] = "|cff00ccffBLU custom sounds:|r put .ogg, .mp3 or .wav files in |cffffffff%s|r (create the BLU_Sounds folder next to BLU, so updates never touch it)."
+L["CMD_SOUND_SHIPPED_FOLDER"] = "BLU also reads |cffffffff%s|r (ships with BLU; a BLU update replaces it, so keep a copy)."
+L["CMD_SOUND_NAMING"] = "  Name them custom01 to custom99 and they appear in the sound lists, or add any name with |cffffff00/blu addcustom myfile|r."
+L["CMD_SOUND_RESTART"] = "  WoW only sees files that existed when the game started: fully restart after adding files, then use |cffffff00/blu rescan|r."
+L["CMD_SOUND_COUNT"] = "  Custom sounds found now: %d"
+L["CMD_SOUND_RESCANNING"] = "Rescanning user custom sounds..."
+L["CMD_SOUND_ADD_USAGE"] = "Usage: /blu addcustom myfile[.ogg] | Optional Name"
+L["CMD_SOUND_ADDED_WITH_PATH"] = "Added custom sound: %s (%s)"
+L["CMD_SOUND_ADDED"] = "Added custom sound: %s"
+L["CMD_SOUND_ADD_FAILED"] = "Failed to add custom sound: %s"
+L["CMD_SOUND_REMOVE_USAGE"] = "Usage: /blu removecustom Interface\\AddOns\\file.ogg"
+L["CMD_SOUND_REMOVED"] = "Removed custom sound: %s"
+L["CMD_SOUND_REMOVE_FAILED"] = "Failed to remove custom sound: %s"
+L["CMD_HELP_HEADER"] = "|cff00ccffBLU Commands:|r"
+L["CMD_HELP_OPEN"] = "  |cffffff00/blu|r - Open options"
+L["CMD_HELP_DEBUG"] = "  |cffffff00/blu debug|r - Toggle debug mode"
+L["CMD_HELP_STATUS"] = "  |cffffff00/blu status|r - Show addon status"
+L["CMD_HELP_REFRESH"] = "  |cffffff00/blu refresh|r - Rescan external sound packs"
+L["CMD_HELP_SOUND_ADD"] = "  |cffffff00/blu addcustom <file or path> | <name>|r - Add a custom sound file"
+L["CMD_HELP_SOUND_REMOVE"] = "  |cffffff00/blu removecustom <path>|r - Remove a custom sound file"
+L["CMD_HELP_ENABLE"] = "  |cffffff00/blu enable|r - Enable addon"
+L["CMD_HELP_DISABLE"] = "  |cffffff00/blu disable|r - Disable addon"
+L["CMD_HELP_HELP"] = "  |cffffff00/blu help|r - Show this help"
+L["CMD_UNKNOWN"] = "Unknown command. Type |cffffff00/blu help|r for help."
+L["CMD_TEST_SIMULATING"] = "Simulating %s..."
+L["CMD_TEST_USAGE"] = "Usage: /blutest [event]"
+L["CMD_TEST_EVENTS"] = "Available events: %s"
+L["CMD_TEST_UNKNOWN_EVENT"] = "Unknown event: %s"
 
 -- Settings panel strings
 L["SETTINGS_TITLE"] = "BLU Settings"
@@ -46,6 +121,28 @@ L["ADVANCED_TAB"] = "Advanced"
 L["ABOUT_TAB"] = "About"
 
 -- General panel
+L["GENERAL_DESCRIPTION"] = "Core behavior and sound output"
+L["GENERAL_DATABASE_UNAVAILABLE"] = "|cffff6666Database not ready. Reopen this tab in a moment.|r"
+L["GENERAL_CORE"] = "Core"
+L["GENERAL_WELCOME"] = "Show welcome message"
+L["GENERAL_WELCOME_TOOLTIP"] = "Shows BLU's startup message after login or reload."
+L["GENERAL_MINIMAP"] = "Show minimap icon"
+L["GENERAL_MINIMAP_TOOLTIP"] = "Shows a BLU button on the minimap. Left-click opens the options panel; drag to reposition; Ctrl+Right-click hides it (/blu icon on restores it)."
+L["GENERAL_BEHAVIOR"] = "Behavior"
+L["GENERAL_MUTE_INSTANCES"] = "Mute in instances"
+L["GENERAL_MUTE_INSTANCES_TOOLTIP"] = "Suppresses BLU playback while you are inside instanced content."
+L["GENERAL_MUTE_COMBAT"] = "Mute in combat"
+L["GENERAL_MUTE_COMBAT_TOOLTIP"] = "Suppresses BLU playback while your character is in combat."
+L["GENERAL_SOUND_OUTPUT"] = "Sound Output"
+L["GENERAL_SOUND_OUTPUT_DESCRIPTION"] = "All BLU sounds play through the selected channel. Adjusting the volume here changes your in-game channel level."
+L["GENERAL_SOUND_CHANNEL"] = "Sound Channel"
+L["GENERAL_SOUND_CHANNEL_TOOLTIP"] = "Pick which WoW audio channel BLU uses for playback. The volume slider below controls that same channel."
+L["GENERAL_CHANNEL_VOLUME_TOOLTIP"] = "Adjusts the selected WoW sound channel volume. This affects BLU because BLU plays through that channel."
+L["SOUND_CHANNEL_MASTER"] = "Master"
+L["SOUND_CHANNEL_SFX"] = "SFX"
+L["SOUND_CHANNEL_MUSIC"] = "Music"
+L["SOUND_CHANNEL_AMBIENCE"] = "Ambience"
+L["SOUND_CHANNEL_DIALOG"] = "Dialog"
 L["ENABLE_ADDON"] = "Enable BLU Sound System"
 L["MASTER_VOLUME"] = "Master Volume"
 L["VOLUME_SETTINGS"] = "Volume Settings"

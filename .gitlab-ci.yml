@@ -32,6 +32,7 @@ test:combat-secret-aura:
     - lua5.1 tests/live-theme-test.lua
     - lua5.1 tests/dropdown-palette-test.lua
     - lua5.1 tests/minimap-sync-test.lua
+    - lua5.1 tests/locale-loading-test.lua
     - lua5.1 tests/slider-layout-test.lua
     - lua5.1 tests/chat-prefix-test.lua
     - lua5.1 tests/combat-music-loop-test.lua

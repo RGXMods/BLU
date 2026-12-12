@@ -11,6 +11,7 @@ local printed = {}
 local BLU = { Modules = {}, Color = function(_, r, g, b, a) return r, g, b, a end, Hex = function() return "|cff05dffa" end, db = { minimapIconEnabled = true }, Print = function(_, m) printed[#printed + 1] = m end, PrintDebug = function() end }
 _G.BLU = BLU
 
+assert(loadfile("Localization/enUS.lua"))("BLU")
 local chunk = assert(loadfile("core/interface/minimap.lua"))
 chunk("BLU")
 local Minimap = BLU.Modules.minimap

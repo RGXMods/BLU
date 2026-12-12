@@ -38,6 +38,10 @@ Scan a code to leave a one-time tip.
 
 **BLU** is the canonical addon for **Retail**, **WoW Forever**, and **Classic progression**. One download serves every client: the game selects the right setup from the TOCs inside the same `BLU` folder, so there is no flavor-specific archive to choose and every client keeps its supported features and UI.
 
+### Languages
+
+BLU follows your WoW client language. The options panel, slash-command replies, welcome message and minimap tooltip are translated into German, Latin American and European Spanish, French, Italian, Korean, Brazilian and European Portuguese, Russian, Simplified Chinese and Traditional Chinese, with English as the fallback for any untranslated string.
+
 ## Features
 
 | | Feature | What it provides |

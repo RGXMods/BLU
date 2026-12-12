@@ -74,8 +74,8 @@ function BLU:HandleSlashCommand(msg)
     
     -- Recover if the normal login/world initialization path did not complete.
     if not EnsureReadyForOptions() then
-        BLU:Print("|cffff9900BLU is still loading...|r")
-        BLU:Print("Please wait a moment and try again.")
+        BLU:Print(BLU:Loc("CMD_LOADING"))
+        BLU:Print(BLU:Loc("CMD_WAIT"))
         BLU:PrintDebug("Database not ready. BLU.db is " .. tostring(BLU.db))
         BLU:PrintDebug("BLUDB global is " .. tostring(_G["BLUDB"]))
         return
@@ -87,17 +87,17 @@ function BLU:HandleSlashCommand(msg)
         if BLU.OpenOptions then
             BLU:OpenOptions()
         else
-            BLU:Print("|cff00ccffBLU:|r Options panel not available yet. Please wait a moment and try again.")
+            BLU:Print(BLU:Loc("CMD_OPTIONS_UNAVAILABLE"))
         end
     elseif command == "debug" then
         BLU:PrintDebug("[Commands] Toggling debug mode")
         if BLU.db then
             local enabled = not BLU.db.debugMode
             if BLU:ApplyDebugMode(enabled) then
-                BLU:Print("|cff00ccffBLU:|r Debug mode " .. (enabled and "enabled" or "disabled"))
+                BLU:Print(BLU:Loc(enabled and "CMD_DEBUG_ENABLED" or "CMD_DEBUG_DISABLED"))
             end
         else
-            BLU:Print("|cff00ccffBLU:|r Database not loaded yet")
+            BLU:Print(BLU:Loc("CMD_DB_UNAVAILABLE"))
         end
     elseif command == "enable" then
         BLU:PrintDebug("[Commands] Enabling addon")
@@ -106,7 +106,7 @@ function BLU:HandleSlashCommand(msg)
             if BLU.Enable then
                 BLU:Enable()
             end
-            BLU:Print("|cff00ff00BLU Enabled|r")
+            BLU:Print(BLU:Loc("CMD_ADDON_ENABLED"))
         end
     elseif command == "disable" then
         BLU:PrintDebug("[Commands] Disabling addon")
@@ -115,46 +115,48 @@ function BLU:HandleSlashCommand(msg)
             if BLU.Disable then
                 BLU:Disable()
             end
-            BLU:Print("|cffff0000BLU Disabled|r")
+            BLU:Print(BLU:Loc("CMD_ADDON_DISABLED"))
         end
     elseif command == "icon" then
         BLU:PrintDebug("[Commands] Handling minimap icon command: " .. tostring(rest))
         local sub = (rest or ""):lower()
         if sub == "on" then
             if BLU.Modules.minimap then BLU.Modules.minimap:SetIconVisible(true) elseif BLU.db then BLU.db.minimapIconEnabled = true end
-            BLU:Print("Minimap icon |cff00ff00shown|r")
+            BLU:Print(BLU:Loc("CMD_ICON_SHOWN"))
         elseif sub == "off" then
             if BLU.Modules.minimap then BLU.Modules.minimap:SetIconVisible(false) elseif BLU.db then BLU.db.minimapIconEnabled = false end
-            BLU:Print("Minimap icon |cffff0000hidden|r. Use |cffffffff/blu icon on|r to show it again.")
+            BLU:Print(BLU:Loc("CMD_ICON_HIDDEN"))
         else
-            BLU:Print("Usage: |cffffff00/blu icon on|r or |cffffff00/blu icon off|r")
+            BLU:Print(BLU:Loc("CMD_ICON_USAGE"))
         end
     elseif command == "status" then
         BLU:PrintDebug("[Commands] Showing addon status")
-        BLU:Print("|cff00ccffBLU Status:|r")
-        BLU:Print("  Database: " .. (BLU.db and "|cff00ff00Loaded|r" or "|cffff0000Not Loaded|r"))
-        BLU:Print("  Options Panel: " .. (BLU.OptionsPanel and "|cff00ff00Created|r" or "|cffff9900Not Created|r"))
-        BLU:Print("  Enabled: " .. ((BLU.db and BLU.db.enabled) and "|cff00ff00Yes|r" or "|cffff0000No|r"))
-        BLU:Print("  Debug Mode: " .. (BLU.debugMode and "|cff00ff00On|r" or "|cff808080Off|r"))
+        BLU:Print(BLU:Loc("CMD_STATUS"))
+        BLU:Print(BLU:Loc("CMD_STATUS_DB", BLU:Loc(BLU.db and "CMD_STATUS_DB_LOADED" or "CMD_STATUS_DB_NOT_LOADED")))
+        BLU:Print(BLU:Loc("CMD_STATUS_PANEL", BLU:Loc(BLU.OptionsPanel and "CMD_STATUS_PANEL_CREATED" or "CMD_STATUS_PANEL_NOT_CREATED")))
+        BLU:Print(BLU:Loc("CMD_STATUS_ENABLED", BLU:Loc(BLU.db and BLU.db.enabled and "CMD_STATUS_YES" or "CMD_STATUS_NO")))
+        BLU:Print(BLU:Loc("CMD_STATUS_DEBUG", BLU:Loc(BLU.debugMode and "CMD_STATUS_ON" or "CMD_STATUS_OFF")))
     elseif command == "folder" or command == "soundfolder" then
         local users = BLU.Modules and BLU.Modules["usersounds"]
         local folder = users and users.FOLDER or "Interface\\AddOns\\BLU_Sounds\\"
         local shipped = users and users.ADDON_USER_FOLDER
-        BLU:Print("|cff00ccffBLU custom sounds:|r put .ogg, .mp3 or .wav files in |cffffffff" .. folder .. "|r (create the BLU_Sounds folder next to BLU, so updates never touch it).")
+        BLU:Print(BLU:Loc("CMD_SOUND_FOLDER", folder))
         if shipped then
-            BLU:Print("|cff00ccffBLU:|r BLU also reads |cffffffff" .. shipped .. "|r (ships with BLU; a BLU update replaces it, so keep a copy).")
+            BLU:Print(BLU:Loc("CMD_SOUND_SHIPPED_FOLDER", shipped))
         end
-        BLU:Print("  Name them custom01 to custom99 and they appear in the sound lists, or add any name with |cffffff00/blu addcustom myfile|r.")
-        BLU:Print("  WoW only sees files that existed when the game started: fully restart after adding files, then use |cffffff00/blu rescan|r.")
+        BLU:Print(BLU:Loc("CMD_SOUND_NAMING"))
+        BLU:Print(BLU:Loc("CMD_SOUND_RESTART"))
         if users and users.GetCustomSoundEntries then
             local ok, entries = pcall(users.GetCustomSoundEntries, users)
-            if ok and type(entries) == "table" then BLU:Print("  Custom sounds found now: " .. tostring(#entries)) end
+            if ok and type(entries) == "table" then
+                BLU:Print(BLU:Loc("CMD_SOUND_COUNT", #entries))
+            end
         end
     elseif command == "refresh" or command == "rescan" then
         BLU:PrintDebug("[Commands] Refreshing external sounds")
         if BLU.RefreshUserSounds then
             BLU:RefreshUserSounds()
-            BLU:Print("|cff00ccffBLU:|r Rescanning user custom sounds...")
+            BLU:Print(BLU:Loc("CMD_SOUND_RESCANNING"))
         end
     elseif command == "addcustom" then
         BLU:PrintDebug("[Commands] Adding profile custom sound")
@@ -163,7 +165,7 @@ function BLU:HandleSlashCommand(msg)
         soundPath = soundPath and soundPath:gsub("^%s+", ""):gsub("%s+$", "") or ""
 
         if soundPath == "" then
-            BLU:Print("|cff00ccffBLU:|r Usage: /blu addcustom myfile[.ogg] | Optional Name")
+            BLU:Print(BLU:Loc("CMD_SOUND_ADD_USAGE"))
             return
         end
 
@@ -171,46 +173,46 @@ function BLU:HandleSlashCommand(msg)
             local ok, result, resolvedPath = BLU.Modules["usersounds"]:AddCustomSound(soundPath, displayName)
             if ok then
                 if resolvedPath and displayName then
-                    BLU:Print("|cff00ccffBLU:|r Added custom sound: " .. tostring(result) .. " (" .. tostring(resolvedPath) .. ")")
+                    BLU:Print(BLU:Loc("CMD_SOUND_ADDED_WITH_PATH", tostring(result), tostring(resolvedPath)))
                 else
-                    BLU:Print("|cff00ccffBLU:|r Added custom sound: " .. tostring(result))
+                    BLU:Print(BLU:Loc("CMD_SOUND_ADDED", tostring(result)))
                 end
             else
-                BLU:Print("|cff00ccffBLU:|r Failed to add custom sound: " .. tostring(result))
+                BLU:Print(BLU:Loc("CMD_SOUND_ADD_FAILED", tostring(result)))
             end
         end
     elseif command == "removecustom" then
         BLU:PrintDebug("[Commands] Removing profile custom sound")
         local matchValue = rest and rest:gsub("^%s+", ""):gsub("%s+$", "") or ""
         if matchValue == "" then
-            BLU:Print("|cff00ccffBLU:|r Usage: /blu removecustom Interface\\AddOns\\file.ogg")
+            BLU:Print(BLU:Loc("CMD_SOUND_REMOVE_USAGE"))
             return
         end
 
         if BLU.Modules and BLU.Modules["usersounds"] and BLU.Modules["usersounds"].RemoveCustomSound then
             local ok, err = BLU.Modules["usersounds"]:RemoveCustomSound(matchValue)
             if ok then
-                BLU:Print("|cff00ccffBLU:|r Removed custom sound: " .. matchValue)
+                BLU:Print(BLU:Loc("CMD_SOUND_REMOVED", matchValue))
             else
-                BLU:Print("|cff00ccffBLU:|r Failed to remove custom sound: " .. tostring(err))
+                BLU:Print(BLU:Loc("CMD_SOUND_REMOVE_FAILED", tostring(err)))
             end
         end
     elseif command == "help" then
         BLU:PrintDebug("[Commands] Showing help")
-        BLU:Print("|cff00ccffBLU Commands:|r")
-        BLU:Print("  |cffffff00/blu|r - Open options")
-        BLU:Print("  |cffffff00/blu debug|r - Toggle debug mode")
-        BLU:Print("  |cffffff00/blu status|r - Show addon status")
-        BLU:Print("  |cffffff00/blu refresh|r - Rescan external sound packs")
-        BLU:Print("  |cffffff00/blu addcustom <file or path> | <name>|r - Add a custom sound file")
-        BLU:Print("  |cffffff00/blu removecustom <path>|r - Remove a custom sound file")
-        BLU:Print("  |cffffff00/blu enable|r - Enable addon")
-        BLU:Print("  |cffffff00/blu disable|r - Disable addon")
-        BLU:Print("  |cffffff00/blu help|r - Show this help")
+        BLU:Print(BLU:Loc("CMD_HELP_HEADER"))
+        BLU:Print(BLU:Loc("CMD_HELP_OPEN"))
+        BLU:Print(BLU:Loc("CMD_HELP_DEBUG"))
+        BLU:Print(BLU:Loc("CMD_HELP_STATUS"))
+        BLU:Print(BLU:Loc("CMD_HELP_REFRESH"))
+        BLU:Print(BLU:Loc("CMD_HELP_SOUND_ADD"))
+        BLU:Print(BLU:Loc("CMD_HELP_SOUND_REMOVE"))
+        BLU:Print(BLU:Loc("CMD_HELP_ENABLE"))
+        BLU:Print(BLU:Loc("CMD_HELP_DISABLE"))
+        BLU:Print(BLU:Loc("CMD_HELP_HELP"))
     else
         -- Unknown command, show help
         BLU:PrintDebug("[Commands] Unknown /blu command: '" .. tostring(command) .. "'")
-        BLU:Print("|cff00ccffBLU:|r Unknown command. Type |cffffff00/blu help|r for help.")
+        BLU:Print(BLU:Loc("CMD_UNKNOWN"))
     end
 end
 
@@ -218,7 +220,7 @@ end
 local function HandleBlutest(event)
     BLU:PrintDebug("[Commands] /blutest invoked with '" .. tostring(event) .. "'")
     if not BLU.db then
-        BLU:Print("Database not loaded yet")
+        BLU:Print(BLU:Loc("CMD_DB_UNAVAILABLE"))
         return
     end
 
@@ -228,7 +230,7 @@ local function HandleBlutest(event)
             if functionName:find("^On") then
                 local eventName = functionName:gsub("On", ""):lower()
                 events[eventName] = function()
-                    BLU:Print("Simulating " .. functionName .. "...")
+                    BLU:Print(BLU:Loc("CMD_TEST_SIMULATING", functionName))
                     if module[functionName] then
                         module[functionName](module)
                     end
@@ -239,12 +241,12 @@ local function HandleBlutest(event)
 
     if event == "" then
         BLU:PrintDebug("[Commands] /blutest requested usage output")
-        BLU:Print("Usage: /blutest [event]")
+        BLU:Print(BLU:Loc("CMD_TEST_USAGE"))
         local available_events = ""
         for eventName, _ in pairs(events) do
             available_events = available_events .. eventName .. ", "
         end
-        BLU:Print("Available events: " .. available_events:sub(1, -3))
+        BLU:Print(BLU:Loc("CMD_TEST_EVENTS", available_events:sub(1, -3)))
         return
     end
 
@@ -254,12 +256,12 @@ local function HandleBlutest(event)
         handler()
     else
         BLU:PrintDebug("[Commands] Unknown /blutest event '" .. tostring(event) .. "'")
-        BLU:Print("Unknown event: " .. event)
+        BLU:Print(BLU:Loc("CMD_TEST_UNKNOWN_EVENT", event))
         local available_events = ""
         for eventName, _ in pairs(events) do
             available_events = available_events .. eventName .. ", "
         end
-        BLU:Print("Available events: " .. available_events:sub(1, -3))
+        BLU:Print(BLU:Loc("CMD_TEST_EVENTS", available_events:sub(1, -3)))
     end
 end
 

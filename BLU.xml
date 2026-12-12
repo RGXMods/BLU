@@ -22,6 +22,17 @@
 
     <!-- Localization -->
     <Script file="Localization/enUS.lua"/>
+    <Script file="Localization/deDE.lua"/>
+    <Script file="Localization/esES.lua"/>
+    <Script file="Localization/esMX.lua"/>
+    <Script file="Localization/frFR.lua"/>
+    <Script file="Localization/itIT.lua"/>
+    <Script file="Localization/koKR.lua"/>
+    <Script file="Localization/ptBR.lua"/>
+    <Script file="Localization/ptPT.lua"/>
+    <Script file="Localization/ruRU.lua"/>
+    <Script file="Localization/zhCN.lua"/>
+    <Script file="Localization/zhTW.lua"/>
 
     <!-- Interface: design helpers, then each options panel, then tab wiring -->
     <Script file="core/interface/design.lua"/>

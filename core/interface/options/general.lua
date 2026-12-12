@@ -38,6 +38,18 @@ local SOUND_CHANNELS = {
     "Dialog",
 }
 
+local SOUND_CHANNEL_LABELS = {
+    Master = "SOUND_CHANNEL_MASTER",
+    SFX = "SOUND_CHANNEL_SFX",
+    Music = "SOUND_CHANNEL_MUSIC",
+    Ambience = "SOUND_CHANNEL_AMBIENCE",
+    Dialog = "SOUND_CHANNEL_DIALOG",
+}
+
+local function GetChannelLabel(channel)
+    local key = SOUND_CHANNEL_LABELS[channel]
+    return key and BLU:Loc(key) or channel
+end
 
 local CHANNEL_CVARS = {
     Master   = "Sound_MasterVolume",
@@ -68,15 +80,15 @@ function BLU.CreateGeneralPanel(panel)
     contentBg:SetColorTexture(BLU.Color("fill", 0.04, 0.06, 0.08, 0.35))
 
     BLU.CreatePageHeader(content, {
-        title = "General",
+        title = BLU:Loc("GENERAL_TAB"),
         icon = "Interface\\Icons\\INV_Misc_Gear_08",
-        description = "Core behavior and sound output",
+        description = BLU:Loc("GENERAL_DESCRIPTION"),
     })
 
     if not EnsureProfileDefaults() then
         local unavailable = content:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
         unavailable:SetPoint("TOPLEFT", 0, -102)
-        unavailable:SetText("|cffff6666Database not ready. Reopen this tab in a moment.|r")
+        unavailable:SetText(BLU:Loc("GENERAL_DATABASE_UNAVAILABLE"))
         content:SetHeight(60)
         return
     end
@@ -89,23 +101,23 @@ function BLU.CreateGeneralPanel(panel)
     -- edge, right ends at it, so the card gap matches every other RGX panel.
     -- The two left cards and the eight-pixel gutter total 220, exactly the
     -- Sound Output card height, so both columns end on the same bottom edge.
-    local coreSection = BLU.Modules.design:CreateSection(content, "Core", "Interface\\Icons\\Achievement_General")
+    local coreSection = BLU.Modules.design:CreateSection(content, BLU:Loc("GENERAL_CORE"), "Interface\\Icons\\Achievement_General")
     coreSection:SetPoint("TOPLEFT", content, "TOPLEFT", 0, -56)
     coreSection:SetPoint("TOPRIGHT", content, "TOP", -4, -56)
     coreSection:SetHeight(106)
 
-    CreateCheckbox(coreSection.content, "Show welcome message", 0, 0, profile.showWelcomeMessage ~= false, function(self)
+    CreateCheckbox(coreSection.content, BLU:Loc("GENERAL_WELCOME"), 0, 0, profile.showWelcomeMessage ~= false, function(self)
         profile.showWelcomeMessage = self:GetChecked()
-    end, "Shows BLU's startup message after login or reload.")
+    end, BLU:Loc("GENERAL_WELCOME_TOOLTIP"))
 
-    local minimapBox = CreateCheckbox(coreSection.content, "Show minimap icon", 0, -28, profile.minimapIconEnabled ~= false, function(self)
+    local minimapBox = CreateCheckbox(coreSection.content, BLU:Loc("GENERAL_MINIMAP"), 0, -28, profile.minimapIconEnabled ~= false, function(self)
         local show = self:GetChecked()
         if BLU.Modules.minimap and BLU.Modules.minimap.SetIconVisible then
             BLU.Modules.minimap:SetIconVisible(show)
         elseif BLU.db then
             BLU.db.minimapIconEnabled = show
         end
-    end, "Shows a BLU button on the minimap. Left-click opens the options panel; drag to reposition; Ctrl+Right-click hides it (/blu icon on restores it).")
+    end, BLU:Loc("GENERAL_MINIMAP_TOOLTIP"))
 
     -- Keep this checkbox in step with the icon: it can be hidden elsewhere (Ctrl+Right-click,
     -- /blu icon) and the panel is built once, so also re-read the saved value whenever it is shown.
@@ -114,22 +126,22 @@ function BLU.CreateGeneralPanel(panel)
         minimapBox.check:SetChecked(BLU.db and BLU.db.minimapIconEnabled ~= false)
     end)
 
-    local behaviorSection = BLU.Modules.design:CreateSection(content, "Behavior", "Interface\\Icons\\INV_Misc_GroupLooking")
+    local behaviorSection = BLU.Modules.design:CreateSection(content, BLU:Loc("GENERAL_BEHAVIOR"), "Interface\\Icons\\INV_Misc_GroupLooking")
     behaviorSection:SetPoint("TOPLEFT", coreSection, "BOTTOMLEFT", 0, -8)
     behaviorSection:SetPoint("TOPRIGHT", coreSection, "BOTTOMRIGHT", 0, -8)
     behaviorSection:SetHeight(106)
 
-    CreateCheckbox(behaviorSection.content, "Mute in instances", 0, 0, profile.muteInInstances == true, function(self)
+    CreateCheckbox(behaviorSection.content, BLU:Loc("GENERAL_MUTE_INSTANCES"), 0, 0, profile.muteInInstances == true, function(self)
         profile.muteInInstances = self:GetChecked()
-    end, "Suppresses BLU playback while you are inside instanced content.")
+    end, BLU:Loc("GENERAL_MUTE_INSTANCES_TOOLTIP"))
 
-    CreateCheckbox(behaviorSection.content, "Mute in combat", 0, -28, profile.muteInCombat == true, function(self)
+    CreateCheckbox(behaviorSection.content, BLU:Loc("GENERAL_MUTE_COMBAT"), 0, -28, profile.muteInCombat == true, function(self)
         profile.muteInCombat = self:GetChecked()
-    end, "Suppresses BLU playback while your character is in combat.")
+    end, BLU:Loc("GENERAL_MUTE_COMBAT_TOOLTIP"))
 
     -- Right column: Sound Output, anchored to top-right, same top as Core and
     -- the same 220px total as Core + gutter + Behavior.
-    local soundSection = BLU.Modules.design:CreateSection(content, "Sound Output", "Interface\\Icons\\INV_Misc_Bell_01")
+    local soundSection = BLU.Modules.design:CreateSection(content, BLU:Loc("GENERAL_SOUND_OUTPUT"), "Interface\\Icons\\INV_Misc_Bell_01")
     soundSection:SetPoint("TOPLEFT", content, "TOP", 4, -56)
     soundSection:SetPoint("TOPRIGHT", content, "TOPRIGHT", 0, -56)
     soundSection:SetHeight(220)
@@ -140,12 +152,12 @@ function BLU.CreateGeneralPanel(panel)
     soundDesc:SetJustifyH("LEFT")
     soundDesc:SetWordWrap(true)
     soundDesc:SetTextColor(BLU.Color("text", 0.72, 0.78, 0.86))
-    soundDesc:SetText("All BLU sounds play through the selected channel. Adjusting the volume here changes your in-game channel level.")
+    soundDesc:SetText(BLU:Loc("GENERAL_SOUND_OUTPUT_DESCRIPTION"))
 
     local soundChannelLabel = soundSection.content:CreateFontString(nil, "OVERLAY", "GameFontNormal")
     soundChannelLabel:SetPoint("TOPLEFT", 8, -52)
     soundChannelLabel:SetTextColor(BLU.TextColor("primary"))
-    soundChannelLabel:SetText("Sound Channel")
+    soundChannelLabel:SetText(BLU:Loc("GENERAL_SOUND_CHANNEL"))
 
     local soundChannelDropdown = CreateFrame("Frame", nil, soundSection.content, "UIDropDownMenuTemplate")
     soundChannelDropdown:SetPoint("TOPLEFT", soundChannelLabel, "BOTTOMLEFT", -16, -2)
@@ -185,8 +197,8 @@ function BLU.CreateGeneralPanel(panel)
     channelButton:SetScript("OnEnter", function(self)
         self:SetBackdropBorderColor(unpack(BLU.Modules.design.Colors.Primary))
         GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-        GameTooltip:SetText("Sound Channel", 1, 1, 1)
-        GameTooltip:AddLine("Pick which WoW audio channel BLU uses for playback. The volume slider below controls that same channel.", 0.82, 0.82, 0.82, true)
+        GameTooltip:SetText(BLU:Loc("GENERAL_SOUND_CHANNEL"), 1, 1, 1)
+        GameTooltip:AddLine(BLU:Loc("GENERAL_SOUND_CHANNEL_TOOLTIP"), 0.82, 0.82, 0.82, true)
         GameTooltip:Show()
     end)
     channelButton:SetScript("OnLeave", function(self)
@@ -239,8 +251,8 @@ function BLU.CreateGeneralPanel(panel)
     volumeSlider:EnableMouse(true)
     volumeSlider:SetScript("OnEnter", function(self)
         GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-        GameTooltip:SetText("Channel Volume", 1, 1, 1)
-        GameTooltip:AddLine("Adjusts the selected WoW sound channel volume. This affects BLU because BLU plays through that channel.", 0.82, 0.82, 0.82, true)
+        GameTooltip:SetText(BLU:Loc("CHANNEL_VOLUME"), 1, 1, 1)
+        GameTooltip:AddLine(BLU:Loc("GENERAL_CHANNEL_VOLUME_TOOLTIP"), 0.82, 0.82, 0.82, true)
         GameTooltip:Show()
     end)
     volumeSlider:SetScript("OnLeave", GameTooltip_Hide)
@@ -254,14 +266,15 @@ function BLU.CreateGeneralPanel(panel)
 
     local function SetSelectedChannel(channel)
         profile.soundChannel = channel or "Master"
+        local label = GetChannelLabel(profile.soundChannel)
         local RGX = _G.RGXFramework
         if RGX and type(RGX.SafeUIDropDownMenu_SetText) == "function" then
-            RGX:SafeUIDropDownMenu_SetText(soundChannelDropdown, profile.soundChannel)
+            RGX:SafeUIDropDownMenu_SetText(soundChannelDropdown, label)
         else
-            UIDropDownMenu_SetText(soundChannelDropdown, profile.soundChannel)
+            UIDropDownMenu_SetText(soundChannelDropdown, label)
         end
         UIDropDownMenu_SetSelectedValue(soundChannelDropdown, profile.soundChannel)
-        channelText:SetText(profile.soundChannel)
+        channelText:SetText(label)
         RefreshVolumeSlider()
     end
 
@@ -273,7 +286,7 @@ function BLU.CreateGeneralPanel(panel)
 
         for _, channel in ipairs(SOUND_CHANNELS) do
             local info = UIDropDownMenu_CreateInfo()
-            info.text = channel
+            info.text = GetChannelLabel(channel)
             info.value = channel
             info.checked = (profile.soundChannel == channel)
             info.func = function() SetSelectedChannel(channel) end

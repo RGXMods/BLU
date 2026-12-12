@@ -26,6 +26,19 @@ L["ADDON_LOADED"] = "BLU loaded successfully. Type /blu for options."
 L["ADDON_NAME"] = "Better Level-Up!"
 L["VERSION"] = "Version"
 L["UNKNOWN"] = "Unknown"
+L["WELCOME_MESSAGE"] = "Welcome. Use |cff05dffa/blu|r to open the options panel or |cff05dffa/blu help|r for more commands."
+L["WELCOME_VERSION"] = "|cffffff00Version:|r |cff8080ff%s|r"
+
+-- Minimap tooltip
+L["MINIMAP_STATUS"] = "Status"
+L["MINIMAP_ENABLED"] = "Enabled"
+L["MINIMAP_DISABLED"] = "Disabled"
+L["MINIMAP_LEFT_CLICK"] = "Left-Click"
+L["MINIMAP_OPEN_OPTIONS"] = "Open options"
+L["MINIMAP_LEFT_DRAG"] = "Left-Drag"
+L["MINIMAP_MOVE"] = "Move around minimap"
+L["MINIMAP_CTRL_RIGHT_CLICK"] = "Ctrl+Right-Click"
+L["MINIMAP_HIDE"] = "Hide minimap icon"
 
 -- Command strings
 L["CMD_HELP"] = "Shows this help message"

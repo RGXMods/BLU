@@ -345,9 +345,9 @@ function BLU:ShowWelcomeMessage()
         return
     end
 
-    local version = self.GetMetadata(addonName, "Version") or self.version or "Unknown"
-    print(CHAT_PREFIX .. " Welcome. Use |cff05dffa/blu|r to open the options panel or |cff05dffa/blu help|r for more commands.")
-    print(CHAT_PREFIX .. " |cffffff00Version:|r |cff8080ff" .. version .. "|r")
+    local version = self.GetMetadata(addonName, "Version") or self.version or self:Loc("UNKNOWN")
+    print(CHAT_PREFIX .. " " .. self:Loc("WELCOME_MESSAGE"))
+    print(CHAT_PREFIX .. " " .. self:Loc("WELCOME_VERSION", version))
     self._welcomeMessageShown = true
     self:Trace("Welcome", "Displayed welcome message for version " .. tostring(version))
 end
@@ -391,7 +391,7 @@ function BLU:ClearSoundCache()
     self:Trace("Advanced", "ClearSoundCache called")
     if self.Modules.registry and self.Modules.registry.soundCache then
         self.Modules.registry.soundCache = {}
-        self:Print("Sound cache cleared")
+        self:Print(self:Loc("CACHE_CLEARED"))
     end
 end
 

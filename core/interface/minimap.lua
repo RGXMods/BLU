@@ -10,7 +10,6 @@ local Minimap = {}
 BLU.Modules["minimap"] = Minimap
 
 local MINIMAP_ICON_TEXTURE = "Interface\\AddOns\\BLU\\media\\Textures\\icon.tga"
-local CHAT_PREFIX = "|cff00ccffBLU:|r"
 
 -- Proxy so the framework button reads and writes the active profile even
 -- after a profile switch, instead of holding a stale table reference.
@@ -60,11 +59,13 @@ function Minimap:Init()
             title = BLU.Hex() .. "B|r|cffffffffetter|r " .. BLU.Hex() .. "L|r|cffffffffevel-|r " .. BLU.Hex() .. "U|r|cffffffffp|r" .. BLU.Hex() .. "!|r",
             getLines = function()
                 local enabled = BLU.db and BLU.db.enabled ~= false
+                local status = enabled and "|cff00ff00" .. BLU:Loc("MINIMAP_ENABLED")
+                    or "|cffff0000" .. BLU:Loc("MINIMAP_DISABLED")
                 return {
-                    { left = "|cffffffffStatus|r", right = enabled and "|cff00ff00Enabled|r" or "|cffff0000Disabled|r" },
-                    { left = BLU.Hex() .. "Left-Click|r", right = "|cffffffffOpen options|r" },
-                    { left = "|cff4ecdc4Left-Drag|r", right = "|cffffffffMove around minimap|r" },
-                    { left = "|cffe74c3cCtrl+Right-Click|r", right = "|cffffffffHide minimap icon|r" },
+                    { left = "|cffffffff" .. BLU:Loc("MINIMAP_STATUS") .. "|r", right = status .. "|r" },
+                    { left = BLU.Hex() .. BLU:Loc("MINIMAP_LEFT_CLICK") .. "|r", right = "|cffffffff" .. BLU:Loc("MINIMAP_OPEN_OPTIONS") .. "|r" },
+                    { left = "|cff4ecdc4" .. BLU:Loc("MINIMAP_LEFT_DRAG") .. "|r", right = "|cffffffff" .. BLU:Loc("MINIMAP_MOVE") .. "|r" },
+                    { left = "|cffe74c3c" .. BLU:Loc("MINIMAP_CTRL_RIGHT_CLICK") .. "|r", right = "|cffffffff" .. BLU:Loc("MINIMAP_HIDE") .. "|r" },
                 }
             end,
         },
@@ -75,7 +76,7 @@ function Minimap:Init()
         end,
         onCtrlRight = function()
             Minimap:SetIconVisible(false)
-            BLU:Print("Minimap icon |cffff0000hidden|r. Use |cffffffff/blu icon on|r to show it again.")
+            BLU:Print(BLU:Loc("CMD_ICON_HIDDEN"))
         end,
     })
 

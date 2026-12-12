@@ -1,5 +1,5 @@
 ## Interface: 120107
-## Version: v9.1.8
+## Version: v9.1.9
 ## X-WoWI-ID: 26465
 ## Title:  |cff05dffaB|r|cffffffffetter|r |cff05dffaL|r|cffffffffevel-|r|cff05dffaU|r|cffffffffp|cff05dffa!|r
 ## Notes: |n|r  |cff05dffa/blu -|r Open options panel
@@ -11,6 +11,7 @@
 ## SavedVariables: BLUDB
 ## IconTexture: Interface\AddOns\BLU\media\Textures\icon.tga
 ## X-Curse-Project-ID: 697841
+## X-Localizations: enUS, deDE, esES, esMX, frFR, itIT, koKR, ptBR, ptPT, ruRU, zhCN, zhTW
 ## X-Wago-ID: vEGPgWK1
 
 BLU.xml

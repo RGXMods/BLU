@@ -1,3 +1,9 @@
+# v9.1.9 - 2026-12-12 — every locale speaks BLU
+
+- Full native coverage for 11 client languages: German, Latin American and European Spanish, French, Italian, Korean, Brazilian and European Portuguese, Russian, Simplified Chinese and Traditional Chinese, with English fallback.
+- Every options label, command reply, welcome message, minimap tooltip and status line is translated; format placeholders and colour codes are preserved.
+- `Blu.toc` declares the language list and the listing text records it.
+
 # v9.1.8 - 2026-12-10 — one sound channel for professions
 
 - Removes the per-profession channel selector. Every profession sound now uses General → Sound Channel.

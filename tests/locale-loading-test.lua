@@ -42,11 +42,36 @@ assert(english:Loc("LOCALE_TEST_FALLBACK") == "English fallback")
 assert(english:Loc("UNKNOWN") == "Unknown")
 assert(english:Loc("UNDEFINED_KEY") == "UNDEFINED_KEY")
 
+-- Full-coverage contract: every key the English base defines must exist in each
+-- locale with native text and identical format specifiers.
+local englishKeys = {}
+for key in pairs(english.L) do
+    if type(key) == "string" and key ~= "LOCALE_TEST_FALLBACK" and type(english.L[key]) == "string" then
+        englishKeys[#englishKeys + 1] = key
+    end
+end
+table.sort(englishKeys)
+assert(#englishKeys >= 200, "English base unexpectedly small: " .. #englishKeys)
+
+local function placeholders(text)
+    local out = {}
+    for token in text:gmatch("%%[0-9%%$%%-%%+%%. ]*[a-zA-Z]") do out[#out + 1] = token end
+    return table.concat(out, "|")
+end
+
 for _, locale in ipairs(locales) do
     local addon = loadLocale(locale)
     for _, key in ipairs(localizedKeys) do
         local text = rawget(addon.L, key)
         assert(type(text) == "string" and text ~= "", locale .. " is missing " .. key)
+    end
+    for _, key in ipairs(englishKeys) do
+        local text = rawget(addon.L, key)
+        assert(type(text) == "string" and text ~= "", locale .. " is missing key " .. key)
+        assert(not text:find("\239\191\189", 1, true), locale .. " has a replacement character in " .. key)
+        assert(not text:find("??", 1, true), locale .. " has question-mark damage in " .. key)
+        assert(placeholders(text) == placeholders(english.L[key]),
+            locale .. " changed the format placeholders in " .. key)
     end
     local version = addon:Loc("WELCOME_VERSION", "v9.1.8")
     assert(version:find("v9.1.8", 1, true), locale .. " omitted the version argument")

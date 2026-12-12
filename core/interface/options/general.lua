@@ -245,6 +245,9 @@ function BLU.CreateGeneralPanel(panel)
     -- Fill the Sound Output card instead of leaving dead space beside a
     -- fixed-width track. The framework slider re-places its thumb, fill and
     -- reset button from the control's current width on every resize.
+    if volumeSlider.label then
+        volumeSlider.label:SetText(BLU:Loc("CHANNEL_VOLUME"))
+    end
     volumeSlider:ClearAllPoints()
     volumeSlider:SetPoint("TOPLEFT", soundSection.content, "TOPLEFT", 8, -120)
     volumeSlider:SetPoint("TOPRIGHT", soundSection.content, "TOPRIGHT", -8, -120)

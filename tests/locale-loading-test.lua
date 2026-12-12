@@ -6,6 +6,13 @@ local localizedKeys = {
     "MINIMAP_OPEN_OPTIONS", "MINIMAP_LEFT_DRAG", "MINIMAP_MOVE",
     "MINIMAP_CTRL_RIGHT_CLICK", "MINIMAP_HIDE", "CMD_ICON_SHOWN",
     "CMD_ICON_HIDDEN", "CMD_ICON_USAGE",
+    "GENERAL_TAB", "GENERAL_DESCRIPTION", "GENERAL_DATABASE_UNAVAILABLE", "GENERAL_CORE",
+    "GENERAL_WELCOME", "GENERAL_WELCOME_TOOLTIP", "GENERAL_MINIMAP", "GENERAL_MINIMAP_TOOLTIP",
+    "GENERAL_BEHAVIOR", "GENERAL_MUTE_INSTANCES", "GENERAL_MUTE_INSTANCES_TOOLTIP",
+    "GENERAL_MUTE_COMBAT", "GENERAL_MUTE_COMBAT_TOOLTIP", "GENERAL_SOUND_OUTPUT",
+    "GENERAL_SOUND_OUTPUT_DESCRIPTION", "GENERAL_SOUND_CHANNEL", "GENERAL_SOUND_CHANNEL_TOOLTIP",
+    "CHANNEL_VOLUME", "GENERAL_CHANNEL_VOLUME_TOOLTIP", "SOUND_CHANNEL_MASTER",
+    "SOUND_CHANNEL_SFX", "SOUND_CHANNEL_MUSIC", "SOUND_CHANNEL_AMBIENCE", "SOUND_CHANNEL_DIALOG",
 }
 
 local function loadLocale(clientLocale)
@@ -47,4 +54,4 @@ for _, locale in ipairs(locales) do
     assert(addon:Loc("CMD_ICON_HIDDEN"):find("/blu icon on", 1, true), locale .. " translated the command")
 end
 
-print("BLU locale load order, translated welcome/minimap strings and enUS fallback OK")
+print("BLU locale load order, translated welcome/minimap and General strings, and enUS fallback OK")

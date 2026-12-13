@@ -575,7 +575,7 @@ function BLU.CreateProfilesPanel(panel)
     pageBg:SetColorTexture(BLU.Color("fill", 0.04, 0.06, 0.08, 0.35))
 
     local header = BLU.CreatePageHeader(content, {
-        title = "Profiles",
+        title = BLU:Loc("PROFILES_TAB"),
         icon = "Interface\\Icons\\Ability_Marksmanship",
         description = "Create, switch, and manage saved sound profiles",
     })
@@ -981,7 +981,7 @@ function BLU.RefreshProfilesUI()
     local profilesContent = nil
     if type(BLU.OptionsTabs) == "table" then
         for index, tabInfo in ipairs(BLU.OptionsTabs) do
-            if tabInfo and (tabInfo.text == "Profiles" or tabInfo.create == BLU.CreateProfilesPanel) then
+            if tabInfo.id == "profiles" then
                 profilesContent = BLU.OptionsPanel.contents[index]
                 break
             end

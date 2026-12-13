@@ -161,24 +161,30 @@ function Tabs:RefreshLayout()
     return self.layoutRows
 end
 
+local function OpenTooltip(text)
+    return BLU.Loc and BLU:Loc("NAV_OPEN", text) or ("Open " .. text)
+end
+
 BLU.CreateTabButton = function(parent, text, index, row, col, panel, icon)
-    local isSounds = text == "Sounds"
+    local tab = BLU.OptionsTabs[index]
+    local isSounds = tab.id == "sounds"
+    local L = BLU.L or {}
     local button = CreateSquareButton(parent, text, function(self, mouseButton)
         if isSounds and mouseButton == "RightButton" then
             _G.RGXFramework:GetDropdowns():CreateContextMenu({
                 parentFrame = self, anchor = "cursor",
-                items = { { text = "Manage Sounds…", func = function()
+                items = { { text = L.NAV_MANAGE_SOUNDS or "Manage Sounds…", func = function()
                     panel:SelectTab(index)
                 end } },
             })
         else
             panel:SelectTab(index)
         end
-    end, isSounds and "Manage sound packs and custom sounds."
-        or ("Open " .. text))
+    end, isSounds and (L.NAV_SOUNDS_TOOLTIP or "Manage sound packs and custom sounds.")
+        or OpenTooltip(text))
     button:RegisterForClicks("LeftButtonUp", "RightButtonUp")
     button.tabIndex, button.tabRow, button.tabCol = index, row, col
-    button.isManagement = BLU.OptionsTabs[index].section == "management"
+    button.isManagement = tab.section == "management"
     button.text = button.label
     button.label:SetJustifyH("LEFT")
     if icon then
@@ -210,7 +216,7 @@ function Tabs:CreateCombatSegments(host, pager, labels, columns)
     bar.buttons, bar.dividers = {}, {}
     columns = columns or #labels
     for index, text in ipairs(labels) do
-        local button = CreateSquareButton(bar, text, function() pager:SetPage(index) end, "Open " .. text)
+        local button = CreateSquareButton(bar, text, function() pager:SetPage(index) end, OpenTooltip(text))
         button.segmented = true
         button.border:Hide()
         button.underline = button:CreateTexture(nil, "OVERLAY")

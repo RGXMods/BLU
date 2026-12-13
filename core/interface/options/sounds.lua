@@ -133,7 +133,7 @@ function BLU.RefreshSoundPackUI()
     local soundsContent = nil
     if type(BLU.OptionsTabs) == "table" then
         for index, tabInfo in ipairs(BLU.OptionsTabs) do
-            if tabInfo and (tabInfo.text == "Sounds" or tabInfo.create == BLU.CreateSoundsPanel) then
+            if tabInfo.id == "sounds" then
                 soundsContent = BLU.OptionsPanel.contents[index]
                 break
             end
@@ -180,7 +180,7 @@ function BLU.CreateSoundsPanel(panel)
     pageBg:SetColorTexture(BLU.Color("fill", 0.04, 0.06, 0.08, 0.35))
 
     BLU.CreatePageHeader(content, {
-        title = "Sounds",
+        title = BLU:Loc("SOUNDS_TAB"),
         icon = "Interface\\Icons\\INV_Misc_Bell_01",
         description = "Installed packs and per-profile sounds",
     })

@@ -228,10 +228,12 @@ function BLU.CreateGeneralPanel(panel)
 
     local RGX = _G.RGXFramework
     local volumeSlider
+    local label = "Channel Volume"
+    if BLU.Loc then label = BLU:Loc("CHANNEL_VOLUME") end
     RGX:GetDesign():WithTheme({ primary = BLU.Modules.design.Colors.Primary }, function()
         volumeSlider = RGX:GetUI():CreateSlider(soundSection.content, {
             key = "volume",
-            label = "Channel Volume",
+            label = label,
             storage = volumeStorage,
             min = 0,
             max = 100,
@@ -245,16 +247,13 @@ function BLU.CreateGeneralPanel(panel)
     -- Fill the Sound Output card instead of leaving dead space beside a
     -- fixed-width track. The framework slider re-places its thumb, fill and
     -- reset button from the control's current width on every resize.
-    if volumeSlider.label then
-        volumeSlider.label:SetText(BLU:Loc("CHANNEL_VOLUME"))
-    end
     volumeSlider:ClearAllPoints()
     volumeSlider:SetPoint("TOPLEFT", soundSection.content, "TOPLEFT", 8, -120)
     volumeSlider:SetPoint("TOPRIGHT", soundSection.content, "TOPRIGHT", -8, -120)
     volumeSlider:EnableMouse(true)
     volumeSlider:SetScript("OnEnter", function(self)
         GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-        GameTooltip:SetText(BLU:Loc("CHANNEL_VOLUME"), 1, 1, 1)
+        GameTooltip:SetText(label, 1, 1, 1)
         GameTooltip:AddLine(BLU:Loc("GENERAL_CHANNEL_VOLUME_TOOLTIP"), 0.82, 0.82, 0.82, true)
         GameTooltip:Show()
     end)

@@ -42,6 +42,16 @@ function BLU.GetOptionIcon(key)
     return (overrides and overrides[key]) or OPTION_ICONS[key] or OPTION_ICONS.reserved
 end
 
+-- Tab IDs are independent of display text and of position in a client's grid.
+local TAB_LABELS = {
+    general = "GENERAL_TAB", profiles = "PROFILES_TAB", sounds = "SOUNDS_TAB", textures = "TEXTURES_TAB",
+    levelup = "LEVELUP_TAB", quest = "QUEST_TAB", reputation = "EVENT_REPUTATION", renownrank = "EVENT_RENOWN",
+    combat = "COMBAT_TAB", encounter = "BOSSES_TAB", honorrank = "HONOR_TAB", delvecompanion = "DELVE_TAB",
+    achievement = "EVENT_ACHIEVEMENT", battlepet = "BATTLEPETS_TAB", collectibles = "COLLECTIONS_TAB",
+    housing = "HOUSING_TAB", loot = "LOOT_TAB", prey = "PREY_TAB", tradingpost = "TRADINGPOST_TAB",
+    music = "SOUND_CHANNEL_MUSIC", hardcore = "HARDCORE_TAB", profession = "PROFESSIONS_TAB",
+}
+
 local TAB_BUTTON_WIDTH_CORE = 94
 local TAB_BUTTON_WIDTH_WIDE = 100
 local TAB_BUTTON_HEIGHT = 22
@@ -280,7 +290,8 @@ local function CreateComingSoonPanel(panel, tabName)
 
     local title = titleBar:CreateFontString(nil, "OVERLAY", "GameFontNormal")
     title:SetPoint("LEFT", icon, "RIGHT", 8, 0)
-    title:SetText(BLU.Hex() .. tabName .. "|r")
+    local titleKey = TAB_LABELS[tabName:lower()]
+    title:SetText(BLU.Hex() .. (titleKey and BLU:Loc(titleKey) or tabName) .. "|r")
 
     local section = BLU.Modules.design:CreateSection(content, "Coming Soon", "Interface\\Icons\\INV_Misc_Note_05")
     section:SetPoint("TOPLEFT", titleBar, "BOTTOMLEFT", 0, -10)
@@ -372,7 +383,8 @@ end
 
 -- Create a tab button (alpha.3 style)
 function BLU.CreateTabButton(parent, text, index, row, col, panel, icon)
-    local buttonName = "BLUTab" .. tostring(index) .. text:gsub("%W", "")
+    local tab = BLU.OptionsTabs and BLU.OptionsTabs[index]
+    local buttonName = "BLUTab" .. tostring(index) .. (tab and tab.id or "")
     local button = CreateFrame("Button", buttonName, parent)
     button:SetSize(TAB_BUTTON_WIDTH_CORE, TAB_BUTTON_HEIGHT)
     button.tabRow = row
@@ -557,9 +569,7 @@ function BLU.CreateTabButton(parent, text, index, row, col, panel, icon)
     return button
 end
 
-function Tabs:Init()
-    BLU:PrintDebug("[Tabs] Initializing tab system (alpha.3 style)")
-    
+local function RetailFeatures()
     -- Tab configuration - defined here so panel creation functions are available
     -- Helpers for coming-soon panels so each tab gets the same styled placeholder
     local function combatPanel(p)
@@ -572,12 +582,7 @@ function Tabs:Init()
 
     local function lootPanel(p) CreateComingSoonPanel(p, "Loot") end
     local function preyPanel(p) CreateComingSoonPanel(p, "Prey") end
-    BLU.OptionsTabs = {
-        -- Management
-        {text = "General",      create = BLU.CreateGeneralPanel,   row = 1, col = 1, section = "management", icon = BLU.GetOptionIcon("general")},
-        {text = "Profiles",     create = BLU.CreateProfilesPanel,  row = 1, col = 2, section = "management", icon = BLU.GetOptionIcon("profiles")},
-        {text = "Sounds",       create = BLU.CreateSoundsPanel,    row = 1, col = 3, section = "management", icon = BLU.GetOptionIcon("sounds")},
-        {text = "Textures",     create = function() end, row = 1, col = 4, section = "management", greyed = true, icon = "Interface\\Icons\\INV_Misc_QuestionMark"},
+    return {
         -- Feature row 1
         {text = "Level Up",     eventType = "levelup",             row = 1, col = 1, feature = "levelup", icon = BLU.GetOptionIcon("levelup")},
         {text = "Quest",        eventType = "quest",               row = 1, col = 2, feature = "quest", icon = BLU.GetOptionIcon("quest")},
@@ -597,8 +602,25 @@ function Tabs:Init()
         {text = "Trading Post", eventType = "tradingpost", row = 4, col = 3, feature = "tradingpost", icon = BLU.GetOptionIcon("tradingpost")},
         {text = "Music", create = BLU.CreateCombatPagePanel, pageKind = "music", row = 4, col = 4, feature = "music", icon = BLU.GetOptionIcon("music")},
     }
-    
-    BLU:PrintDebug("[Tabs] Registered " .. #BLU.OptionsTabs .. " tabs")
+end
+
+function Tabs:Init(features)
+    local tabs = {
+        {id = "general", text = "General", create = BLU.CreateGeneralPanel, row = 1, col = 1, section = "management", icon = BLU.GetOptionIcon("general")},
+        {id = "profiles", text = "Profiles", create = BLU.CreateProfilesPanel, row = 1, col = 2, section = "management", icon = BLU.GetOptionIcon("profiles")},
+        {id = "sounds", text = "Sounds", create = BLU.CreateSoundsPanel, row = 1, col = 3, section = "management", icon = BLU.GetOptionIcon("sounds")},
+        {id = "textures", text = "Textures", create = function() end, row = 1, col = 4, section = "management", greyed = true, icon = BLU.GetOptionIcon("reserved")},
+    }
+    for _, tab in ipairs(features or RetailFeatures()) do
+        tab.id = tab.feature
+        tabs[#tabs + 1] = tab
+    end
+    for _, tab in ipairs(tabs) do
+        local key = tab.labelKey or TAB_LABELS[tab.id]
+        if key and BLU.Loc then tab.text = BLU:Loc(key) end
+    end
+    BLU.OptionsTabs = tabs
+    BLU:PrintDebug("[Tabs] Registered " .. #tabs .. " tabs")
 end
 
 -- Register module

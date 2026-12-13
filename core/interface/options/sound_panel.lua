@@ -957,12 +957,12 @@ function BLU.CreateEventSoundPanel(panel, eventType, eventName)
 		honorrank = "Honor milestones, gains and PvP victories",
 	}
 	local header = BLU.CreatePageHeader(content, {
-		title = eventName .. " Sounds",
+		title = BLU:Loc("EVENT_SOUNDS_TITLE", eventName),
 		icon = BLU.GetOptionIcon(eventType),
 		module = eventType,
 		loadName = EVENT_MODULE_MAP[eventType] or eventType,
 		legacyToggle = eventType == "tradingpost" and BLU.ModuleLegacyToggles.tradingpost or nil,
-		description = descriptions[eventType] or ("A sound for " .. eventName),
+		description = descriptions[eventType] or BLU:Loc("EVENT_SOUND_DESCRIPTION", eventName),
 	})
 
 	local dropY = -56
@@ -1006,7 +1006,7 @@ function BLU.CreateEventSoundPanel(panel, eventType, eventName)
 	elseif eventType == "tradingpost" then
 		CreateSoundDropdown(content, eventType, "Trading Post Reward Sound", dropY)
 	elseif eventType == "honorrank" and BLU.Catalog and BLU.Catalog.target == "forever" then
-		CreateSoundDropdown(content, eventType, eventName .. " Sound", dropY)
+		CreateSoundDropdown(content, eventType, BLU:Loc("EVENT_SOUND_LABEL", eventName), dropY)
 		CreateSoundDropdown(content, eventType, "Honor Gained Sound", dropY - stride, "honorgain")
 		CreateSoundDropdown(content, eventType, "PvP Victory Sound", dropY - 2 * stride, "pvpvictory")
 	elseif eventType == "delvecompanion" then
@@ -1017,12 +1017,12 @@ function BLU.CreateEventSoundPanel(panel, eventType, eventName)
 		CreateSoundDropdown(content, eventType, "Task Complete Sound", dropY)
 		CreateSoundDropdown(content, eventType, "Task Progress Sound", dropY - stride, "achievementprogress")
 	elseif eventType == "battlepet" then
-		CreateSoundDropdown(content, eventType, eventName .. " Level-Up Sound", dropY)
+		CreateSoundDropdown(content, eventType, BLU:Loc("BATTLEPET_LEVEL_SOUND"), dropY)
 		CreateSoundDropdown(content, eventType, "Pet Capture Sound", dropY - stride, "petcapture")
 	elseif eventType == "reputation" and BLU.CreateReputationSoundContent then
 		BLU.CreateReputationSoundContent(content, header)
 	else
-		CreateSoundDropdown(content, eventType, eventName .. " Sound", dropY)
+		CreateSoundDropdown(content, eventType, BLU:Loc("EVENT_SOUND_LABEL", eventName), dropY)
 	end
 end
 

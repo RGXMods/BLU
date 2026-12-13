@@ -327,3 +327,5 @@ L.DEBUG_HOUSING_LEVEL_UP = "Wohnsitz-Stufe erhöht: %d -> %d"
 L.DEBUG_HOUSING_REWARDS_RECEIVED = "Wohnsitz-Belohnungen für Stufe %d erhalten"
 L.DEBUG_HOUSING_DECOR_COLLECTED = "Wohnsitz-Dekoration gesammelt: %s"
 L.DEBUG_COLLECTIBLE_ACQUIRED = "Sammlungsstück erhalten: %s"
+
+L.CHANGELOG_LABELS = "Jeder Optionsreiter, jede Soundsteuerung und jede Profilmeldung folgt jetzt der Sprache deines Spielclients."

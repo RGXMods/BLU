@@ -327,3 +327,5 @@ L.DEBUG_HOUSING_LEVEL_UP = "Nível de habitação aumentou: %d -> %d"
 L.DEBUG_HOUSING_REWARDS_RECEIVED = "Recompensas de habitação recebidas para o nível %d"
 L.DEBUG_HOUSING_DECOR_COLLECTED = "Decoração de habitação recolhida: %s"
 L.DEBUG_COLLECTIBLE_ACQUIRED = "Colecionável adquirido: %s"
+
+L.CHANGELOG_LABELS = "Cada separador de opções, controlo de som e mensagem de perfil segue agora o idioma do seu cliente."

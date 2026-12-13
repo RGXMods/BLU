@@ -17,7 +17,7 @@ BLU.Modules = BLU.Modules or {}
 BLU.Modules["options"] = Options
 
 -- Keep this synchronized with BLU.toc and the top of docs/CHANGES.md.
-local CURRENT_CHANGELOG_VERSION = "v9.1.10"
+local CURRENT_CHANGELOG_VERSION = "v9.1.11"
 
 function Options:OpenDebugDialog()
     local UI = _G.RGXFramework and _G.RGXFramework:GetUI()
@@ -63,9 +63,7 @@ function Options:ShowCurrentChangelog()
         dialog:SetPoint("CENTER", UIParent, "CENTER", 0, 0)
         local notes = UI:CreateLabel(dialog, {
             text = "• " .. table.concat({
-                BLU:Loc("CHANGELOG_DEBUG"),
-                BLU:Loc("CHANGELOG_TEXTURES"),
-                BLU:Loc("CHANGELOG_VOLUME"),
+                BLU:Loc("CHANGELOG_LABELS"),
             }, "\n\n• "),
             width = 588,
             color = "normal",

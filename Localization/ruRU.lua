@@ -327,3 +327,5 @@ L.DEBUG_HOUSING_LEVEL_UP = "Уровень жилья повышен: %d -> %d"
 L.DEBUG_HOUSING_REWARDS_RECEIVED = "Получены награды жилья за уровень %d"
 L.DEBUG_HOUSING_DECOR_COLLECTED = "Предмет декора жилья получен: %s"
 L.DEBUG_COLLECTIBLE_ACQUIRED = "Коллекционный предмет получен: %s"
+
+L.CHANGELOG_LABELS = "Все вкладки настроек, элементы управления звуком и сообщения профиля теперь используют язык клиента."

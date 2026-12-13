@@ -221,7 +221,7 @@ local function checkOptions(addon, ui, env, locale, interface)
     assert(ui.slider.label == L.CHANNEL_VOLUME and ui.slider.storage.volume == 70)
     local dialog = addon.Modules.options:ShowCurrentChangelog()
     assert(dialog.titleText.text == addon:Loc("CHANGELOG_TITLE", version))
-    for _, note in ipairs({ L.CHANGELOG_DEBUG, L.CHANGELOG_TEXTURES, L.CHANGELOG_VOLUME }) do
+    for _, note in ipairs({ L.CHANGELOG_LABELS }) do
         assert(dialog.changelogText.text:find(note, 1, true), locale .. " missing release note")
     end
     checkProfiles(addon, env)

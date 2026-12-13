@@ -17,12 +17,42 @@ BLU.Modules = BLU.Modules or {}
 BLU.Modules["options"] = Options
 
 -- Keep this synchronized with BLU.toc and the top of docs/CHANGES.md.
-local CURRENT_CHANGELOG_VERSION = "v9.1.9"
+local CURRENT_CHANGELOG_VERSION = "v9.1.10"
 local CURRENT_CHANGELOG = "• " .. table.concat({
     "Every options label, command reply, welcome message and minimap tooltip now follows your WoW client language.",
     "Full native coverage for German, Spanish (EU and Latin America), French, Italian, Korean, Portuguese (BR and PT), Russian, Simplified Chinese and Traditional Chinese.",
     "English remains the fallback for any string a locale does not provide.",
 }, "\n\n• ")
+
+function Options:OpenDebugDialog()
+    local UI = _G.RGXFramework and _G.RGXFramework:GetUI()
+    if not UI or type(UI.CreateConfigDialog) ~= "function" then
+        BLU:Print("Debug panel is unavailable until RGX-Framework is loaded.")
+        return
+    end
+    local dialog = self.debugDialog
+    if not dialog then
+        dialog = UI:CreateConfigDialog(UIParent, {
+            name = "BLUDebugDialog",
+            title = "Debug",
+            width = 660,
+            height = 480,
+        })
+        dialog:SetPoint("CENTER")
+        BLU.CreateDebugPanel(dialog)
+        self.debugDialog = dialog
+        if type(UISpecialFrames) == "table" then
+            local listed = false
+            for _, name in ipairs(UISpecialFrames) do
+                if name == "BLUDebugDialog" then listed = true break end
+            end
+            if not listed then table.insert(UISpecialFrames, "BLUDebugDialog") end
+        end
+    end
+    dialog:Show()
+    if dialog.Raise then dialog:Raise() end
+    return dialog
+end
 
 function Options:ShowCurrentChangelog()
     local UI = _G.RGXFramework and _G.RGXFramework:GetUI()
@@ -227,6 +257,7 @@ function Options:CreateOptionsPanel()
             contactEmail = "donniedice@protonmail.com",
             brandObj = BLU.Modules.design and BLU.Modules.design.GetBrand and BLU.Modules.design:GetBrand() or nil,
             onVersionClick = function() Options:ShowCurrentChangelog() end,
+            onDebug = function() Options:OpenDebugDialog() end,
         })
         header:HookScript("OnHide", function()
             if Options.changelogDialog then Options.changelogDialog:Hide() end

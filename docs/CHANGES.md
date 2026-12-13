@@ -1,3 +1,8 @@
+# v9.1.10 - 2026-12-13
+
+- Debug moved to the header bug button; the management slot now shows a greyed Textures placeholder.
+- Channel Volume label localized.
+
 # v9.1.9 - 2026-12-12 — every locale speaks BLU
 
 - Full native coverage for 11 client languages: German, Latin American and European Spanish, French, Italian, Korean, Brazilian and European Portuguese, Russian, Simplified Chinese and Traditional Chinese, with English fallback.

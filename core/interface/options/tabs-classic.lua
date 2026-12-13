@@ -72,7 +72,7 @@ function Tabs:Init()
         {text = "General",      create = BLU.CreateGeneralPanel,   row = 1, col = 1, section = "management", icon = BLU.GetOptionIcon("general")},
         {text = "Profiles",     create = BLU.CreateProfilesPanel,  row = 1, col = 2, section = "management", icon = BLU.GetOptionIcon("profiles")},
         {text = "Sounds",       create = BLU.CreateSoundsPanel,    row = 1, col = 3, section = "management", icon = BLU.GetOptionIcon("sounds")},
-        {text = "Debug",        create = BLU.CreateDebugPanel,     row = 1, col = 4, section = "management", icon = BLU.GetOptionIcon("debug")},
+        {text = "Textures",     create = function() end, row = 1, col = 4, section = "management", greyed = true, icon = "Interface\\Icons\\INV_Misc_QuestionMark"},
         {text = "Level Up", eventType = "levelup", row = fullGrid and 1 or 3, col = fullGrid and 1 or 2, feature = "levelup", icon = BLU.GetOptionIcon("levelup")},
         {text = "Quest",        eventType = "quest",               row = 1, col = 2, feature = "quest", icon = BLU.GetOptionIcon("quest")},
         {text = "Reputation", eventType = "reputation", row = fullGrid and 1 or 3, col = fullGrid and 3 or 1, feature = "reputation", icon = BLU.GetOptionIcon("reputation")},

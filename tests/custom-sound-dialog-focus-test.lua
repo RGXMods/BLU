@@ -51,13 +51,17 @@ end
 
 local added, addError = nil, nil
 local scheduled = {}
-local label = function() return frame() end
 local buttons = {}
 local ui = {
-  CreateLabel = function() return label() end,
-  CreateConfigDialog = function()
+  CreateLabel = function(_, _, opts)
+    local widget = frame()
+    widget.text = opts.text
+    return widget
+  end,
+  CreateConfigDialog = function(_, _, opts)
     local dialog = frame()
     dialog.closeButton = frame()
+    dialog.title = opts.title
     return dialog
   end,
   CreateTextInput = function()
@@ -98,6 +102,15 @@ local BLU = {
 }
 _G.BLU = BLU
 _G.RGXFramework = { GetUI = function() return ui end }
+local framework = os.getenv("RGXFW_PATH") or "../RGX-Framework"
+local locale = "enUS"
+GetLocale = function() return locale end
+local function loadLocale()
+  assert(loadfile(framework .. "/libraries/locale/locale.lua"))("RGX-Framework", { RegisterModule = function() end })
+  assert(loadfile("Localization/enUS.lua"))("BLU")
+  assert(loadfile("Localization/deDE.lua"))("BLU")
+end
+loadLocale()
 
 local chunk = assert(loadstring("local BLU, ADDON_PATH, RGXFramework, ADD, CANCEL = ...\n" .. body .. "\nreturn ShowAddSoundDialog"))
 local ShowAddSoundDialog = chunk(BLU, "Interface\\AddOns\\BLU\\", _G.RGXFramework, nil, nil)
@@ -139,5 +152,20 @@ input:SetText("   ")
 addButton().onClick()
 check(added == nil, "an empty box is not submitted")
 check(dialog.feedback.text:find("Enter a filename", 1, true), "an empty box explains what to enter")
+
+-- 4. The same dialog renders localized feedback without translating the path.
+locale = "deDE"
+loadLocale()
+BLU._addSoundDialog = nil
+buttons = {}
+ShowAddSoundDialog(frame())
+dialog = BLU._addSoundDialog
+check(dialog.title == "Eigenen Sound hinzufügen", "the dialog title follows the active locale")
+check(dialog.feedback.text == BLU.L.CUSTOM_SOUND_RESTART, "the restart hint follows the active locale")
+addButton().onClick()
+check(dialog.feedback.text == BLU.L.CUSTOM_SOUND_ENTER_PATH, "empty-input feedback follows the active locale")
+dialog.input:SetText("Interface\\AddOns\\MySounds\\test.ogg")
+addButton().onClick()
+check(added == "Interface\\AddOns\\MySounds\\test.ogg", "localized Add passes the exact file path")
 
 print("custom-sound-dialog-focus-test OK")

@@ -327,3 +327,5 @@ L.DEBUG_HOUSING_LEVEL_UP = "家园等级提升：%d -> %d"
 L.DEBUG_HOUSING_REWARDS_RECEIVED = "已领取 %d 级家园奖励"
 L.DEBUG_HOUSING_DECOR_COLLECTED = "已收集家园装饰：%s"
 L.DEBUG_COLLECTIBLE_ACQUIRED = "已获得收藏品：%s"
+
+L.CHANGELOG_LABELS = "所有选项选项卡、音效控件和配置文件消息现在都会使用客户端语言。"

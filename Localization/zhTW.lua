@@ -327,3 +327,5 @@ L.DEBUG_HOUSING_LEVEL_UP = "房屋等級提升：%d -> %d"
 L.DEBUG_HOUSING_REWARDS_RECEIVED = "已獲得等級 %d 的房屋獎勵"
 L.DEBUG_HOUSING_DECOR_COLLECTED = "已收集房屋裝飾：%s"
 L.DEBUG_COLLECTIBLE_ACQUIRED = "已獲得收藏品：%s"
+
+L.CHANGELOG_LABELS = "所有選項分頁、音效控制項和設定檔訊息現在都會使用用戶端語言。"

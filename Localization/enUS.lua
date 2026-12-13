@@ -399,3 +399,5 @@ L["DEBUG_HOUSING_LEVEL_UP"] = "Housing level increased: %d -> %d"
 L["DEBUG_HOUSING_REWARDS_RECEIVED"] = "Housing rewards received for level %d"
 L["DEBUG_HOUSING_DECOR_COLLECTED"] = "Housing decor collected: %s"
 L["DEBUG_COLLECTIBLE_ACQUIRED"] = "Collectible acquired: %s"
+
+L["CHANGELOG_LABELS"] = "Every options tab, sound control and profile message now follows your client language."

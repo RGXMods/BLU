@@ -327,3 +327,5 @@ L.DEBUG_HOUSING_LEVEL_UP = "주택 레벨 상승: %d -> %d"
 L.DEBUG_HOUSING_REWARDS_RECEIVED = "%d레벨 주택 보상 수령"
 L.DEBUG_HOUSING_DECOR_COLLECTED = "주택 장식 수집: %s"
 L.DEBUG_COLLECTIBLE_ACQUIRED = "수집품 획득: %s"
+
+L.CHANGELOG_LABELS = "이제 모든 옵션 탭, 사운드 조절 및 프로필 메시지가 클라이언트 언어로 표시됩니다."

@@ -1,3 +1,8 @@
+# v9.1.11 - 2026-12-13
+
+- Every remaining options tab, sound control and profile message follows your client language; the in-game changelog and debug panel use the same locale keys.
+- No saved settings, sound files or profile formats changed.
+
 # v9.1.10 - 2026-12-13
 
 - Debug moved to the header bug button; the management slot now shows a greyed Textures placeholder.

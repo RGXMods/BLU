@@ -171,7 +171,7 @@ end
 
 local function ApplyPresetToProfile(profileName, presetSettings)
  if type(profileName) ~= "string" or profileName == "" then
- return false, "Select a profile first."
+ return false, BLU:Loc("PROFILE_SELECT_FIRST")
  end
 
  local raw = GetRawDB()
@@ -210,8 +210,8 @@ end
 
 local PROFILE_PRESETS = {
     {
-        name = "donniedice's Preset",
-        description = "donniedice's favorite sound selections and options for BLU.",
+        nameKey = "PROFILE_PRESET_DONNIEDICE",
+        descriptionKey = "PROFILE_PRESET_DONNIEDICE_INFO",
         settings = {
             -- System & Logic
             enabled               = true,
@@ -256,73 +256,16 @@ local PROFILE_PRESETS = {
             },
         },
     },
-    {
-        name = "Future Preset 1",
-        description = "Placeholder for a future custom profile configuration.",
-        disabled = true,
-        settings = {},
-    },
-    {
-        name = "Future Preset 2",
-        description = "Placeholder for a future custom profile configuration.",
-        disabled = true,
-        settings = {},
-    },
-    {
-        name = "Future Preset 3",
-        description = "Placeholder for a future custom profile configuration.",
-        disabled = true,
-        settings = {},
-    },
-    {
-        name = "Future Preset 4",
-        description = "Placeholder for a future custom profile configuration.",
-        disabled = true,
-        settings = {},
-    },
-    {
-        name = "Future Preset 5",
-        description = "Placeholder for a future custom profile configuration.",
-        disabled = true,
-        settings = {},
-    },
-    {
-        name = "Future Preset 6",
-        description = "Placeholder for a future custom profile configuration.",
-        disabled = true,
-        settings = {},
-    },
-    {
-        name = "Future Preset 7",
-        description = "Placeholder for a future custom profile configuration.",
-        disabled = true,
-        settings = {},
-    },
-    {
-        name = "Future Preset 8",
-        description = "Placeholder for a future custom profile configuration.",
-        disabled = true,
-        settings = {},
-    },
-    {
-        name = "Future Preset 9",
-        description = "Placeholder for a future custom profile configuration.",
-        disabled = true,
-        settings = {},
-    },
-    {
-        name = "Future Preset 10",
-        description = "Placeholder for a future custom profile configuration.",
-        disabled = true,
-        settings = {},
-    },
-    {
-        name = "Future Preset 11",
-        description = "Placeholder for a future custom profile configuration.",
-        disabled = true,
-        settings = {},
-    },
 }
+
+for slot = 1, 11 do
+    PROFILE_PRESETS[#PROFILE_PRESETS + 1] = {
+        nameKey = "PROFILE_PRESET_FUTURE",
+        descriptionKey = "PROFILE_PRESET_FUTURE_INFO",
+        slot = slot,
+        disabled = true,
+    }
+end
 
 -- Two rows of three per page, matching SQP's framework profile card.
 local PRESETS_PER_PAGE = 6
@@ -352,10 +295,10 @@ end
 
 local function EnsurePopupConfig(targetPanel)
     StaticPopupDialogs["BLU_PROFILE_CREATE"] = {
-        text = "Create a new BLU profile",
-        subText = "Enter a unique profile name.",
-        button1 = "Create",
-        button2 = "Cancel",
+        text = BLU:Loc("PROFILE_CREATE_TITLE"),
+        subText = BLU:Loc("PROFILE_CREATE_INFO"),
+        button1 = BLU:Loc("PROFILE_CREATE_ACTION"),
+        button2 = BLU:Loc("ACTION_CANCEL"),
         enterClicksFirstButton = true,
         EditBoxOnEnterPressed = PopupEditBoxAccept,
         hasEditBox = true,
@@ -390,13 +333,13 @@ local function EnsurePopupConfig(targetPanel)
             end
 
             if profileName == "Default" then
-                BLU:Print("'Default' is a reserved name. Please choose a different name.")
+                BLU:Print(BLU:Loc("PROFILE_NAME_RESERVED", "Default"))
                 return
             end
 
             local raw = GetRawDB()
  if raw.profiles and raw.profiles[profileName] then
-                BLU:Print("Profile already exists: " .. tostring(profileName))
+                BLU:Print(BLU:Loc("PROFILE_NAME_EXISTS", profileName))
                 return
             end
 
@@ -404,7 +347,7 @@ local function EnsurePopupConfig(targetPanel)
                 BLU:PrintDebug("[Options/Profiles] Created profile: " .. tostring(profileName))
                 RefreshProfileUIDeferred(profileName)
             else
-                BLU:Print("Failed to create profile: " .. tostring(profileName))
+                BLU:Print(BLU:Loc("PROFILE_CREATE_FAILED", profileName))
             end
         end,
         timeout = 0,
@@ -414,10 +357,10 @@ local function EnsurePopupConfig(targetPanel)
     }
 
     StaticPopupDialogs["BLU_PROFILE_RENAME"] = {
-        text = "Rename the selected BLU profile",
-        subText = "Enter a new profile name.",
-        button1 = "Rename",
-        button2 = "Cancel",
+        text = BLU:Loc("PROFILE_RENAME_TITLE"),
+        subText = BLU:Loc("PROFILE_RENAME_INFO"),
+        button1 = BLU:Loc("RENAME_PROFILE"),
+        button2 = BLU:Loc("ACTION_CANCEL"),
         enterClicksFirstButton = true,
         EditBoxOnEnterPressed = PopupEditBoxAccept,
         hasEditBox = true,
@@ -439,22 +382,22 @@ local function EnsurePopupConfig(targetPanel)
             local newName = (editBox and editBox:GetText() or ""):gsub("^%s+", ""):gsub("%s+$", "")
 
             if not oldName or oldName == "" or newName == "" then
-                BLU:Print("Select a profile and enter a new name.")
+                BLU:Print(BLU:Loc("PROFILE_RENAME_REQUIRED"))
                 return
             end
 
             if oldName == "Default" then
-                BLU:Print("'Default' is a permanent profile and cannot be renamed.")
+                BLU:Print(BLU:Loc("CANNOT_RENAME_DEFAULT"))
                 return
             end
 
             if newName == "Default" then
-                BLU:Print("'Default' is a reserved name. Please choose a different name.")
+                BLU:Print(BLU:Loc("PROFILE_NAME_RESERVED", "Default"))
                 return
             end
 
             if GetRawDB().profiles and GetRawDB().profiles[newName] then
-                BLU:Print("Profile already exists: " .. tostring(newName))
+                BLU:Print(BLU:Loc("PROFILE_NAME_EXISTS", newName))
                 return
             end
 
@@ -462,7 +405,7 @@ local function EnsurePopupConfig(targetPanel)
                 BLU:PrintDebug("[Options/Profiles] Renamed profile: " .. tostring(oldName) .. " → " .. tostring(newName))
                 RefreshProfileUIDeferred(newName)
             else
-                BLU:Print("Failed to rename profile: " .. tostring(oldName))
+                BLU:Print(BLU:Loc("PROFILE_RENAME_FAILED", oldName))
             end
         end,
         timeout = 0,
@@ -472,18 +415,18 @@ local function EnsurePopupConfig(targetPanel)
     }
 
     StaticPopupDialogs["BLU_PROFILE_DELETE"] = {
-        text = "Delete the selected BLU profile?",
-        subText = "This removes the saved profile data.",
-        button1 = "Delete",
-        button2 = "Cancel",
+        text = BLU:Loc("PROFILE_DELETE_TITLE"),
+        subText = BLU:Loc("PROFILE_DELETE_INFO"),
+        button1 = BLU:Loc("DELETE_PROFILE"),
+        button2 = BLU:Loc("ACTION_CANCEL"),
         OnAccept = function(_, data)
             if not data or data == "" then
-                BLU:Print("Select a profile first.")
+                BLU:Print(BLU:Loc("PROFILE_SELECT_FIRST"))
                 return
             end
 
             if data == "Default" then
-                BLU:Print("Default cannot be deleted.")
+                BLU:Print(BLU:Loc("CANNOT_DELETE_DEFAULT"))
                 return
             end
 
@@ -491,7 +434,7 @@ local function EnsurePopupConfig(targetPanel)
                 BLU:PrintDebug("[Options/Profiles] Deleted profile: " .. tostring(data))
                 RefreshProfileUI(GetActiveProfileName() or "Default")
             else
-                BLU:Print("Failed to delete profile: " .. tostring(data))
+                BLU:Print(BLU:Loc("PROFILE_DELETE_FAILED", data))
             end
         end,
         OnShow = function(self)
@@ -504,21 +447,22 @@ local function EnsurePopupConfig(targetPanel)
     }
 
     StaticPopupDialogs["BLU_PROFILE_APPLY_PRESET"] = {
-        text = "Apply preset to \"%s\"?",
-        subText = "This will overwrite all settings on the selected profile.",
-        button1 = "Apply",
-        button2 = "Cancel",
+        text = BLU:Loc("PROFILE_APPLY_TITLE"),
+        subText = BLU:Loc("PROFILE_APPLY_INFO"),
+        button1 = BLU:Loc("PROFILE_APPLY_ACTION"),
+        button2 = BLU:Loc("ACTION_CANCEL"),
         OnAccept = function(_, data)
             if not data or not data.profileName or not data.preset then
-                BLU:Print("[Profiles] Preset apply: missing data.")
+                BLU:Print(BLU:Loc("INVALID_PROFILE_DATA"))
                 return
             end
-            BLU:Print("[Profiles] Applying preset '" .. tostring(data.preset.name) .. "' to profile: '" .. tostring(data.profileName) .. "' (active: '" .. tostring(GetActiveProfileName()) .. "')")
+            BLU:Print(BLU:Loc("PROFILE_APPLYING", BLU:Loc(data.preset.nameKey), tostring(data.profileName),
+                GetActiveProfileName() or "Default"))
             local ok, err = ApplyPresetToProfile(data.profileName, data.preset.settings)
             if ok then
-                BLU:Print("[Profiles] Preset applied successfully.")
+                BLU:Print(BLU:Loc("PROFILE_APPLIED", data.profileName))
             else
-                BLU:Print("[Profiles] Preset apply failed: " .. tostring(err))
+                BLU:Print(BLU:Loc("PROFILE_APPLY_FAILED", tostring(err)))
             end
             RefreshProfileUI(data.profileName)
         end,
@@ -532,10 +476,10 @@ local function EnsurePopupConfig(targetPanel)
     }
 
     StaticPopupDialogs["BLU_PROFILE_RESET"] = {
-        text = "Reset the active BLU profile?",
-        subText = "This restores the current profile to defaults.",
-        button1 = "Reset",
-        button2 = "Cancel",
+        text = BLU:Loc("PROFILE_RESET_TITLE"),
+        subText = BLU:Loc("PROFILE_RESET_INFO"),
+        button1 = BLU:Loc("PROFILE_RESET_ACTION"),
+        button2 = BLU:Loc("ACTION_CANCEL"),
         OnAccept = function()
             local activeProfile = GetActiveProfileName() or "Default"
             ApplyPresetToProfile(activeProfile, {})
@@ -577,7 +521,7 @@ function BLU.CreateProfilesPanel(panel)
     local header = BLU.CreatePageHeader(content, {
         title = BLU:Loc("PROFILES_TAB"),
         icon = "Interface\\Icons\\Ability_Marksmanship",
-        description = "Create, switch, and manage saved sound profiles",
+        description = BLU:Loc("PROFILES_DESCRIPTION"),
     })
 
     local cardsHost = CreateFrame("Frame", nil, content)
@@ -590,7 +534,7 @@ function BLU.CreateProfilesPanel(panel)
     -- bottom border stays inside the fixed tab-strip viewport.
     local cardsCanvas = BLU.Modules.design:CreateOptionsScrollPage(cardsHost, 262)
 
-    local mainSection = BLU.Modules.design:CreateSection(cardsCanvas, "Saved Profiles", "Interface\\Icons\\Ability_Marksmanship")
+    local mainSection = BLU.Modules.design:CreateSection(cardsCanvas, BLU:Loc("PROFILE_SAVED_TITLE"), "Interface\\Icons\\Ability_Marksmanship")
     mainSection:SetPoint("TOPLEFT", 0, 0)
     mainSection:SetPoint("TOPRIGHT", 0, 0)
 
@@ -605,7 +549,7 @@ function BLU.CreateProfilesPanel(panel)
 
     local profileDropdownLabel = mainSection.content:CreateFontString(nil, "OVERLAY", "GameFontNormal")
     profileDropdownLabel:SetPoint("TOPLEFT", activeHighlight, "TOPRIGHT", 12, -12)
-    profileDropdownLabel:SetText(BLU.Hex() .. "Profile|r")
+    profileDropdownLabel:SetText(BLU.Hex() .. BLU:Loc("PROFILE_LABEL") .. "|r")
 
     local profileDropdown = CreateFrame("Frame", "BLUProfilesDropdown", mainSection.content, "UIDropDownMenuTemplate")
     profileDropdown:SetPoint("TOPLEFT", profileDropdownLabel, "BOTTOMLEFT", -15, -4)
@@ -658,7 +602,7 @@ function BLU.CreateProfilesPanel(panel)
     local currentProfileLabel = activeHighlight:CreateFontString(nil, "OVERLAY", "GameFontNormal")
     currentProfileLabel:SetPoint("TOPLEFT", activeHighlight, "TOPLEFT", 12, -12)
     currentProfileLabel:SetTextColor(BLU.TextColor("subtext"))
-    currentProfileLabel:SetText("Active")
+    currentProfileLabel:SetText(BLU:Loc("CURRENT_PROFILE"))
 
     local currentProfileValue = activeHighlight:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
     currentProfileValue:SetPoint("TOPLEFT", currentProfileLabel, "BOTTOMLEFT", 0, -2)
@@ -676,15 +620,15 @@ function BLU.CreateProfilesPanel(panel)
     local actionButtonWidth = 84
     local d = BLU.Modules.design
 
-    local createButton = d:CreateActionButton(mainSection.content, "Create", actionButtonWidth, 22,
-        "Create Profile", "Create a new empty profile with a unique name.")
+    local createButton = d:CreateActionButton(mainSection.content, BLU:Loc("PROFILE_CREATE_ACTION"), actionButtonWidth, 22,
+        BLU:Loc("PROFILE_CREATE_TITLE"), BLU:Loc("PROFILE_CREATE_INFO"))
     createButton:SetPoint("TOPRIGHT", mainSection.content, "TOPRIGHT", -8, -8)
     createButton:SetScript("OnClick", function()
         StaticPopup_Show("BLU_PROFILE_CREATE")
     end)
 
-    local renameButton = d:CreateActionButton(mainSection.content, "Rename", actionButtonWidth, 22,
-        "Rename Profile", "Rename the currently selected profile.")
+    local renameButton = d:CreateActionButton(mainSection.content, BLU:Loc("RENAME_PROFILE"), actionButtonWidth, 22,
+        BLU:Loc("PROFILE_RENAME_TITLE"), BLU:Loc("PROFILE_RENAME_INFO"))
     renameButton:SetPoint("TOPLEFT", createButton, "BOTTOMLEFT", 0, -6)
     renameButton:SetScript("OnClick", function()
         local selected = panel.profileState.selectedProfile
@@ -692,15 +636,15 @@ function BLU.CreateProfilesPanel(panel)
         StaticPopup_Show("BLU_PROFILE_RENAME", nil, nil, selected)
     end)
 
-    local resetButton = d:CreateActionButton(mainSection.content, "Reset", actionButtonWidth, 22,
-        "Reset Profile", "Restores the active profile to default settings.")
+    local resetButton = d:CreateActionButton(mainSection.content, BLU:Loc("PROFILE_RESET_ACTION"), actionButtonWidth, 22,
+        BLU:Loc("PROFILE_RESET_TITLE"), BLU:Loc("PROFILE_RESET_INFO"))
     resetButton:SetPoint("TOPLEFT", renameButton, "BOTTOMLEFT", 0, -6)
     resetButton:SetScript("OnClick", function()
         StaticPopup_Show("BLU_PROFILE_RESET")
     end)
 
-    local copyActiveButton = d:CreateActionButton(mainSection.content, "Copy", actionButtonWidth, 22,
-        "Duplicate Active Profile", "Creates a copy named 'Copy', then 'Copy 2', 'Copy 3', and so on.")
+    local copyActiveButton = d:CreateActionButton(mainSection.content, BLU:Loc("PROFILE_COPY_ACTION"), actionButtonWidth, 22,
+        BLU:Loc("PROFILE_COPY_ACTION"), BLU:Loc("PROFILE_COPY_INFO"))
     copyActiveButton:SetPoint("TOPLEFT", resetButton, "BOTTOMLEFT", 0, -6)
     copyActiveButton:SetScript("OnClick", function()
         local sourceProfileName = GetActiveProfileName() or "Default"
@@ -710,12 +654,12 @@ function BLU.CreateProfilesPanel(panel)
             BLU:PrintDebug("[Options/Profiles] Copied profile: " .. tostring(sourceProfileName) .. " -> " .. tostring(newProfileName))
             RefreshProfileUI(newProfileName)
         else
-            BLU:Print("Failed to copy profile: " .. tostring(sourceProfileName))
+            BLU:Print(BLU:Loc("PROFILE_COPY_FAILED", sourceProfileName))
         end
     end)
 
     -- ── Presets section: pinned to the page bottom on every flavor ──────────
-    local presetsSection = BLU.Modules.design:CreateSection(cardsCanvas, "Presets", "Interface\\Icons\\INV_Misc_Book_11")
+    local presetsSection = BLU.Modules.design:CreateSection(cardsCanvas, BLU:Loc("PROFILE_PRESETS"), "Interface\\Icons\\INV_Misc_Book_11")
     presetsSection:SetPoint("BOTTOMLEFT", cardsCanvas, "BOTTOMLEFT", 0, 8)
     presetsSection:SetPoint("BOTTOMRIGHT", cardsCanvas, "BOTTOMRIGHT", 0, 8)
     presetsSection:SetHeight(130)
@@ -751,8 +695,9 @@ function BLU.CreateProfilesPanel(panel)
         local col = localIndex % 3
         local row = math.floor(localIndex / 3)
         local host = presetPager and presetPager.frames[pageIndex] or presetsSection.content
+        local name = preset.slot and BLU:Loc(preset.nameKey, preset.slot) or BLU:Loc(preset.nameKey)
         local presetButton = BLU.Modules.design:CreateActionButton(
-            host, preset.name, 180, 22, preset.name, preset.description)
+            host, name, 180, 22, name, BLU:Loc(preset.descriptionKey))
         presetButton:SetPoint("TOPLEFT", 8 + (col * 188), -8 - (row * 30))
         presetButtons[presetIndex] = presetButton
         if preset.disabled then presetButton:Disable() end
@@ -899,7 +844,7 @@ function BLU.CreateProfilesPanel(panel)
                                 deleteButton:SetScript("OnEnter", function(btn)
                                     btn:SetBackdropColor(BLU.Color("fill", 0.2, 0.07, 0.07, 1))
                                     GameTooltip:SetOwner(btn, "ANCHOR_RIGHT")
-                                    GameTooltip:SetText("Delete Profile")
+                                    GameTooltip:SetText(BLU:Loc("DELETE_PROFILE"))
                                     GameTooltip:AddLine(btn.profileName or "", 0.82, 0.82, 0.82, true)
                                     GameTooltip:Show()
                                 end)
@@ -959,8 +904,8 @@ function BLU.CreateProfilesPanel(panel)
         end
         profileButtonText:SetText(tostring(selectedProfile))
         currentProfileValue:SetText(BLU.Hex() .. tostring(activeProfileName) .. "|r")
-        characterProfileLabel:SetText("Character: |cff95a5a6" .. tostring(characterProfileName) .. "|r")
-        profileCount:SetText("Saved: |cffffd700" .. tostring(#profileNames) .. "|r")
+        characterProfileLabel:SetText(BLU:Loc("PROFILE_CHARACTER", characterProfileName))
+        profileCount:SetText(BLU:Loc("PROFILE_COUNT", #profileNames))
     end
 
     panel:SetScript("OnShow", function(self)

@@ -10,11 +10,23 @@ end
 local version = assert(read("BLU.toc"):match("## Version: ([^%s]+)"))
 local function noop() end
 local function withStyle(_, _, build) return build() end
+local function deepCopy(_, value)
+    if type(value) ~= "table" then return value end
+    local copy = {}
+    for key, child in pairs(value) do copy[key] = deepCopy(nil, child) end
+    return copy
+end
 local function widget()
     return setmetatable({
         CreateTexture = widget, CreateFontString = widget,
         SetText = function(self, text) self.text = text end,
+        GetText = function(self) return self.text end,
+        SetScript = function(self, event, fn) self[event] = fn end,
+        GetChildren = noop,
+        GetWidth = function() return 0 end,
+        GetHeight = function() return 0 end,
         GetFont = function() return "font", 11, "" end,
+        Disable = function(self) self.disabled = true end,
         IsShown = function() return true end,
     }, { __index = function(_, key)
         if key:match("^Set") or key == "ClearAllPoints" or key == "HookScript" or key == "EnableMouse"
@@ -26,9 +38,21 @@ local function loadClient(locale, interface, manifest)
     local design = {
         WithStyle = withStyle, WithTheme = withStyle, IsOverride = function() return false end,
         Colors = { Primary = {} }, Backdrops = {},
-        CreateSection = function() local w = widget(); w.content = widget(); return w end,
+        CreateSection = function()
+            local section = widget()
+            section.header, section.content = widget(), widget()
+            return section
+        end,
         CreateCheckbox = function() local w = widget(); w.check = widget(); return w end,
+        CreateOptionsScrollPage = widget,
+        actions = {},
     }
+    function design:CreateActionButton(_, text)
+        local button = widget()
+        button:SetText(text)
+        self.actions[#self.actions + 1] = button
+        return button
+    end
     local ui = {}
     function ui:CreateButton(_, opts)
         local w = widget()
@@ -39,6 +63,12 @@ local function loadClient(locale, interface, manifest)
     function ui:CreateSlider(_, opts) self.slider = opts; return widget() end
     function ui:CreateConfigDialog() local w = widget(); w.titleText = widget(); return w end
     function ui:CreateLabel(_, opts) local w = widget(); w.text = opts.text; return w end
+    function ui:CreatePager(_, opts)
+        local pager = { frames = {}, nav = widget(), prevBtn = widget(), nextBtn = widget() }
+        for i = 1, opts.pages do pager.frames[i] = widget() end
+        pager.prevBtn.label, pager.nextBtn.label = widget(), widget()
+        return pager
+    end
     local addon = {
         Modules = { design = design }, db = {}, PrintDebug = noop,
         Hex = function() return "" end, Color = noop, TextColor = noop,
@@ -49,12 +79,17 @@ local function loadClient(locale, interface, manifest)
         RGXFramework = {
             GetUI = function() return ui end, GetDropdowns = function() return ui end,
             GetDesign = function() return design end,
+            After = function(_, _, callback) callback() end,
+            DeepCopy = deepCopy,
         },
         CreateFrame = widget, hooksecurefunc = noop, GetCVar = function() return "0.7" end,
         StaticPopupDialogs = {}, UIDropDownMenu_SetWidth = noop, UIDropDownMenu_Initialize = noop,
         UIDropDownMenu_SetText = noop, UIDropDownMenu_SetSelectedValue = noop,
     }, { __index = _G })
     env._G = env
+    env.StaticPopup_Show = function(id, textArg, _, data)
+        env.shownPopup = { id = id, textArg = textArg, data = data }
+    end
     setfenv(assert(loadfile(framework .. "/libraries/locale/locale.lua")), env)("RGX-Framework", { RegisterModule = noop })
     for path in manifest:gmatch('<Script file="([^"]+)"') do
         local page = path:match("^core/interface/options/(.+)%.lua$")
@@ -65,10 +100,96 @@ local function loadClient(locale, interface, manifest)
         end
     end
     addon.Modules.tabs:Init()
-    return addon, ui
+    return addon, ui, env
 end
 
-local function checkOptions(addon, ui, locale, interface)
+local function checkProfiles(addon, env)
+    local L = addon.L
+    local raw = { activeProfile = "Default", profiles = { Default = {} } }
+    addon.db._raw = raw
+    local messages = {}
+    function addon:Print(message) messages[#messages + 1] = message end
+    function addon:CreateProfile(name)
+        raw.profiles[name] = {}
+        return true
+    end
+    function addon:RenameProfile(from, to)
+        raw.profiles[to], raw.profiles[from] = assert(raw.profiles[from]), nil
+        return true
+    end
+    function addon:DeleteProfile(name)
+        raw.profiles[name] = nil
+        return true
+    end
+    local copiedFrom, copiedTo
+    function addon:CopyProfile(from, to)
+        copiedFrom, copiedTo = from, to
+        return true
+    end
+
+    addon.CreatePageHeader = function(_, opts)
+        assert(opts.title == L.PROFILES_TAB and opts.description == L.PROFILES_DESCRIPTION)
+        return { bar = widget() }
+    end
+    addon.CreateProfilesPanel(widget())
+    local actions = addon.Modules.design.actions
+    assert(actions[1].text == L.PROFILE_CREATE_ACTION and actions[2].text == L.RENAME_PROFILE)
+    assert(actions[3].text == L.PROFILE_RESET_ACTION and actions[4].text == L.PROFILE_COPY_ACTION)
+    assert(actions[5].text == L.PROFILE_PRESET_DONNIEDICE and not actions[5].disabled)
+    assert(actions[6].text == addon:Loc("PROFILE_PRESET_FUTURE", 1) and actions[6].disabled)
+    assert(#actions == 16 and actions[16].text == addon:Loc("PROFILE_PRESET_FUTURE", 11))
+
+    local dialogs = env.StaticPopupDialogs
+    for action, keys in pairs({
+        CREATE = { "PROFILE_CREATE_TITLE", "PROFILE_CREATE_INFO", "PROFILE_CREATE_ACTION" },
+        RENAME = { "PROFILE_RENAME_TITLE", "PROFILE_RENAME_INFO", "RENAME_PROFILE" },
+        DELETE = { "PROFILE_DELETE_TITLE", "PROFILE_DELETE_INFO", "DELETE_PROFILE" },
+        APPLY_PRESET = { "PROFILE_APPLY_TITLE", "PROFILE_APPLY_INFO", "PROFILE_APPLY_ACTION" },
+        RESET = { "PROFILE_RESET_TITLE", "PROFILE_RESET_INFO", "PROFILE_RESET_ACTION" },
+    }) do
+        local dialog = dialogs["BLU_PROFILE_" .. action]
+        assert(dialog.text == L[keys[1]] and dialog.subText == L[keys[2]], "unlocalized profile dialog: " .. action)
+        assert(dialog.button1 == L[keys[3]] and dialog.button2 == L.ACTION_CANCEL)
+    end
+
+    -- User-entered names (even UTF-8 and percent signs) are data, not format strings or keys.
+    local created, renamed = "Écho 100%", "月 50%"
+    local popup = { editBox = widget() }
+    popup.editBox:SetText(" Default ")
+    dialogs.BLU_PROFILE_CREATE.OnAccept(popup)
+    assert(messages[#messages] == addon:Loc("PROFILE_NAME_RESERVED", "Default"))
+    popup.editBox:SetText(" " .. created .. " ")
+    dialogs.BLU_PROFILE_CREATE.OnAccept(popup)
+    assert(raw.profiles[created])
+    dialogs.BLU_PROFILE_CREATE.OnAccept(popup)
+    assert(messages[#messages] == addon:Loc("PROFILE_NAME_EXISTS", created))
+    actions[2].OnClick()
+    assert(env.shownPopup.id == "BLU_PROFILE_RENAME" and env.shownPopup.data == created)
+    popup.editBox:SetText(renamed)
+    dialogs.BLU_PROFILE_RENAME.OnAccept(popup, env.shownPopup.data)
+    assert(raw.profiles[renamed] and not raw.profiles[created])
+    dialogs.BLU_PROFILE_DELETE.OnAccept(nil, "Default")
+    assert(raw.profiles.Default and messages[#messages] == L.CANNOT_DELETE_DEFAULT)
+    dialogs.BLU_PROFILE_DELETE.OnAccept(nil, renamed)
+    assert(not raw.profiles[renamed])
+    actions[4].OnClick()
+    assert(copiedFrom == "Default" and copiedTo == "Default Copy")
+
+    raw.activeProfile = created
+    actions[5].OnClick()
+    assert(env.shownPopup.id == "BLU_PROFILE_APPLY_PRESET" and env.shownPopup.textArg == created)
+    assert(env.shownPopup.data.profileName == created and env.shownPopup.data.preset.settings.enabled == true)
+    local presetPrompt = string.format(dialogs.BLU_PROFILE_APPLY_PRESET.text, env.shownPopup.textArg)
+    assert(presetPrompt:find(created, 1, true))
+    dialogs.BLU_PROFILE_APPLY_PRESET.OnAccept(nil, env.shownPopup.data)
+    assert(raw.profiles[created].selectedSounds.levelup == "kingdom_hearts_3")
+    assert(messages[#messages - 1] == addon:Loc("PROFILE_APPLYING", L.PROFILE_PRESET_DONNIEDICE, created, created))
+    assert(messages[#messages] == addon:Loc("PROFILE_APPLIED", created))
+    dialogs.BLU_PROFILE_RESET.OnAccept()
+    assert(raw.profiles[created].selectedSounds == nil and raw.profiles[created].currentProfile == created)
+end
+
+local function checkOptions(addon, ui, env, locale, interface)
     local L, index, translated = addon.L, {}, {}
     for _, value in pairs(L) do translated[value] = true end
     for i, tab in ipairs(addon.OptionsTabs) do
@@ -103,6 +224,7 @@ local function checkOptions(addon, ui, locale, interface)
     for _, note in ipairs({ L.CHANGELOG_DEBUG, L.CHANGELOG_TEXTURES, L.CHANGELOG_VOLUME }) do
         assert(dialog.changelogText.text:find(note, 1, true), locale .. " missing release note")
     end
+    checkProfiles(addon, env)
 
     -- A duplicate caption and replaced panel builders must not change routing.
     tab("profiles").text, tab("sounds").text = "Sounds", "Identical"
@@ -136,10 +258,10 @@ for _, toc in ipairs({ "BLU", "BLU_Forever", "BLU_Vanilla", "BLU_TBC", "BLU_Mist
     local interface = tonumber(metadata:match("## Interface: (%d+)"))
     local manifest = read(assert(metadata:match("(BLU[%w_]*%.xml)")))
     for locale in locales:gmatch("%a+") do
-        local addon, ui = loadClient(locale, interface, manifest)
-        checkOptions(addon, ui, locale, interface)
+        local addon, ui, env = loadClient(locale, interface, manifest)
+        checkOptions(addon, ui, env, locale, interface)
         cases = cases + 1
     end
 end
 assert(cases == 60, "expected 12 locales across 5 clients")
-print("Localized options OK: 60 cases for tabs, menu and refresh routing, volume and release notes")
+print("Localized options OK: 60 cases for tabs, menu and refresh routing, volume, release notes and profiles")

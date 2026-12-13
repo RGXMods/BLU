@@ -21,7 +21,7 @@ local function ShowAddSoundDialog(parent)
         local ui = _G.RGXFramework:GetUI()
         design:Build(function()
             dialog = ui:CreateConfigDialog(host, {
-                title = "Add Custom Sound", width = 418, height = 198, square = not design:IsOverride(),
+                title = BLU:Loc("CUSTOM_SOUND_ADD"), width = 418, height = 198, square = not design:IsOverride(),
             })
             dialog:ClearAllPoints()
             dialog:SetPoint("CENTER", host, "CENTER")
@@ -32,7 +32,7 @@ local function ShowAddSoundDialog(parent)
 
             local note = ui:CreateLabel(dialog, {
                 width = 386,
-                text = "Put an .ogg, .mp3, or .wav in BLU_Sounds next to your addons. Enter its filename or full Interface\\AddOns path.",
+                text = BLU:Loc("CUSTOM_SOUND_ADD_INFO"),
             })
             note:SetPoint("TOPLEFT", 16, -44)
 
@@ -55,17 +55,21 @@ local function ShowAddSoundDialog(parent)
 
             local function add()
                 local value = input:GetText():match("^%s*(.-)%s*$")
-                if value == "" then feedback:SetText("Enter a filename or full path.") return end
+                if value == "" then
+                    feedback:SetText(BLU:Loc("CUSTOM_SOUND_ENTER_PATH"))
+                    return
+                end
                 local userSounds = BLU.Modules.usersounds
                 if not userSounds or not userSounds.AddCustomSound then
-                    feedback:SetText("Custom sounds are not ready yet.") return
+                    feedback:SetText(BLU:Loc("CUSTOM_SOUND_NOT_READY"))
+                    return
                 end
                 local ok, result = userSounds:AddCustomSound(value)
                 if ok then
                     dialog:Hide()
-                    BLU:Print("|cff00ccffBLU:|r Added custom sound: " .. tostring(result))
+                    BLU:Print(BLU:Loc("CMD_SOUND_ADDED", tostring(result)))
                 else
-                    feedback:SetText("Could not find that file. Put it in BLU_Sounds, fully restart WoW, or enter its full Interface\\AddOns path.")
+                    feedback:SetText(BLU:Loc("CUSTOM_SOUND_NOT_FOUND"))
                     BLU:PrintDebug("[Options/Sounds] " .. tostring(result))
                 end
             end
@@ -84,7 +88,7 @@ local function ShowAddSoundDialog(parent)
         BLU._addSoundDialog = dialog
     end
     dialog.input:SetText("")
-    dialog.feedback:SetText("If you just copied the file, you may need to restart WoW.")
+    dialog.feedback:SetText(BLU:Loc("CUSTOM_SOUND_RESTART"))
     dialog:Show()
 
     local function FocusInput()
@@ -133,7 +137,7 @@ function BLU.RefreshSoundPackUI()
     local soundsContent = nil
     if type(BLU.OptionsTabs) == "table" then
         for index, tabInfo in ipairs(BLU.OptionsTabs) do
-            if tabInfo and (tabInfo.text == "Sounds" or tabInfo.create == BLU.CreateSoundsPanel) then
+            if tabInfo.id == "sounds" then
                 soundsContent = BLU.OptionsPanel.contents[index]
                 break
             end
@@ -180,7 +184,7 @@ function BLU.CreateSoundsPanel(panel)
     pageBg:SetColorTexture(BLU.Color("fill", 0.04, 0.06, 0.08, 0.35))
 
     BLU.CreatePageHeader(content, {
-        title = "Sounds",
+        title = BLU:Loc("SOUNDS_TAB"),
         icon = "Interface\\Icons\\INV_Misc_Bell_01",
         description = "Installed packs and per-profile sounds",
     })
@@ -408,11 +412,11 @@ function BLU.CreateSoundsPanel(panel)
 
     local addButton = BLU.Modules.design:CreateActionButton(
         managerPanel,
-        "Add Custom Sound",
+        BLU:Loc("CUSTOM_SOUND_ADD"),
         140,
         24,
-        "Add Custom Sound",
-        "Enter a filename or a full Interface\\AddOns path."
+        BLU:Loc("CUSTOM_SOUND_ADD"),
+        BLU:Loc("CUSTOM_SOUND_ENTER_PATH")
     )
     addButton:SetPoint("TOPLEFT", managerNote, "BOTTOMLEFT", 0, -10)
     addButton:SetScript("OnClick", function()
@@ -514,12 +518,12 @@ function BLU.CreateSoundsPanel(panel)
                     if soundsModule and soundsModule.RemoveCustomSound then
                         local ok, err = soundsModule:RemoveCustomSound(entry.file)
                         if ok then
-                            BLU:Print("|cff00ccffBLU:|r Removed custom sound: " .. tostring(entry.name))
+                            BLU:Print(BLU:Loc("CMD_SOUND_REMOVED", tostring(entry.name)))
                             if BLU.RefreshSoundPackUI then
                                 BLU.RefreshSoundPackUI()
                             end
                         else
-                            BLU:Print("|cff00ccffBLU:|r Failed to remove custom sound: " .. tostring(err))
+                            BLU:Print(BLU:Loc("CMD_SOUND_REMOVE_FAILED", tostring(err)))
                         end
                     end
                 end)

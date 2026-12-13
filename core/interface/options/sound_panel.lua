@@ -239,7 +239,7 @@ local function CreateSoundDropdown(parent, eventType, label, yOffset, soundType,
 		return showVolume
 	end
 
-	local testBtn = BLU.Modules.design:CreateButton(container, "Test", 60, 22)
+	local testBtn = BLU.Modules.design:CreateButton(container, BLU:Loc("TEST_BUTTON"), 60, 22)
 	testBtn:SetScript("OnClick", function(self)
 		BLU:PrintDebug("Test button clicked for event: " .. actualEventType)
 		local selectedSound = readSound()
@@ -275,7 +275,7 @@ local function CreateSoundDropdown(parent, eventType, label, yOffset, soundType,
 			and BLU.SoundRegistry
 			and BLU.SoundRegistry.IsPreviewPlaying
 			and BLU.SoundRegistry:IsPreviewPlaying(selectedSound, "event:" .. tostring(actualEventType))
-		testBtn:SetText(isPlaying and "Stop" or "Test")
+		testBtn:SetText(BLU:Loc(isPlaying and "SOUND_STOP" or "TEST_BUTTON"))
 	end
 
 	if BLU.SoundRegistry and BLU.SoundRegistry.RegisterPreviewListener then
@@ -512,7 +512,7 @@ local function CreateSoundDropdown(parent, eventType, label, yOffset, soundType,
 						-- made the label lag a click behind actual playback.
 						if btn.label and BLU.SoundRegistry.IsPreviewPlaying then
 							local isPlaying = BLU.SoundRegistry:IsPreviewPlaying(btn.soundId, btn.previewKey)
-							btn.label:SetText(isPlaying and "Stop" or "Play")
+							btn.label:SetText(BLU:Loc(isPlaying and "SOUND_STOP" or "SOUND_PLAY"))
 						end
 						if dropdown._refreshInlinePreviewButtons then
 							dropdown:_refreshInlinePreviewButtons()
@@ -533,8 +533,8 @@ local function CreateSoundDropdown(parent, eventType, label, yOffset, soundType,
 					local isPlaying = BLU.SoundRegistry
 						and BLU.SoundRegistry.IsPreviewPlaying
 						and BLU.SoundRegistry:IsPreviewPlaying(btn.soundId, btn.previewKey)
-					GameTooltip:SetText(isPlaying and "Stop" or "Play")
-					GameTooltip:AddLine(isPlaying and "Click to stop this preview." or "Click to play this sound.", 0.7, 0.7, 0.7, true)
+					GameTooltip:SetText(BLU:Loc(isPlaying and "SOUND_STOP" or "SOUND_PLAY"))
+					GameTooltip:AddLine(BLU:Loc(isPlaying and "SOUND_STOP_TOOLTIP" or "SOUND_PLAY_TOOLTIP"), 0.7, 0.7, 0.7, true)
 					GameTooltip:Show()
 				end)
 				previewButton:SetScript("OnLeave", function(btn)
@@ -545,7 +545,7 @@ local function CreateSoundDropdown(parent, eventType, label, yOffset, soundType,
 
 				local label = previewButton:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
 				label:SetPoint("CENTER", 0, 0)
-				label:SetText("Play")
+				label:SetText(BLU:Loc("SOUND_PLAY"))
 				label:SetTextColor(unpack(BLU.Modules.design.Colors.Primary))
 				previewButton.label = label
 				button.bluPreviewButton = previewButton
@@ -554,9 +554,9 @@ local function CreateSoundDropdown(parent, eventType, label, yOffset, soundType,
 			previewButton.previewKey = "soundpanel:inline:" .. tostring(actualEventType) .. ":" .. tostring(soundId)
 			previewButton.soundId = soundId
 			if previewButton.label and BLU.SoundRegistry and BLU.SoundRegistry.IsPreviewPlaying and BLU.SoundRegistry:IsPreviewPlaying(soundId, previewButton.previewKey) then
-				previewButton.label:SetText("Stop")
+				previewButton.label:SetText(BLU:Loc("SOUND_STOP"))
 			elseif previewButton.label then
-				previewButton.label:SetText("Play")
+				previewButton.label:SetText(BLU:Loc("SOUND_PLAY"))
 			end
 			previewButton:Show()
 
@@ -585,7 +585,7 @@ local function CreateSoundDropdown(parent, eventType, label, yOffset, soundType,
 							local isPlaying = BLU.SoundRegistry
 								and BLU.SoundRegistry.IsPreviewPlaying
 								and BLU.SoundRegistry:IsPreviewPlaying(previewButton.soundId, previewButton.previewKey)
-							previewButton.label:SetText(isPlaying and "Stop" or "Play")
+							previewButton.label:SetText(BLU:Loc(isPlaying and "SOUND_STOP" or "SOUND_PLAY"))
 						end
 					end
 				end
@@ -698,7 +698,7 @@ local function CreateSoundDropdown(parent, eventType, label, yOffset, soundType,
 
 			if totalPages > 1 then
 				local pageInfo = UIDropDownMenu_CreateInfo()
-				pageInfo.text = string.format("|cff7fd0ffPage %d/%d|r", safePage, totalPages)
+				pageInfo.text = "|cff7fd0ff" .. BLU:Loc("SOUND_PAGE_TOTAL", safePage, totalPages) .. "|r"
 				pageInfo.isTitle = true
 				pageInfo.notCheckable = true
 				UIDropDownMenu_AddButton(pageInfo, levelToUse)
@@ -721,13 +721,13 @@ local function CreateSoundDropdown(parent, eventType, label, yOffset, soundType,
 
 		if level == 1 then
 			local specialOptions = {
-				{text = "|cffff4444None|r", value = "None"},
-				{text = "|cff00ff00Random|r", value = "random"},
-				{text = "Default Sound", value = "default"},
+				{text = "|cffff4444" .. BLU:Loc("SOUND_NONE") .. "|r", value = "None"},
+				{text = "|cff00ff00" .. BLU:Loc("SOUND_RANDOM") .. "|r", value = "random"},
+				{text = BLU:Loc("DEFAULT_SOUND"), value = "default"},
 			}
 			if accessors then
-				-- Override rows can hand the event back to the Global row.
-				table.insert(specialOptions, 1, {text = "Use Global", value = nil})
+				-- "Use Global" clears the override and inherits the Global row.
+				table.insert(specialOptions, 1, {text = BLU:Loc("SOUND_USE_GLOBAL"), value = nil})
 			end
 			for _, info in ipairs(specialOptions) do
 				local dInfo = UIDropDownMenu_CreateInfo()
@@ -834,7 +834,7 @@ local function CreateSoundDropdown(parent, eventType, label, yOffset, soundType,
 						pageInfo.notCheckable = true
 						pageInfo.hasArrow = true
 						pageInfo.menuList = {group = groupKey, sub = subKey, type = "pack", page = pageIndex}
-						pageInfo.text = string.format("Page %d (%d-%d)", pageIndex, firstEntry, lastEntry)
+						pageInfo.text = BLU:Loc("SOUND_PAGE_RANGE", pageIndex, firstEntry, lastEntry)
 						UIDropDownMenu_AddButton(pageInfo, level)
 					end
 				else
@@ -880,7 +880,7 @@ local function CreateSoundDropdown(parent, eventType, label, yOffset, soundType,
 							local isPlaying = BLU.SoundRegistry
 								and BLU.SoundRegistry.IsPreviewPlaying
 								and BLU.SoundRegistry:IsPreviewPlaying(previewButton.soundId, previewButton.previewKey)
-							previewButton.label:SetText(isPlaying and "Stop" or "Play")
+							previewButton.label:SetText(BLU:Loc(isPlaying and "SOUND_STOP" or "SOUND_PLAY"))
 						end
 					end
 				end
@@ -893,13 +893,13 @@ local function CreateSoundDropdown(parent, eventType, label, yOffset, soundType,
 
 	local selectedText = selectedValue
 	if selectedValue == nil then
-		selectedText = "Use Global"
+		selectedText = BLU:Loc("SOUND_USE_GLOBAL")
 	elseif selectedValue == "None" then
-		selectedText = "None"
+		selectedText = BLU:Loc("SOUND_NONE")
 	elseif selectedValue == "default" then
-		selectedText = "Default Sound"
+		selectedText = BLU:Loc("DEFAULT_SOUND")
 	elseif selectedValue == "random" then
-		selectedText = "Random"
+		selectedText = BLU:Loc("SOUND_RANDOM")
 	else
 		local soundInfo = BLU.SoundRegistry and BLU.SoundRegistry.GetSound and BLU.SoundRegistry:GetSound(selectedValue)
 		if soundInfo then
@@ -957,12 +957,12 @@ function BLU.CreateEventSoundPanel(panel, eventType, eventName)
 		honorrank = "Honor milestones, gains and PvP victories",
 	}
 	local header = BLU.CreatePageHeader(content, {
-		title = eventName .. " Sounds",
+		title = BLU:Loc("EVENT_SOUNDS_TITLE", eventName),
 		icon = BLU.GetOptionIcon(eventType),
 		module = eventType,
 		loadName = EVENT_MODULE_MAP[eventType] or eventType,
 		legacyToggle = eventType == "tradingpost" and BLU.ModuleLegacyToggles.tradingpost or nil,
-		description = descriptions[eventType] or ("A sound for " .. eventName),
+		description = descriptions[eventType] or BLU:Loc("EVENT_SOUND_DESCRIPTION", eventName),
 	})
 
 	local dropY = -56
@@ -1006,7 +1006,7 @@ function BLU.CreateEventSoundPanel(panel, eventType, eventName)
 	elseif eventType == "tradingpost" then
 		CreateSoundDropdown(content, eventType, "Trading Post Reward Sound", dropY)
 	elseif eventType == "honorrank" and BLU.Catalog and BLU.Catalog.target == "forever" then
-		CreateSoundDropdown(content, eventType, eventName .. " Sound", dropY)
+		CreateSoundDropdown(content, eventType, BLU:Loc("EVENT_SOUND_LABEL", eventName), dropY)
 		CreateSoundDropdown(content, eventType, "Honor Gained Sound", dropY - stride, "honorgain")
 		CreateSoundDropdown(content, eventType, "PvP Victory Sound", dropY - 2 * stride, "pvpvictory")
 	elseif eventType == "delvecompanion" then
@@ -1017,12 +1017,12 @@ function BLU.CreateEventSoundPanel(panel, eventType, eventName)
 		CreateSoundDropdown(content, eventType, "Task Complete Sound", dropY)
 		CreateSoundDropdown(content, eventType, "Task Progress Sound", dropY - stride, "achievementprogress")
 	elseif eventType == "battlepet" then
-		CreateSoundDropdown(content, eventType, eventName .. " Level-Up Sound", dropY)
+		CreateSoundDropdown(content, eventType, BLU:Loc("BATTLEPET_LEVEL_SOUND"), dropY)
 		CreateSoundDropdown(content, eventType, "Pet Capture Sound", dropY - stride, "petcapture")
 	elseif eventType == "reputation" and BLU.CreateReputationSoundContent then
 		BLU.CreateReputationSoundContent(content, header)
 	else
-		CreateSoundDropdown(content, eventType, eventName .. " Sound", dropY)
+		CreateSoundDropdown(content, eventType, BLU:Loc("EVENT_SOUND_LABEL", eventName), dropY)
 	end
 end
 

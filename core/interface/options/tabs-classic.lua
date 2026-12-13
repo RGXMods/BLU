@@ -63,16 +63,10 @@ end
 
 local baseInit = Tabs.Init
 function Tabs:Init()
-    baseInit(self)
     -- Mists adds Achievement and Battle Pets. Music availability is separate
     -- from those features; reduced Classic uses a full 5×2 grid with Music.
     local fullGrid = BLU.Catalog and BLU.Catalog.hasAchievements
-    BLU.OptionsTabs = {
-        -- Management
-        {text = "General",      create = BLU.CreateGeneralPanel,   row = 1, col = 1, section = "management", icon = BLU.GetOptionIcon("general")},
-        {text = "Profiles",     create = BLU.CreateProfilesPanel,  row = 1, col = 2, section = "management", icon = BLU.GetOptionIcon("profiles")},
-        {text = "Sounds",       create = BLU.CreateSoundsPanel,    row = 1, col = 3, section = "management", icon = BLU.GetOptionIcon("sounds")},
-        {text = "Textures",     create = function() end, row = 1, col = 4, section = "management", greyed = true, icon = "Interface\\Icons\\INV_Misc_QuestionMark"},
+    local features = {
         {text = "Level Up", eventType = "levelup", row = fullGrid and 1 or 3, col = fullGrid and 1 or 2, feature = "levelup", icon = BLU.GetOptionIcon("levelup")},
         {text = "Quest",        eventType = "quest",               row = 1, col = 2, feature = "quest", icon = BLU.GetOptionIcon("quest")},
         {text = "Reputation", eventType = "reputation", row = fullGrid and 1 or 3, col = fullGrid and 3 or 1, feature = "reputation", icon = BLU.GetOptionIcon("reputation")},
@@ -86,13 +80,13 @@ function Tabs:Init()
 
     -- Fill the progression and collection rows only where those options exist.
     if fullGrid then
-        BLU.OptionsTabs[#BLU.OptionsTabs + 1] = {
+        features[#features + 1] = {
             text = "Achievement", eventType = "achievement", row = 1, col = 4,
             feature = "achievement", icon = BLU.GetOptionIcon("achievement"),
         }
     end
     if BLU.Catalog and BLU.Catalog.hasBattlePets then
-        BLU.OptionsTabs[#BLU.OptionsTabs + 1] = {
+        features[#features + 1] = {
             text = "Battle Pets", eventType = "battlepet", row = 3, col = 3,
             feature = "battlepet", icon = BLU.GetOptionIcon("battlepet"),
         }
@@ -100,14 +94,12 @@ function Tabs:Init()
     for _, page in ipairs(BLU.Catalog and BLU.Catalog.combatPageTabs or {}) do
         if page == "Music" then
             if not fullGrid then
-                for _, tab in ipairs(BLU.OptionsTabs) do
-                    if tab.feature then
-                        local slot = (tab.row - 1) * 3 + tab.col - 1
-                        tab.row, tab.col = math.floor(slot / 5) + 1, slot % 5 + 1
-                    end
+                for _, tab in ipairs(features) do
+                    local slot = (tab.row - 1) * 3 + tab.col - 1
+                    tab.row, tab.col = math.floor(slot / 5) + 1, slot % 5 + 1
                 end
             end
-            BLU.OptionsTabs[#BLU.OptionsTabs + 1] = {
+            features[#features + 1] = {
                 text = "Music", create = BLU.CreateCombatPagePanel, pageKind = "music",
                 row = fullGrid and 3 or 2, col = fullGrid and 4 or 5,
                 feature = "music", icon = BLU.GetOptionIcon("music"),
@@ -115,5 +107,5 @@ function Tabs:Init()
             break
         end
     end
-    BLU:PrintDebug("[Tabs/Classic] Registered " .. #BLU.OptionsTabs .. " tabs")
+    baseInit(self, features)
 end

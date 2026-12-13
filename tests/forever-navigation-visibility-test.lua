@@ -1,9 +1,9 @@
 -- Repeated layout refreshes must leave every supported tab visible.
 _G.BLU = {
-    Modules = { tabs = { Init = function() end } },
-    GetOptionIcon = function() return "icon" end,
+    Modules = {},
     PrintDebug = function() end,
 }
+assert(loadfile("core/interface/options/tabs.lua"))("BLU")
 assert(loadfile("core/interface/options/tabs-forever.lua"))("BLU")
 assert(loadfile("core/interface/options/tabs-navigation.lua"))("BLU")
 local tabs = BLU.Modules.tabs

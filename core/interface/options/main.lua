@@ -18,11 +18,6 @@ BLU.Modules["options"] = Options
 
 -- Keep this synchronized with BLU.toc and the top of docs/CHANGES.md.
 local CURRENT_CHANGELOG_VERSION = "v9.1.10"
-local CURRENT_CHANGELOG = "• " .. table.concat({
-    "Every options label, command reply, welcome message and minimap tooltip now follows your WoW client language.",
-    "Full native coverage for German, Spanish (EU and Latin America), French, Italian, Korean, Portuguese (BR and PT), Russian, Simplified Chinese and Traditional Chinese.",
-    "English remains the fallback for any string a locale does not provide.",
-}, "\n\n• ")
 
 function Options:OpenDebugDialog()
     local UI = _G.RGXFramework and _G.RGXFramework:GetUI()
@@ -34,7 +29,7 @@ function Options:OpenDebugDialog()
     if not dialog then
         dialog = UI:CreateConfigDialog(UIParent, {
             name = "BLUDebugDialog",
-            title = "Debug",
+            title = BLU:Loc("DEBUGGING"),
             width = 660,
             height = 480,
         })
@@ -67,7 +62,11 @@ function Options:ShowCurrentChangelog()
         })
         dialog:SetPoint("CENTER", UIParent, "CENTER", 0, 0)
         local notes = UI:CreateLabel(dialog, {
-            text = CURRENT_CHANGELOG,
+            text = "• " .. table.concat({
+                BLU:Loc("CHANGELOG_DEBUG"),
+                BLU:Loc("CHANGELOG_TEXTURES"),
+                BLU:Loc("CHANGELOG_VOLUME"),
+            }, "\n\n• "),
             width = 588,
             color = "normal",
         })
@@ -83,7 +82,7 @@ function Options:ShowCurrentChangelog()
         end
         self.changelogDialog = dialog
     end
-    dialog.titleText:SetText("BLU " .. CURRENT_CHANGELOG_VERSION .. " — Changelog")
+    dialog.titleText:SetText(BLU:Loc("CHANGELOG_TITLE", CURRENT_CHANGELOG_VERSION))
     dialog:Show()
     if dialog.Raise then dialog:Raise() end
     return dialog

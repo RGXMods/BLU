@@ -153,11 +153,11 @@ end
 
 local function ResolveDisplayText(value, hierarchy)
     if value == "None" then
-        return "None"
+        return BLU:Loc("SOUND_NONE")
     end
 
     if value == "random" then
-        return "Random"
+        return BLU:Loc("SOUND_RANDOM")
     end
 
     local function walk(node)
@@ -179,7 +179,7 @@ local function ResolveDisplayText(value, hierarchy)
         return nil
     end
 
-    return walk(hierarchy) or "Select Sound"
+    return walk(hierarchy) or BLU:Loc("SOUND_SELECT")
 end
 
 local function GetCombatHierarchy()
@@ -232,14 +232,14 @@ local function PlayCombatTriggerPreview(triggerId)
     local volume = GetSelectedVolume(triggerId)
 
     if selected == "None" then
-        BLU:Print("|cff00ccffBLU:|r No sound selected for this combat trigger.")
+        BLU:Print(BLU:Loc("SOUND_COMBAT_UNSELECTED"))
         return
     end
 
     if selected == "random" then
         local pool = FlattenHierarchySounds(hierarchy)
         if #pool == 0 then
-            BLU:Print("|cff00ccffBLU:|r No sounds available to preview.")
+            BLU:Print(BLU:Loc("SOUND_PREVIEW_EMPTY"))
             return
         end
         selected = pool[math.random(#pool)].id
@@ -419,7 +419,7 @@ local function BuildSoundButtonMenu(dropdownFrame, getTriggerId, labelFontString
                             previewKey = "combat:inline:" .. tostring(getTriggerId()) .. ":" .. tostring(btn.soundId),
                         })
                         if btn.label then
-                            btn.label:SetText((playing and status == "playing") and "Stop" or "Play")
+                            btn.label:SetText(BLU:Loc((playing and status == "playing") and "SOUND_STOP" or "SOUND_PLAY"))
                         end
                         if dropdownFrame._refreshInlinePreviewButtons then
                             dropdownFrame:_refreshInlinePreviewButtons()
@@ -440,8 +440,8 @@ local function BuildSoundButtonMenu(dropdownFrame, getTriggerId, labelFontString
                     local isPlaying = BLU.SoundRegistry
                         and BLU.SoundRegistry.IsPreviewPlaying
                         and BLU.SoundRegistry:IsPreviewPlaying(btn.soundId, btn.previewKey)
-                    GameTooltip:SetText(isPlaying and "Stop" or "Play")
-                    GameTooltip:AddLine(isPlaying and "Click to stop this preview." or "Click to preview this sound.", 0.7, 0.7, 0.7, true)
+                    GameTooltip:SetText(BLU:Loc(isPlaying and "SOUND_STOP" or "SOUND_PLAY"))
+                    GameTooltip:AddLine(BLU:Loc(isPlaying and "SOUND_STOP_TOOLTIP" or "SOUND_PLAY_TOOLTIP"), 0.7, 0.7, 0.7, true)
                     GameTooltip:Show()
                 end)
                 previewButton:SetScript("OnLeave", function(btn)
@@ -452,7 +452,7 @@ local function BuildSoundButtonMenu(dropdownFrame, getTriggerId, labelFontString
 
                 local previewLabel = previewButton:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
                 previewLabel:SetPoint("CENTER", 0, 0)
-                previewLabel:SetText("Play")
+                previewLabel:SetText(BLU:Loc("SOUND_PLAY"))
                 previewLabel:SetTextColor(unpack(BLU.Modules.design.Colors.Primary))
                 previewButton.label = previewLabel
                 button.bluPreviewButton = previewButton
@@ -461,9 +461,9 @@ local function BuildSoundButtonMenu(dropdownFrame, getTriggerId, labelFontString
             previewButton.previewKey = "combat:inline:" .. tostring(getTriggerId()) .. ":" .. tostring(soundId)
             previewButton.soundId = soundId
             if previewButton.label and BLU.SoundRegistry and BLU.SoundRegistry.IsPreviewPlaying and BLU.SoundRegistry:IsPreviewPlaying(soundId, previewButton.previewKey) then
-                previewButton.label:SetText("Stop")
+                previewButton.label:SetText(BLU:Loc("SOUND_STOP"))
             elseif previewButton.label then
-                previewButton.label:SetText("Play")
+                previewButton.label:SetText(BLU:Loc("SOUND_PLAY"))
             end
             previewButton:Show()
 
@@ -492,7 +492,7 @@ local function BuildSoundButtonMenu(dropdownFrame, getTriggerId, labelFontString
                             local isPlaying = BLU.SoundRegistry
                                 and BLU.SoundRegistry.IsPreviewPlaying
                                 and BLU.SoundRegistry:IsPreviewPlaying(previewButton.soundId, previewButton.previewKey)
-                            previewButton.label:SetText(isPlaying and "Stop" or "Play")
+                            previewButton.label:SetText(BLU:Loc(isPlaying and "SOUND_STOP" or "SOUND_PLAY"))
                         end
                     end
                 end
@@ -561,7 +561,7 @@ local function BuildSoundButtonMenu(dropdownFrame, getTriggerId, labelFontString
 
             if totalPages > 1 then
                 local pageInfo = UIDropDownMenu_CreateInfo()
-                pageInfo.text = string.format("|cff7fd0ffPage %d/%d|r", safePage, totalPages)
+                pageInfo.text = "|cff7fd0ff" .. BLU:Loc("SOUND_PAGE_TOTAL", safePage, totalPages) .. "|r"
                 pageInfo.isTitle = true
                 pageInfo.notCheckable = true
                 UIDropDownMenu_AddButton(pageInfo, levelToUse)
@@ -579,13 +579,13 @@ local function BuildSoundButtonMenu(dropdownFrame, getTriggerId, labelFontString
 
         if level == 1 then
             local noneInfo = UIDropDownMenu_CreateInfo()
-            noneInfo.text = "|cffff6666None|r"
+            noneInfo.text = "|cffff6666" .. BLU:Loc("SOUND_NONE") .. "|r"
             noneInfo.checked = GetSelectedSound(getTriggerId()) == "None"
             noneInfo.func = function() onSelected("None") end
             UIDropDownMenu_AddButton(noneInfo, level)
 
             local randomInfo = UIDropDownMenu_CreateInfo()
-            randomInfo.text = "|cff66ff66Random|r"
+            randomInfo.text = "|cff66ff66" .. BLU:Loc("SOUND_RANDOM") .. "|r"
             randomInfo.checked = GetSelectedSound(getTriggerId()) == "random"
             randomInfo.func = function() onSelected("random") end
             UIDropDownMenu_AddButton(randomInfo, level)
@@ -670,7 +670,7 @@ local function BuildSoundButtonMenu(dropdownFrame, getTriggerId, labelFontString
                     info.notCheckable = true
                     info.hasArrow = true
                     info.menuList = {group = groupKey, sub = subKey, type = "pack", page = pageIndex}
-                    info.text = string.format("Page %d (%d-%d)", pageIndex, firstEntry, lastEntry)
+                    info.text = BLU:Loc("SOUND_PAGE_RANGE", pageIndex, firstEntry, lastEntry)
                     UIDropDownMenu_AddButton(info, level)
                 end
             else
@@ -711,7 +711,7 @@ if not BLU._combatInlinePreviewListenerRegistered then
                             local isPlaying = BLU.SoundRegistry
                                 and BLU.SoundRegistry.IsPreviewPlaying
                                 and BLU.SoundRegistry:IsPreviewPlaying(previewButton.soundId, previewButton.previewKey)
-                            previewButton.label:SetText(isPlaying and "Stop" or "Play")
+                            previewButton.label:SetText(BLU:Loc(isPlaying and "SOUND_STOP" or "SOUND_PLAY"))
                         end
                     end
                 end
@@ -866,7 +866,7 @@ end
     dropdownLabel:SetWordWrap(false)
     dropdownLabel:SetMaxLines(1)
     dropdownLabel:SetTextColor(BLU.Color("text", 0.84, 0.84, 0.84, 1))
-    dropdownLabel:SetText("Select Sound")
+    dropdownLabel:SetText(BLU:Loc("SOUND_SELECT"))
 
     local dropdownArrow = dropdownButton:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
     dropdownArrow:SetPoint("RIGHT", -6, 0)
@@ -905,7 +905,7 @@ end
         return row._combatTriggerId
     end)
 
-	local testButton = BLU.Modules.design:CreateButton(row, "Test", 60, 22)
+    local testButton = BLU.Modules.design:CreateButton(row, BLU:Loc("TEST_BUTTON"), 60, 22)
     testButton:SetScript("OnClick", function()
         if row._combatTriggerId then
             PlayCombatTriggerPreview(row._combatTriggerId)
@@ -917,7 +917,7 @@ end
             and BLU.SoundRegistry
             and BLU.SoundRegistry.IsPreviewPlaying
             and BLU.SoundRegistry:IsPreviewPlaying(GetSelectedSound(row._combatTriggerId), "combat:" .. tostring(row._combatTriggerId))
-        testButton:SetText(isPlaying and "Stop" or "Test")
+        testButton:SetText(BLU:Loc(isPlaying and "SOUND_STOP" or "TEST_BUTTON"))
     end
 
     if BLU.SoundRegistry and BLU.SoundRegistry.RegisterPreviewListener then
@@ -955,7 +955,7 @@ end
 	row.Refresh = function()
 		if not row._combatTriggerId then
 			title:SetText("")
-			dropdownLabel:SetText("Select Sound")
+			dropdownLabel:SetText(BLU:Loc("SOUND_SELECT"))
 			volumeControl:Hide()
 			LayoutControls(false)
 			return

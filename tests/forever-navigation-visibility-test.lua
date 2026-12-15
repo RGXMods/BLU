@@ -22,7 +22,11 @@ for cycle = 1, 20 do
         tabs:RefreshLayout()
         local features = 0
         for i, spec in ipairs(BLU.OptionsTabs) do
-            assert(tabs.buttons[i].shown, spec.text .. " disappears on " .. page.text)
+            if spec.hidden then
+                assert(not tabs.buttons[i].shown, spec.text .. " adds a duplicate visible tile on " .. page.text)
+            else
+                assert(tabs.buttons[i].shown, spec.text .. " disappears on " .. page.text)
+            end
             if spec.feature then features = features + 1 end
         end
         assert(features == 12, "all twelve category buttons remain available")

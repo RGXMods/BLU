@@ -200,7 +200,9 @@ local function checkOptions(addon, ui, env, locale, interface)
     local function tab(id) return addon.OptionsTabs[assert(index[id], id)] end
     assert(tab("general").text == L.GENERAL_TAB and tab("profiles").text == L.PROFILES_TAB)
     assert(tab("sounds").text == L.SOUNDS_TAB and tab("textures").text == L.TEXTURES_TAB)
-    assert(tab("textures").greyed and not index.debug, "Textures stays disabled; Debug belongs in the header")
+    assert(tab("textures").greyed, "Textures stays disabled")
+    assert(tab("debug").hidden and tab("debug").text == L.DEBUGGING and tab("debug").create == addon.CreateDebugPanel,
+        "Debug is a localized hidden page owned by the header action")
     if interface == 16001 then
         assert(tab("achievement").text == L.LEGACY_TAB and tab("achievement").eventType == "achievement")
         assert(tab("profession").text == L.PROFESSIONS_TAB)

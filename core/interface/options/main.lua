@@ -19,34 +19,21 @@ BLU.Modules["options"] = Options
 -- Keep this synchronized with BLU.toc and the top of docs/CHANGES.md.
 local CURRENT_CHANGELOG_VERSION = "v9.1.11"
 
-function Options:OpenDebugDialog()
-    local UI = _G.RGXFramework and _G.RGXFramework:GetUI()
-    if not UI or type(UI.CreateConfigDialog) ~= "function" then
-        BLU:Print("Debug panel is unavailable until RGX-Framework is loaded.")
-        return
-    end
-    local dialog = self.debugDialog
-    if not dialog then
-        dialog = UI:CreateConfigDialog(UIParent, {
-            name = "BLUDebugDialog",
-            title = BLU:Loc("DEBUGGING"),
-            width = 660,
-            height = 480,
-        })
-        dialog:SetPoint("CENTER")
-        BLU.CreateDebugPanel(dialog)
-        self.debugDialog = dialog
-        if type(UISpecialFrames) == "table" then
-            local listed = false
-            for _, name in ipairs(UISpecialFrames) do
-                if name == "BLUDebugDialog" then listed = true break end
-            end
-            if not listed then table.insert(UISpecialFrames, "BLUDebugDialog") end
+function Options:OpenDebugPage()
+    local panel = BLU.OptionsPanel or self:CreateOptionsPanel()
+    local index
+    for i, tabInfo in ipairs(BLU.OptionsTabs or {}) do
+        if tabInfo.id == "debug" then
+            index = i
+            break
         end
     end
-    dialog:Show()
-    if dialog.Raise then dialog:Raise() end
-    return dialog
+    if not panel or not index or type(panel.SelectTab) ~= "function" then
+        BLU:Print("Debug page is unavailable until the BLU options panel is ready.")
+        return nil
+    end
+    panel:SelectTab(index)
+    return panel.contents and panel.contents[index] or nil
 end
 
 function Options:ShowCurrentChangelog()
@@ -254,7 +241,7 @@ function Options:CreateOptionsPanel()
             contactEmail = "donniedice@protonmail.com",
             brandObj = BLU.Modules.design and BLU.Modules.design.GetBrand and BLU.Modules.design:GetBrand() or nil,
             onVersionClick = function() Options:ShowCurrentChangelog() end,
-            onDebug = function() Options:OpenDebugDialog() end,
+            onDebug = function() Options:OpenDebugPage() end,
         })
         header:HookScript("OnHide", function()
             if Options.changelogDialog then Options.changelogDialog:Hide() end

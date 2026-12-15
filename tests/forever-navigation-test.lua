@@ -68,7 +68,7 @@ local tabs = BLU.Modules.tabs
 local retailInit = tabs.Init
 assert(loadfile("core/interface/options/tabs-forever.lua"))("BLU")
 tabs:Init()
-check(#BLU.OptionsTabs == 16, "four pages and twelve categories, no lost content or empty slots")
+check(#BLU.OptionsTabs == 17, "four visible pages, twelve categories and one hidden Debug page")
 local byName = {}
 for i, tab in ipairs(BLU.OptionsTabs) do
     byName[tab.text] = i
@@ -194,7 +194,11 @@ local function CheckFlavorLayout(expectedCounts, hasMusic, expectedOrder)
     local layout = tabs:ComputeNavigationLayout(682)
     local rows = #expectedCounts
     check(layout.rows == rows and tabs:GetContainerHeight() == layout.height, "all feature rows fit inside the strip")
-    check(#layout.buttons == #BLU.OptionsTabs, "every declared tab receives a position")
+    local visibleTabs = 0
+    for _, tab in ipairs(BLU.OptionsTabs) do
+        if not tab.hidden and not tab.placeholder then visibleTabs = visibleTabs + 1 end
+    end
+    check(#layout.buttons == visibleTabs, "every visible tab receives a position; hidden Debug gets none")
     local foundMusic = false
     local counts, previous = {}, {}
     local firstTile

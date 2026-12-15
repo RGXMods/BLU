@@ -44,7 +44,7 @@ end
 
 -- Tab IDs are independent of display text and of position in a client's grid.
 local TAB_LABELS = {
-    general = "GENERAL_TAB", profiles = "PROFILES_TAB", sounds = "SOUNDS_TAB", textures = "TEXTURES_TAB",
+    general = "GENERAL_TAB", profiles = "PROFILES_TAB", sounds = "SOUNDS_TAB", textures = "TEXTURES_TAB", debug = "DEBUGGING",
     levelup = "LEVELUP_TAB", quest = "QUEST_TAB", reputation = "EVENT_REPUTATION", renownrank = "EVENT_RENOWN",
     combat = "COMBAT_TAB", encounter = "BOSSES_TAB", honorrank = "HONOR_TAB", delvecompanion = "DELVE_TAB",
     achievement = "EVENT_ACHIEVEMENT", battlepet = "BATTLEPETS_TAB", collectibles = "COLLECTIONS_TAB",
@@ -610,6 +610,9 @@ function Tabs:Init(features)
         {id = "profiles", text = "Profiles", create = BLU.CreateProfilesPanel, row = 1, col = 2, section = "management", icon = BLU.GetOptionIcon("profiles")},
         {id = "sounds", text = "Sounds", create = BLU.CreateSoundsPanel, row = 1, col = 3, section = "management", icon = BLU.GetOptionIcon("sounds")},
         {id = "textures", text = "Textures", create = function() end, row = 1, col = 4, section = "management", greyed = true, icon = BLU.GetOptionIcon("reserved")},
+        -- Debug is a real page hosted by the options panel, but only the header
+        -- bug opens it. Hidden keeps it out of every flavor's visible grid.
+        {id = "debug", text = "Debug", create = BLU.CreateDebugPanel, row = 1, col = 1, section = "management", hidden = true, icon = BLU.GetOptionIcon("debug")},
     }
     for _, tab in ipairs(features or RetailFeatures()) do
         tab.id = tab.feature

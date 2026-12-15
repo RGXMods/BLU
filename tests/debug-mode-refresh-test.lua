@@ -43,4 +43,12 @@ check(debugPanel:find("panel.Refresh = RefreshMasterToggle", 1, true),
 check(not debugPanel:find("profile.debugMode = not", 1, true),
     "the panel no longer writes the setting directly")
 
-print("DEBUG MODE REFRESH OK (/blu debug and the panel share one live write path)")
+local optionsMain = read("core/interface/options/main.lua")
+check(optionsMain:find("function Options:OpenDebugPage()", 1, true)
+    and optionsMain:find("onDebug = function() Options:OpenDebugPage() end", 1, true),
+    "the header bug selects the in-panel Debug page")
+check(not optionsMain:find("OpenDebugDialog", 1, true)
+    and not optionsMain:find("BLUDebugDialog", 1, true),
+    "the floating Debug dialog has no remaining owner or registration")
+
+print("DEBUG MODE REFRESH OK (/blu debug and the in-panel page share one live write path)")

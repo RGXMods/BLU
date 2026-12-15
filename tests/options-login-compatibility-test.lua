@@ -105,6 +105,10 @@ local function boot(withFrameworkHeader)
         ModuleLegacyToggles = {},
         OptionsTabs = {
             { text = "General", row = 1, col = 1, create = function(content) content.created = true end },
+            { id = "debug", text = "Debug", row = 1, col = 1, hidden = true, create = function(content)
+                content.debugCreated = true
+                content.Refresh = function() content.debugRefreshes = (content.debugRefreshes or 0) + 1 end
+            end },
         },
     }
     local BLU = _G.BLU
@@ -125,7 +129,12 @@ local function boot(withFrameworkHeader)
     end
 
     local modernCalls = 0
+    local configDialogs = 0
     local ui = {}
+    function ui:CreateConfigDialog()
+        configDialogs = configDialogs + 1
+        return widget(frames, "Frame", "UnexpectedDebugDialog", UIParent)
+    end
     if withFrameworkHeader then
         function ui:CreateAddonHeader(parent, opts)
             modernCalls = modernCalls + 1
@@ -165,6 +174,27 @@ local function boot(withFrameworkHeader)
         check(texts["v9.0.0"], "the compatibility header shows the addon version")
         check(texts["by DonnieDice"], "the compatibility header shows the addon author")
     end
+
+    if withFrameworkHeader then
+        header.modernOpts.onDebug()
+    else
+        BLU.Modules.options:OpenDebugPage()
+    end
+    check(panel._activeTab == 2 and panel.contents[2].debugCreated,
+        "the header callback selects the hidden in-panel Debug page")
+    check(panel.contents[2].shown and not panel.contents[1].shown,
+        "Debug replaces the visible page instead of opening another window")
+    check(panel.contents[2].debugRefreshes == 1, "selecting Debug refreshes its master state")
+    check(configDialogs == 0, "the Debug path never creates a floating config dialog")
+    panel:SelectTab(1)
+    check(not panel.contents[2].shown and panel.contents[1].shown, "switching away hides the Debug page")
+    BLU.Modules.options:OpenDebugPage()
+    check(panel._activeTab == 2 and panel.contents[2].debugRefreshes == 2,
+        "reopening Debug refreshes the existing page again")
+    BLU:RebuildOptionsBody()
+    check(panel._activeTab == 2 and panel.contents[2].debugCreated,
+        "rebuilding the options body preserves the active Debug page")
+    check(configDialogs == 0, "rebuild still creates no Debug popout")
 end
 
 boot(false)

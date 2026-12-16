@@ -193,6 +193,7 @@ function Config:ApplySettings()
     if BLU.Catalog and BLU.Catalog.sections and BLU.ReconcileSections then
         BLU:ReconcileSections(true)
     end
+    if BLU.SyncDefaultCues then BLU:SyncDefaultCues() end
 
     BLU:PrintDebug("Settings applied. Debug mode is: " .. tostring(BLU.debugMode))
 end
@@ -219,6 +220,9 @@ function Config:Set(key, value)
         local feature = key:gsub("^enable", "")
         feature = feature:sub(1,1):lower() .. feature:sub(2)
         BLU:UpdateModuleLoading(feature, value)
+    end
+    if key == "enabled" or key:match("^enable") or key == "modules" then
+        if BLU.SyncDefaultCues then BLU:SyncDefaultCues() end
     end
 end
 

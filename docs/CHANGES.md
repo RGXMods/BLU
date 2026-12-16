@@ -1,3 +1,9 @@
+# v9.1.12 - 2026-12-16
+
+- Default WoW cues are now muted with verified FileDataIDs per client instead of SoundKit IDs `MuteSoundFile` ignores, so muting actually takes effect.
+- A cue is muted only while BLU replaces it: choosing None, turning its module off, disabling BLU, or switching profiles restores the Blizzard sound immediately.
+- Covers level-up, achievements, quest accept/turn-in/complete, reputation, honor, renown, Trading Post, battle pets, delve companions and the profession recipe toast (Forever).
+
 # v9.1.11 - 2026-12-13
 
 - Every remaining options tab, sound control and profile message follows your client language; the in-game changelog and debug panel use the same locale keys.

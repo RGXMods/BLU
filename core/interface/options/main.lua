@@ -17,7 +17,7 @@ BLU.Modules = BLU.Modules or {}
 BLU.Modules["options"] = Options
 
 -- Keep this synchronized with BLU.toc and the top of docs/CHANGES.md.
-local CURRENT_CHANGELOG_VERSION = "v9.1.11"
+local CURRENT_CHANGELOG_VERSION = "v9.1.12"
 
 function Options:OpenDebugPage()
     local panel = BLU.OptionsPanel or self:CreateOptionsPanel()

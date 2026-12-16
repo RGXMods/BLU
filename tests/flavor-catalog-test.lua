@@ -54,7 +54,7 @@ for _, target in ipairs({ "retail", "forever" }) do
         assert(catalog.categoryModules.recipeloot == "loot")
         assert(catalog.moduleAliases.profession_skillup == "profession")
         assert(catalog.appearanceCategory == "appearance"
-            and catalog.additionalMuteSoundIDs[1] == 73919,
+            and catalog.defaultCueFiles.recipe_learned[1] == 1133997,
             "Forever preserves its appearance key and mutes the verified recipe-learned toast")
         for _, category in ipairs({ "appearance", "mount", "toy", "pet" }) do
             assert(catalog.defaultSounds[category], category .. " has a BLU default")

@@ -63,7 +63,7 @@ end
 if not BLU then
     BLU = {
         name = addonName,
-        version = "v9.1.11",
+        version = "v9.1.12",
         Modules = {},
         LoadedModules = {},
         events = {},
@@ -406,10 +406,13 @@ end
 
 function BLU:Enable()
     self:Trace("State", "Enable called")
+    if self.db then self.db.enabled = true end
     if self.Catalog and self.Catalog.sections then
-        if self.db then self.db.enabled = true end
-        return self:ReconcileSections()
+        local ok = self:ReconcileSections()
+        if self.SyncDefaultCues then self:SyncDefaultCues() end
+        return ok
     end
+    if self.SyncDefaultCues then self:SyncDefaultCues() end
     -- Already enabled
 end
 
@@ -417,6 +420,7 @@ function BLU:Disable()
     self:Trace("State", "Disable called")
     if self.Catalog and self.Catalog.sections and self.db then self.db.enabled = false end
     self:OnDisable()
+    if self.SyncDefaultCues then self:SyncDefaultCues() end
 end
 
 function BLU:OnDisable()

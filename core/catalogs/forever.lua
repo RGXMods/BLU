@@ -8,7 +8,22 @@ BLU.Catalog = {
     -- profiles once under "<name> - Forever" without changing the active one.
     legacySavedVariables = { "BLUForeverDB" },
     legacyProfileSuffix = "Forever",
-    additionalMuteSoundIDs = { 73919 }, -- UI_PROFESSIONS_NEW_RECIPE_LEARNED_TOAST
+    -- Blizzard cues BLU replaces, as FileDataIDs. MuteSoundFile takes a
+    -- FileID (API:MuteSoundFile), never a SoundKit ID. SoundKitEntry,
+    -- wago.tools build 1.60.1.71427: levelup 124/1440 -> 569593, quest accept
+    -- 618/890 -> 567400, quest turn-in/complete 878 -> 567439, reputation
+    -- 8473/23287 -> 568016, honor 72548/77003 -> 1489546, recipe toast
+    -- 73919 -> 1133997 (Blizzard_FrameXML/Mainline/AlertFrameSystems.lua:994,1037).
+    defaultCueFiles = {
+        levelup = { 569593 },
+        quest = { 567439 },
+        questaccept = { 567400 },
+        questcomplete = { 567439 },
+        questturnin = { 567439 },
+        reputation = { 568016 },
+        honorrank = { 1489546 },
+        recipe_learned = { 1133997 },
+    },
     appearanceCategory = "appearance",
     -- Forever-only settings live in the catalog so the Retail package keeps its
     -- existing defaults untouched.

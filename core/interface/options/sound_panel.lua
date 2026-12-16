@@ -85,6 +85,7 @@ local function CreateSoundDropdown(parent, eventType, label, yOffset, soundType,
 		if not BLU.db then return end
 		BLU.db.selectedSounds = BLU.db.selectedSounds or {}
 		BLU.db.selectedSounds[actualEventType] = value
+		if BLU.SyncDefaultCues then BLU:SyncDefaultCues() end
 	end
 
 	local volumeControl = CreateFrame("Frame", nil, container)

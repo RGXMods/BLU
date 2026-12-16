@@ -82,6 +82,7 @@ local function OverrideAccessors(profession, eventKey)
 			end
 			if value == nil then entry.sound = nil else entry.sound = value end
 			PruneProfessionTable(profession)
+			if BLU.SyncDefaultCues then BLU:SyncDefaultCues() end
 		end,
 		getVolume = function()
 			local db = BLU.db

@@ -31,6 +31,28 @@ BLU.Catalog = {
         toy = "toy_default",
         transmog = "transmog_default",
     },
+    -- Blizzard cues BLU replaces, as FileDataIDs. MuteSoundFile takes a
+    -- FileID (API:MuteSoundFile), never a SoundKit ID. SoundKitEntry,
+    -- wago.tools build 12.1.7.71423: levelup 888/124/1440 -> 569593,
+    -- achievement 12891 -> 569143, quest accept 618/890 -> 567400, quest
+    -- turn-in/complete 619/878 -> 567439, reputation 8473/23287 -> 568016,
+    -- honor 72548/77003 -> 1489546, renown 213204/315306 -> 4745441,
+    -- trading post toast 219929 -> 2066671-2066674, battle pet
+    -- 31583/46893/167127 -> 642841, delve companion 182235 -> 1594749-1594753.
+    defaultCueFiles = {
+        levelup = { 569593 },
+        achievement = { 569143 },
+        quest = { 567439 },
+        questaccept = { 567400 },
+        questcomplete = { 567439 },
+        questturnin = { 567439 },
+        reputation = { 568016 },
+        honorrank = { 1489546 },
+        renownrank = { 4745441 },
+        tradingpost = { 2066671, 2066672, 2066673, 2066674 },
+        battlepet = { 642841 },
+        delvecompanion = { 1594749, 1594750, 1594751, 1594752, 1594753 },
+    },
     categoryModules = {
         questaccept = "quest", questcomplete = "quest",
         questturnin = "quest", questprogress = "quest",

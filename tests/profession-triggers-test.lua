@@ -66,26 +66,36 @@ check(panel:find("Profession Skill-Up Sound", 1, true), "the page has a skill-up
 check(panel:find("New Recipe Learned Sound", 1, true), "the page distinguishes learning from looting a recipe")
 check(flavors:find('"modules/Profession/Profession.lua"', 1, true),
     "the flavor contract lists the profession module as a port input")
-check(catalog:find("additionalMuteSoundIDs = { 73919 }", 1, true),
-    "Forever declares Blizzard's verified new-recipe sound kit")
+check(catalog:find("recipe_learned = { 1133997 }", 1, true),
+    "Forever declares Blizzard's verified new-recipe toast file")
 
 -- The existing default-sound owner mutes and restores the recipe toast together
 -- with BLU's other defaults rather than introducing a second mute path.
 local muted, unmuted = {}, {}
-BLU.Catalog = { additionalMuteSoundIDs = { 73919 } }
+BLU.Catalog = {
+    defaultCueFiles = { recipe_learned = { 1133997 }, levelup = { 569593 } },
+    categoryModules = { recipe_learned = "profession", levelup = "levelup" },
+}
+BLU.ModuleSettingKeys, BLU.ModuleLegacyToggles = {}, {}
+BLU.db = {
+    enabled = true,
+    modules = { profession = true, levelup = true },
+    selectedSounds = { recipe_learned = "kirby_1", levelup = "None" },
+}
 BLU.RegisterEvent = function() end
 _G.RGXFramework = {
     GetSound = function()
         return {
             MuteList = function(_, ids) for _, id in ipairs(ids) do muted[id] = true end end,
-            UnmuteList = function(_, ids) for _, id in ipairs(ids) do unmuted[id] = true end end,
+            UnmuteList = function(_, ids) for _, id in ipairs(ids) do muted[id] = nil; unmuted[id] = true end end,
         }
     end,
 }
 assert(loadfile("core/sounds/sounds.lua"))("BLU")
-BLU.Modules.sound_muter:MuteDefaultSounds()
-check(muted[888] and muted[73919], "the recipe toast joins the existing default mute list")
+BLU.Modules.sound_muter:SyncDefaultCues()
+check(muted[1133997], "the recipe toast is muted while a replacement sound is selected")
+check(muted[569593] == nil, "the level-up cue stays audible while its selection is None")
 BLU.Modules.sound_muter:UnmuteDefaultSounds()
-check(unmuted[888] and unmuted[73919], "the recipe toast is restored by the existing unmute list")
+check(unmuted[1133997] and unmuted[569593], "the recipe toast is restored by the existing unmute list")
 
 print("PROFESSION TRIGGERS OK (skill, recipe, disable, cleanup, legacy tolerance, catalog wiring, default mute)")

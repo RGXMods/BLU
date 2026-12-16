@@ -132,7 +132,20 @@ BLU.Catalog = {
     legacyProfileTransform = TransformClassicProfile,
     customSoundID = CustomSoundID,
 
-    muteSoundIDs = { 569593, 568016, 567400, 567439 },
+    -- Blizzard cues BLU replaces, as FileDataIDs. MuteSoundFile takes a
+    -- FileID (API:MuteSoundFile), never a SoundKit ID. SoundKitEntry,
+    -- wago.tools builds 1.15.9.71313 / 2.5.6.71321 / 5.5.4.71317: levelup
+    -- 888/124/1440 -> 569593, quest accept 618/890 -> 567400, quest
+    -- turn-in/complete 619/878 -> 567439, reputation 8473/23287 -> 568016.
+    -- Mists additions are appended below with its achievement and pet cues.
+    defaultCueFiles = {
+        levelup = { 569593 },
+        quest = { 567439 },
+        questaccept = { 567400 },
+        questcomplete = { 567439 },
+        questturnin = { 567439 },
+        reputation = { 568016 },
+    },
     lootChatEvents = true,
     collectibleEvents = { mount = "NEW_MOUNT_ADDED", toy = "NEW_TOY_ADDED" },
 
@@ -251,6 +264,11 @@ if mists then
     catalog.moduleAliases.achievementprogress = "achievement"
     catalog.moduleAliases.battlepet = "battlepet"
     catalog.moduleAliases.petcapture = "battlepet"
+
+    -- SoundKitEntry, wago.tools build 5.5.4.71317: achievement 12891 ->
+    -- 569143, battle pet 31583/46893/167127 -> 642841.
+    catalog.defaultCueFiles.achievement = { 569143 }
+    catalog.defaultCueFiles.battlepet = { 642841 }
 
     -- Mists uses the full shared Combat page set instead of the reduced
     -- Classic subset. Target Lost shares Control with Interrupt, and both

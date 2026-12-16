@@ -30,6 +30,7 @@ local function onProfileSwitch(name, profile)
   if migration.UpgradeCombatPagesProfile then migration:UpgradeCombatPagesProfile(profile) end
  end
  if BLU.Catalog and BLU.Catalog.sections and BLU.ReconcileSections then BLU:ReconcileSections(true) end
+ if BLU.SyncDefaultCues then BLU:SyncDefaultCues() end
  if BLU.InvalidateAllTabs then BLU:InvalidateAllTabs() end
  if BLU.RefreshOptions then BLU:RefreshOptions() end
  if BLU.RefreshProfilesUI then BLU:RefreshProfilesUI() end

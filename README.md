@@ -161,7 +161,7 @@ profiles, sounds, and diagnostics.
 1. Enable only the event modules you want BLU to handle.
 2. Select and preview a sound for each event.
 3. Choose the Low, Medium, or High variant where available.
-4. Decide whether BLU should mute the matching default WoW cue.
+4. BLU automatically mutes the matching default WoW cue while a replacement sound is selected; choosing **None** (or turning the module off) restores the Blizzard sound immediately.
 5. Create or select a profile when you need a different setup.
 
 Settings are stored in `BLUDB`. Profiles allow separate configurations without

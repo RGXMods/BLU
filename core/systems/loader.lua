@@ -127,6 +127,9 @@ function BLU:ReconcileSections(restart, stopping)
             if self:IsSectionEnabled(section.key) and not StartSection(section) then ok = false end
         end
     end
+    -- Section switches, profile switches and the master toggle all land here;
+    -- the muter follows so restored sections regain their replacement mutes.
+    if BLU.SyncDefaultCues then BLU:SyncDefaultCues() end
     return ok
 end
 

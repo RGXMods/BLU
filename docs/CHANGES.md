@@ -1,3 +1,7 @@
+# v9.1.13 - 2026-12-16
+
+- Queued general tracks and boss-music transitions now check that the player is still in combat before replacing zone audio.
+
 # v9.1.12 - 2026-12-16
 
 - Default WoW cues are now muted with verified FileDataIDs per client instead of SoundKit IDs `MuteSoundFile` ignores, so muting actually takes effect.

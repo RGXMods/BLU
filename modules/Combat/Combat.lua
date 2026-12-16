@@ -208,7 +208,9 @@ local function GetMusicSelection(kind)
 end
 
 function CombatModule:PlayCombatMusic(isRestart)
-    if not CanPlayMusic() then
+    -- A queued start or a late encounter callback can outlive its combat
+    -- event. Check the framework's current state before changing any audio.
+    if not CanPlayMusic() or not IsStillInCombat() then
         self:StopCombatMusic(0)
         return
     end

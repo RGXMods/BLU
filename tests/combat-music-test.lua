@@ -7,6 +7,7 @@ local cvars = { Sound_EnableAmbience = "1" }
 local nextHandle = 100
 local allowPlay = true
 local now = 10
+local inCombat = false
 
 local function check(condition, message)
     if not condition then error("CHECK FAILED: " .. message, 2) end
@@ -14,7 +15,11 @@ end
 
 local function capture(name)
     return function(_, callback)
-        callbacks[name] = callback
+        callbacks[name] = function(...)
+            if name == "enter" then inCombat = true end
+            if name == "leave" then inCombat = false end
+            return callback(...)
+        end
         return function() callbacks[name] = nil end
     end
 end
@@ -24,6 +29,7 @@ local Combat = {
     OnExecuteWindow = capture("b"), OnTargetLost = capture("c"), OnResourceCapped = capture("d"),
     OnResourceLow = capture("e"), OnCrit = capture("f"), OnCritHeal = capture("g"),
     OnProc = capture("h"), OnEncounterEnd = capture("i"), OnPvPVictory = capture("j"),
+    IsInCombat = function() return inCombat end,
 }
 
 _G.GetTime = function() return now end

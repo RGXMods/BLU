@@ -102,6 +102,24 @@ local function enterCombat()
     callbacks.enter()
 end
 
+-- The current Framework state can clear before BLU gets its leave callback.
+-- A queued start must not replace the zone audio in that window.
+resetScenario()
+enterCombat()
+callbacks.bossStart(1, "Boss", 1, 5)
+inCombat = false
+flushCombatStart()
+check(countTrigger("combat_music_track") == 0 and countTrigger("combat_boss_music_track") == 0,
+    "a deferred start does not play music after combat has ended")
+
+resetScenario()
+enterCombat()
+flushCombatStart()
+inCombat = false
+callbacks.bossStart(1, "Boss", 1, 5)
+check(countTrigger("combat_boss_music_track") == 0 and #stopped == 2,
+    "a late encounter cannot replace ended combat with boss music")
+
 -- Encounter arrives after combat start but before its deferred resolution.
 resetScenario()
 enterCombat()

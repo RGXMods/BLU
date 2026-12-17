@@ -298,4 +298,11 @@ jobs:
         timestamp: $timestamp
         }]
         }' > payload.json
-        curl -H "Content-Type: application/json" -X POST -d @payload.json $DISCORD_WEBHOOK
+        http_code=$(curl -s -o discord_response.txt -w "%{http_code}" \
+          -H "Content-Type: application/json" -X POST -d @payload.json "$DISCORD_WEBHOOK")
+        echo "Discord webhook HTTP status: $http_code"
+        if [[ "$http_code" != 2* ]]; then
+          echo "::error::Discord notification failed (HTTP $http_code):"
+          cat discord_response.txt
+          exit 1
+        fi
